@@ -1,5 +1,8 @@
 import Header from '@/components/dashboard/Header';
 import StatsBar from '@/components/dashboard/StatsBar';
+import { Suspense } from 'react';
+import { Star } from 'lucide-react';
+import RoomsList from '@/components/dashboard/RoomList';
 
 export default function DashboardPage() {
   return (
@@ -24,9 +27,31 @@ export default function DashboardPage() {
 
         <StatsBar />
 
-        <p className="text-muted-foreground mt-4">
-          Cargando las tarjetas de estadísticas...
-        </p>
+        <div className="mt-8 mb-6 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <h2 className="text-xl font-bold text-primary flex items-center gap-2">
+              <Star className="w-5 h-5 text-accent" />
+              Tus salas
+            </h2>
+            <span className="bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1 rounded-full">
+              3 activas
+            </span>
+          </div>
+          <button className="text-sm font-semibold text-muted-foreground hover:text-primary transition-colors flex items-center gap-1">
+            Ver todas <span>→</span>
+          </button>
+        </div>
+
+        {/* Carga dinámica de base de datos */}
+        <Suspense
+          fallback={
+            <div className="flex justify-center p-12 text-muted-foreground animate-pulse">
+              Consultando salas en Supabase...
+            </div>
+          }
+        >
+          <RoomsList />
+        </Suspense>
       </main>
     </div>
   );

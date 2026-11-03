@@ -1,5 +1,6 @@
 -- Migración: usuarios (SCRUM-8)
--- Requiere las tablas grados y asignaturas (migración académica de Saray, SCRUM-11),
+-- Requiere las tablas grados y asignaturas (migración académica, SCRUM-11),
+-- por eso su timestamp es posterior a 20261103155758_academico.sql.
 -- Las políticas RLS van en la última migración (SCRUM-9); aquí solo se activa RLS.
 
 -- ---------------------------------------------------------------------------
@@ -17,7 +18,7 @@ create table public.perfiles (
   nombre text not null check (length(trim(nombre)) > 0),
   avatar_url text,
   rol public.rol_usuario not null default 'alumno',
-  grado_id int references public.grados (id) on delete set null,
+  grado_id bigint references public.grados (id) on delete set null,
   curso smallint check (curso between 1 and 6),
   profesor_verificado boolean not null default false,
   minutos_totales int not null default 0 check (minutos_totales >= 0),
@@ -102,7 +103,7 @@ create index notificaciones_user_idx on public.notificaciones (user_id, created_
 -- ---------------------------------------------------------------------------
 create table public.favoritos_asignaturas (
   user_id uuid not null references public.perfiles (id) on delete cascade,
-  asignatura_id int not null references public.asignaturas (id) on delete cascade,
+  asignatura_id bigint not null references public.asignaturas (id) on delete cascade,
   primary key (user_id, asignatura_id)
 );
 

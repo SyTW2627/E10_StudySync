@@ -27,6 +27,7 @@ export type Notificacion       = Database["public"]["Tables"]["notificaciones"][
 export type FavoritoAsignatura = Database["public"]["Tables"]["favoritos_asignaturas"]["Row"]
 export type Sala               = Database["public"]["Tables"]["salas"]["Row"]
 export type FavoritoSala       = Database["public"]["Tables"]["favoritos_salas"]["Row"]
+export type SalaPublica = Omit<Sala, "password_hash">
 export type Participante       = Database["public"]["Tables"]["participantes"]["Row"]
 export type Pomodoro           = Database["public"]["Tables"]["pomodoro"]["Row"]
 export type Mensaje            = Database["public"]["Tables"]["mensajes"]["Row"]
@@ -59,14 +60,14 @@ export type AsignaturaConGrado = Asignatura & {
 /**
  * salas + asignatura — listado de salas
  */
-export type SalaConAsignatura = Sala & {
+export type SalaConAsignatura = SalaPublica & {
   asignaturas: AsignaturaConGrado
 }
  
 /** salas + asignatura + creador + nº participantes — tarjeta de sala */
 export type SalaConDetalles = SalaConAsignatura & {
   perfiles: Pick<Perfil, "id" | "nombre" | "avatar_url">
-  participantes_count: number
+  participantes: { count: number }[]
 }
  
 /**

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Bell, Search, Menu } from 'lucide-react';
@@ -9,10 +10,17 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export default function Header() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const pathname = usePathname();
+
+  const navLinks = [
+    { name: 'Inicio', href: '/dashboard' },
+    { name: 'Explorar salas', href: '/explorar' },
+    { name: 'Historial', href: '/historial' },
+    { name: 'Logros', href: '/logros' },
+  ];
 
   return (
     <header className="flex items-center justify-between border-b border-border px-6 py-4 bg-background relative z-50">
-      {/* Logo y Navegación */}
       <div className="flex items-center gap-8">
         <div className="flex items-center gap-2 font-bold text-xl text-primary">
           <Image
@@ -25,34 +33,25 @@ export default function Header() {
         </div>
 
         <nav className="hidden md:flex items-center gap-2 text-sm font-medium text-muted-foreground">
-          <Link
-            href="/dashboard"
-            className="bg-muted text-primary px-3 py-1.5 rounded-md"
-          >
-            Inicio
-          </Link>
-          <Link
-            href="/explorar"
-            className="px-3 py-1.5 hover:text-primary transition-colors"
-          >
-            Explorar salas
-          </Link>
-          <Link
-            href="/historial"
-            className="px-3 py-1.5 hover:text-primary transition-colors"
-          >
-            Historial
-          </Link>
-          <Link
-            href="/logros"
-            className="px-3 py-1.5 hover:text-primary transition-colors"
-          >
-            Logros
-          </Link>
+          {navLinks.map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <Link
+                key={link.name}
+                href={link.href}
+                className={`px-3 py-1.5 transition-colors ${
+                  isActive
+                    ? 'bg-purple-100 text-purple-700 rounded-full font-bold'
+                    : 'hover:text-primary'
+                }`}
+              >
+                {link.name}
+              </Link>
+            );
+          })}
         </nav>
       </div>
 
-      {/* Buscador, Notificaciones y Perfil */}
       <div className="flex items-center gap-4">
         <div className="relative hidden md:block w-80">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -70,7 +69,6 @@ export default function Header() {
           </span>
         </div>
 
-        {/* Botón de perfil (Disparador del menú) */}
         <div
           onClick={() => setIsProfileOpen(!isProfileOpen)}
           className="flex items-center gap-3 border border-border rounded-full py-1.5 px-3 cursor-pointer hover:bg-muted/50 transition-colors"
@@ -93,10 +91,8 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Panel Flotante Derecho (Mockup) */}
       {isProfileOpen && (
         <>
-          {/* Capa invisible para cerrar al hacer clic fuera */}
           <div
             className="fixed inset-0 z-40"
             onClick={() => setIsProfileOpen(false)}

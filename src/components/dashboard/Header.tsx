@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Bell, Search, Menu } from 'lucide-react';
+import { Bell, Search, Menu, User } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
@@ -108,6 +108,15 @@ export default function Header() {
                 Próximamente aquí verás tu progreso de nivel, XP y lista de
                 amigos interactiva.
               </p>
+
+              <Link 
+                href="/profile" 
+                onClick={() => setIsProfileOpen(false)}
+                className="flex items-center justify-center gap-2 w-full mt-auto py-2.5 bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-lg font-medium transition-colors"
+              >
+                <User className="w-4 h-4" />
+                Ir a mi perfil
+              </Link>
             </div>
           </div>
         </>

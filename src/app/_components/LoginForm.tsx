@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Eye, EyeOff } from 'lucide-react';
-import type { Vista } from '../page';
+import type { Vista } from '../login/page';
 
 interface Props {
   setVista: (v: Vista) => void;
@@ -70,7 +70,7 @@ export default function LoginForm({ setVista }: Props) {
         </div>
       </div>
       <button
-        onClick={() => router.push('/dashboard')}
+        onClick={() => router.push('/')}
         className="w-full px-4 py-2.5 text-sm font-semibold bg-accent text-accent-foreground rounded-lg hover:opacity-90 transition-opacity"
       >
         Iniciar sesión →

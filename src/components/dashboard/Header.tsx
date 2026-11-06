@@ -13,7 +13,7 @@ export default function Header() {
   const pathname = usePathname();
 
   const navLinks = [
-    { name: 'Inicio', href: '/dashboard' },
+    { name: 'Inicio', href: '/' },
     { name: 'Explorar salas', href: '/explorar' },
     { name: 'Historial', href: '/historial' },
     { name: 'Logros', href: '/logros' },

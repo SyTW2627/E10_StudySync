@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useActionState, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Eye, EyeOff } from 'lucide-react';
+import { iniciarSesion } from '@/lib/auth/login/sesion-actions';
+import type { ResultadoAccion } from '@/lib/auth/registro/compartidas';
 import type { Vista } from '../login/page';
 
 interface Props {
@@ -13,11 +14,18 @@ interface Props {
 }
 
 export default function LoginForm({ setVista }: Props) {
-  const router = useRouter();
   const [verPassword, setVerPassword] = useState(false);
+  // Controlado: React 19 vacía los campos no controlados al terminar la acción, y si
+  // la contraseña es incorrecta no hay que obligar a escribir también el correo
+  const [correo, setCorreo] = useState('');
+
+  const [estado, accion, entrando] = useActionState<ResultadoAccion, FormData>(
+    (_anterior, formData) => iniciarSesion(formData),
+    {},
+  );
 
   return (
-    <div className="space-y-6">
+    <form action={accion} className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-primary">
           Bienvenido de nuevo
@@ -31,8 +39,12 @@ export default function LoginForm({ setVista }: Props) {
           <Label htmlFor="login-email">Correo institucional</Label>
           <Input
             id="login-email"
+            name="email"
             type="email"
+            autoComplete="email"
             placeholder="alu0101234567@ull.edu.es"
+            value={correo}
+            onChange={(e) => setCorreo(e.target.value)}
           />
         </div>
         <div className="space-y-1.5">
@@ -40,7 +52,9 @@ export default function LoginForm({ setVista }: Props) {
           <div className="relative">
             <Input
               id="login-password"
+              name="password"
               type={verPassword ? 'text' : 'password'}
+              autoComplete="current-password"
               placeholder="Tu contraseña"
               className="pr-10"
             />
@@ -54,26 +68,28 @@ export default function LoginForm({ setVista }: Props) {
           </div>
         </div>
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Checkbox id="recordarme" />
-            <Label
-              htmlFor="recordarme"
-              className="text-sm font-normal cursor-pointer"
-            >
-              Recordarme
-            </Label>
-          </div>
-          {/* TODO SCRUM-50 */}
-          <a href="#" className="text-sm text-accent hover:underline">
+          <button
+            type="button"
+            onClick={() => setVista('recuperar')}
+            className="text-sm text-accent hover:underline"
+          >
             ¿Olvidaste tu contraseña?
-          </a>
+          </button>
         </div>
       </div>
+
+      {estado.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {estado.error}
+        </p>
+      )}
+
       <button
-        onClick={() => router.push('/')}
-        className="w-full px-4 py-2.5 text-sm font-semibold bg-accent text-accent-foreground rounded-lg hover:opacity-90 transition-opacity"
+        type="submit"
+        disabled={entrando}
+        className="w-full px-4 py-2.5 text-sm font-semibold bg-accent text-accent-foreground rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60"
       >
-        Iniciar sesión →
+        {entrando ? 'Entrando…' : 'Iniciar sesión →'}
       </button>
       <p className="text-center text-sm text-muted-foreground/70">
         ¿Necesitas ayuda?{' '}
@@ -81,6 +97,6 @@ export default function LoginForm({ setVista }: Props) {
           Contacta con nosotros
         </a>
       </p>
-    </div>
+    </form>
   );
 }

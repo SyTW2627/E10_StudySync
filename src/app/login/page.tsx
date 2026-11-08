@@ -1,16 +1,20 @@
-
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import PanelIzquierdo from '../_components/PanelIzquierdo';
 import LoginForm from '../_components/LoginForm';
 import RegisterStep1 from '../_components/RegisterStep1';
+import RegisterStep2 from '../_components/RegisterStep2';
+import RecoverPassword from '../_components/RecoverPassword';
 
 export type Vista =
   'login' | 'registro-1' | 'registro-2' | 'registro-3' | 'recuperar';
 
 export default function PantallaDeInicio() {
   const [vista, setVista] = useState<Vista>('login');
+  // El correo se escribe en el paso 1 y lo necesita el paso 2 para verificar el código
+  const [email, setEmail] = useState('');
   const mostrarTabs = vista === 'login' || vista === 'registro-1';
 
   return (
@@ -46,7 +50,21 @@ export default function PantallaDeInicio() {
           )}
 
           {vista === 'login' && <LoginForm setVista={setVista} />}
-          {vista === 'registro-1' && <RegisterStep1 setVista={setVista} />}
+          {vista === 'registro-1' && <RegisterStep1 setVista={setVista} setEmail={setEmail} />}
+          {vista === 'registro-2' && <RegisterStep2 email={email} setVista={setVista} />}
+
+          {vista === 'recuperar' && <RecoverPassword setVista={setVista} />}
+
+          {/* TEMPORAL: el paso 3 (grado y curso) lo hace Saray. Hasta que esté, este
+              enlace deja entrar con la sesión que ya se ha abierto al verificar el código. */}
+          {vista === 'registro-3' && (
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">Paso 3 de 3: pendiente.</p>
+              <Link href="/" className="text-sm text-accent hover:underline">
+                Entrar en la aplicación
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </main>

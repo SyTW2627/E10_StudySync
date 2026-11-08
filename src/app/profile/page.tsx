@@ -116,7 +116,7 @@ export default async function ProfilePage() {
   const logros: Logro[] = [
     {
       id: "l1",
-      icono: "🔥",
+      icono: "flame",
       nombre: "Racha de 7 días",
       descripcion: "Estudia 7 días seguidos",
       fecha: "14 oct 2026",
@@ -124,7 +124,7 @@ export default async function ProfilePage() {
     },
     {
       id: "l2",
-      icono: "⏰",
+      icono: "sunrise",
       nombre: "Madrugador",
       descripcion: "Completa una sesión antes de las 8h",
       fecha: "10 oct 2026",
@@ -132,7 +132,7 @@ export default async function ProfilePage() {
     },
     {
       id: "l3",
-      icono: "🎯",
+      icono: "zap",
       nombre: "50 pomodoros",
       descripcion: "Acumula 50 sesiones Pomodoro",
       fecha: "5 oct 2026",
@@ -140,7 +140,7 @@ export default async function ProfilePage() {
     },
     {
       id: "l4",
-      icono: "🤝",
+      icono: "crown",
       nombre: "Sociable",
       descripcion: "Añade 10 amigos",
       fecha: "",
@@ -148,7 +148,7 @@ export default async function ProfilePage() {
     },
     {
       id: "l5",
-      icono: "📚",
+      icono: "moon",
       nombre: "Bibliófilo",
       descripcion: "Registra 100h de estudio",
       fecha: "",

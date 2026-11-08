@@ -56,6 +56,8 @@ const DIA_LABELS: Record<number, string | null> = {
   6: "D",
 }
 
+import {CustomIcon} from '@/components/ui/custom-icon'
+
 export function ProfileContent({
   actividad,
   horas_asignatura,
@@ -73,7 +75,7 @@ export function ProfileContent({
   return (
     <div className="flex-1 flex flex-col gap-4 min-w-0">
       {/* Heatmap de actividad */}
-      <div className="bg-white rounded-xl shadow-sm border border-[#C9E4E7]/40 p-5">
+      <div className="bg-card rounded-xl shadow-sm border border-[#C9E4E7]/40 p-5">
         <h2 className="text-sm font-semibold text-[#011936] mb-4">Actividad de estudio</h2>
 
         <div className="flex gap-4">
@@ -138,7 +140,7 @@ export function ProfileContent({
       {/* Fila inferior: Horas por asignatura + Logros */}
       <div className="grid grid-cols-2 gap-4">
         {/* Horas por asignatura */}
-        <div className="bg-white rounded-xl shadow-sm border border-[#C9E4E7]/40 p-5">
+        <div className="bg-card rounded-xl shadow-sm border border-[#C9E4E7]/40 p-5">
           <h2 className="text-sm font-semibold text-[#011936] mb-4">
             Horas por asignatura
           </h2>
@@ -169,7 +171,7 @@ export function ProfileContent({
         </div>
 
         {/* Logros */}
-        <div className="bg-white rounded-xl shadow-sm border border-[#C9E4E7]/40 p-5">
+        <div className="bg-card rounded-xl shadow-sm border border-[#C9E4E7]/40 p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold text-[#011936]">
               Logros destacados
@@ -184,8 +186,8 @@ export function ProfileContent({
               .slice(0, 3)
               .map((logro) => (
                 <div key={logro.id} className="flex items-start gap-3">
-                  <div className="h-9 w-9 rounded-lg bg-[#824C71]/10 flex items-center justify-center text-lg shrink-0">
-                    {logro.icono}
+                  <div className="h-9 w-9 rounded-lg bg-accent text-accent-foreground flex items-center justify-center shrink-0 shadow-sm">
+                    <CustomIcon name={logro.icono as any} className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-[#011936] truncate">

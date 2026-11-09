@@ -1,9 +1,8 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Eye, EyeOff } from 'lucide-react';
 import { iniciarSesion } from '@/lib/auth/login/sesion-actions';
 import type { ResultadoAccion } from '@/lib/auth/registro/compartidas';
@@ -15,14 +14,36 @@ interface Props {
 
 export default function LoginForm({ setVista }: Props) {
   const [verPassword, setVerPassword] = useState(false);
-  // Controlado: React 19 vacía los campos no controlados al terminar la acción, y si
-  // la contraseña es incorrecta no hay que obligar a escribir también el correo
+  
+  // 1. Estados para los valores
   const [correo, setCorreo] = useState('');
+  const [password, setPassword] = useState('');
+
+  // 2. Estados para los errores visuales
+  const [errores, setErrores] = useState({
+    correo: '',
+    password: ''
+  });
 
   const [estado, accion, entrando] = useActionState<ResultadoAccion, FormData>(
     (_anterior, formData) => iniciarSesion(formData),
     {},
   );
+
+  // 3. Lógica de validación en tiempo real
+  useEffect(() => {
+    const nuevosErrores = { correo: '', password: '' };
+    
+    // Solo validamos el correo si ya ha empezado a escribir algo
+    if (correo && !correo.includes('@')) {
+      nuevosErrores.correo = 'Introduce un correo válido (ej: @ull.edu.es)';
+    }
+    
+    setErrores(nuevosErrores);
+  }, [correo]);
+
+  // 4. Verificamos si el formulario es válido para habilitar el botón
+  const esFormularioValido = correo.includes('@') && password.length > 0;
 
   return (
     <form action={accion} className="space-y-6">
@@ -34,9 +55,13 @@ export default function LoginForm({ setVista }: Props) {
           Entra con tu correo de la ULL y vuelve a tu sala.
         </p>
       </div>
+      
       <div className="space-y-4">
+        {/* Campo Correo */}
         <div className="space-y-1.5">
-          <Label htmlFor="login-email">Correo institucional</Label>
+          <Label htmlFor="login-email" className={errores.correo ? "text-destructive" : ""}>
+            Correo institucional
+          </Label>
           <Input
             id="login-email"
             name="email"
@@ -45,8 +70,15 @@ export default function LoginForm({ setVista }: Props) {
             placeholder="alu0101234567@ull.edu.es"
             value={correo}
             onChange={(e) => setCorreo(e.target.value)}
+            className={`transition-colors ${errores.correo ? 'border-destructive focus-visible:ring-destructive' : ''}`}
           />
+          {/* Mensaje de error chiquitito debajo del input */}
+          {errores.correo && (
+            <p className="text-[13px] text-destructive mt-1">{errores.correo}</p>
+          )}
         </div>
+
+        {/* Campo Contraseña */}
         <div className="space-y-1.5">
           <Label htmlFor="login-password">Contraseña</Label>
           <div className="relative">
@@ -56,6 +88,8 @@ export default function LoginForm({ setVista }: Props) {
               type={verPassword ? 'text' : 'password'}
               autoComplete="current-password"
               placeholder="Tu contraseña"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="pr-10"
             />
             <button
@@ -67,6 +101,7 @@ export default function LoginForm({ setVista }: Props) {
             </button>
           </div>
         </div>
+
         <div className="flex items-center justify-between">
           <button
             type="button"
@@ -78,19 +113,28 @@ export default function LoginForm({ setVista }: Props) {
         </div>
       </div>
 
+      {/* Error que viene del Backend (ej: Contraseña incorrecta) */}
       {estado.error && (
-        <p role="alert" className="text-sm text-destructive">
-          {estado.error}
-        </p>
+        <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md text-center">
+          <p role="alert" className="text-sm font-medium text-destructive">
+            {estado.error}
+          </p>
+        </div>
       )}
 
+      {/* Botón enviar inteligente */}
       <button
         type="submit"
-        disabled={entrando}
-        className="w-full px-4 py-2.5 text-sm font-semibold bg-accent text-accent-foreground rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60"
+        disabled={entrando || !esFormularioValido}
+        className={`w-full px-4 py-2.5 text-sm font-semibold rounded-lg transition-all
+          ${entrando || !esFormularioValido 
+            ? 'bg-muted text-muted-foreground cursor-not-allowed opacity-70' 
+            : 'bg-accent text-accent-foreground hover:opacity-90 shadow-sm'
+          }`}
       >
-        {entrando ? 'Entrando…' : 'Iniciar sesión →'}
+        {entrando ? 'Comprobando credenciales…' : 'Iniciar sesión →'}
       </button>
+
       <p className="text-center text-sm text-muted-foreground/70">
         ¿Necesitas ayuda?{' '}
         <a href="#" className="text-accent hover:underline">

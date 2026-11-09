@@ -1,14 +1,25 @@
 'use client';
 
 import { useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Bell, Search, Menu, User } from 'lucide-react';
+import { Bell, Search, Menu, User, LogOut } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { createClient } from '@/lib/supabase/client';
 
 export default function Header() {
+  const router = useRouter();
+
+  // Función para cerrar sesión
+  const handleCerrarSesion = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.refresh();
+    router.push('/'); 
+  };
+
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const pathname = usePathname();
 
@@ -117,6 +128,16 @@ export default function Header() {
                 <User className="w-4 h-4" />
                 Ir a mi perfil
               </Link>
+
+              <button 
+                onClick={handleCerrarSesion}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors rounded-md"
+              >
+              <LogOut className="w-4 h-4" />
+                <span>Cerrar sesión</span>
+              </button>
+
+
             </div>
           </div>
         </>

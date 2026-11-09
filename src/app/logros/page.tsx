@@ -8,14 +8,14 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client'; 
 
-// 1. Tipos adaptados a tu base de datos (eliminado 'xp' de LogroBD)
 type LogroBD = {
   id: number;
   codigo: string;
   nombre: string;
   descripcion: string;
   icono: string | null;
-  horas_requeridas: number;
+  tipo_metrica: string;
+  cantidad_requerida: number;
 };
 
 type UsuarioLogroBD = {
@@ -34,7 +34,16 @@ export default function LogrosPage() {
   
   const [logrosDB, setLogrosDB] = useState<LogroBD[]>([]);
   const [logrosUsuario, setLogrosUsuario] = useState<UsuarioLogroBD[]>([]);
-  const [horasEstudio, setHorasEstudio] = useState<number>(0);
+  
+  // Diccionario centralizado para el progreso del usuario
+  const [statsUsuario, setStatsUsuario] = useState<Record<string, number>>({
+    horas: 0,
+    sesiones: 0,
+    madrugadas: 0,
+    racha_dias: 0,
+    salas_creadas: 0
+  });
+
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -45,28 +54,34 @@ export default function LogrosPage() {
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) return;
 
-        // Catálogo de logros (sin columna xp)
         const { data: catalogoLogros } = await supabase
           .from('logros')
           .select('*')
-          .order('horas_requeridas', { ascending: true });
+          .order('cantidad_requerida', { ascending: true });
 
-        // Logros del usuario (usando obtenido_en)
+        if (catalogoLogros) setLogrosDB(catalogoLogros as unknown as LogroBD[]);
+
         const { data: misLogros } = await supabase
           .from('usuario_logros')
           .select('logro_id, obtenido_en')
           .eq('user_id', user.id);
 
-        // Horas de estudio
+        if (misLogros) setLogrosUsuario(misLogros);
+
         const { data: perfil } = await supabase
           .from('perfiles')
           .select('minutos_totales')
           .eq('id', user.id)
-          .single();
+          .maybeSingle();
 
-        if (catalogoLogros) setLogrosDB(catalogoLogros);
-        if (misLogros) setLogrosUsuario(misLogros);
-        if (perfil) setHorasEstudio(Math.floor((perfil.minutos_totales || 0) / 60));
+        // Poblamos el diccionario de stats con los datos reales que tenemos
+        if (perfil) {
+          setStatsUsuario(prev => ({
+            ...prev,
+            horas: Math.floor((perfil.minutos_totales || 0) / 60),
+            // NOTA: Aquí añadiremos las consultas para salas creadas, rachas, etc. cuando estén listas
+          }));
+        }
 
       } catch (error) {
         console.error("Error al cargar logros:", error);
@@ -81,28 +96,31 @@ export default function LogrosPage() {
   const logrosProcesados = logrosDB.map(logro => {
     const registroObtenido = logrosUsuario.find(ul => ul.logro_id === logro.id);
     
+    // Leemos el progreso específico para el tipo de métrica de este logro
+    const progresoActual = statsUsuario[logro.tipo_metrica] || 0;
+    
     let estado = 'bloqueado';
     if (registroObtenido) {
       estado = 'desbloqueado';
-    } else if (logro.horas_requeridas > 0 && horasEstudio > 0) {
+    } else if (logro.cantidad_requerida > 0 && progresoActual > 0) {
       estado = 'en_progreso';
     }
 
     let fechaFormateada = '';
     if (registroObtenido) {
-      // 2. Extraemos la fecha usando la columna obtenida del esquema
       const fecha = new Date(registroObtenido.obtenido_en);
       fechaFormateada = `Conseguido el ${fecha.getDate()} ${fecha.toLocaleString('es', { month: 'short' })}`;
     }
 
-    // 3. Calculamos una XP simulada para la interfaz ya que no está en base de datos.
-    // Damos 50 puntos base + 10 puntos por cada hora de requisito.
-    const xpCalculada = 50 + (logro.horas_requeridas * 10);
+    // Simulamos la XP (podéis añadir la columna xp en Supabase más adelante si queréis)
+    const multiplicador = logro.tipo_metrica === 'horas' ? 10 : 30;
+    const xpCalculada = 50 + (logro.cantidad_requerida * multiplicador);
 
     return {
       ...logro,
       estado,
       fechaFormateada,
+      progresoActual,
       xp: xpCalculada,
       IconoComponent: IconosMap[logro.icono ?? ''] || Star
     };
@@ -152,7 +170,7 @@ export default function LogrosPage() {
                 Nivel {Math.floor(xpTotal / 500) + 1} · Estudiante constante
               </h1>
               <p className="text-primary-foreground/70 text-sm mb-4">
-                {horasEstudio} h de estudio en total · {conteos.desbloqueado} de {conteos.todos} logros
+                {statsUsuario.horas} h de estudio en total · {conteos.desbloqueado} de {conteos.todos} logros
               </p>
               <div className="w-full max-w-md">
                 <div className="flex justify-between text-xs text-primary-foreground/80 font-medium mb-1.5">
@@ -223,9 +241,10 @@ export default function LogrosPage() {
               <div className="mt-auto">
                 <div className="flex items-end justify-between mb-2">
                   <span className="text-xs font-bold text-card-foreground">
-                    {logro.estado === 'desbloqueado' ? logro.fechaFormateada : (
-                      logro.horas_requeridas > 0 ? `${horasEstudio} / ${logro.horas_requeridas} h` : '0 / 1'
-                    )}
+                    {logro.estado === 'desbloqueado' 
+                      ? logro.fechaFormateada 
+                      : `${logro.progresoActual} / ${logro.cantidad_requerida}`
+                    }
                   </span>
                   <span className="text-xs font-bold text-muted-foreground">+{logro.xp} XP</span>
                 </div>
@@ -238,7 +257,7 @@ export default function LogrosPage() {
                     }`}
                     style={{ 
                       width: logro.estado === 'desbloqueado' ? '100%' : 
-                             logro.horas_requeridas > 0 ? `${Math.min((horasEstudio / logro.horas_requeridas) * 100, 100)}%` : '0%'
+                             logro.cantidad_requerida > 0 ? `${Math.min((logro.progresoActual / logro.cantidad_requerida) * 100, 100)}%` : '0%'
                     }}
                   ></div>
                 </div>

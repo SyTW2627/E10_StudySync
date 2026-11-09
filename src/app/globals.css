@@ -73,6 +73,7 @@
   --border: #C9E4E7;
   --input: #C9E4E7;
   --ring: #824C71;
+  --destructive: oklch(0.704 0.191 22.216);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);

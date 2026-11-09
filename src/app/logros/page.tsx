@@ -1,21 +1,21 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Header from '@/components/dashboard/Header';
 import { 
   Zap, Sunrise, Moon, Flame, Trophy, Crown, Users, Clock, 
-  BookOpen, Timer, Star, Calendar, Check 
+  BookOpen, Timer, Star, Calendar, Check, Loader2
 } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client'; 
 
-
+// 1. Tipos adaptados a tu base de datos (eliminado 'xp' de LogroBD)
 type LogroBD = {
   id: number;
   codigo: string;
   nombre: string;
   descripcion: string;
-  icono: string;
+  icono: string | null;
   horas_requeridas: number;
-  xp: number;
 };
 
 type UsuarioLogroBD = {
@@ -29,46 +29,82 @@ const IconosMap: Record<string, React.ElementType> = {
   'book': BookOpen, 'timer': Timer, 'star': Star, 'calendar': Calendar
 };
 
-const DB_LOGROS: LogroBD[] = [
-  { id: 1, codigo: 'primera_sesion', nombre: 'Primera sesión', descripcion: 'Completa tu primera sesión de estudio', icono: 'zap', horas_requeridas: 0, xp: 50 },
-  { id: 2, codigo: 'madrugador', nombre: 'Madrugador', descripcion: 'Empieza una sesión antes de las 8:00', icono: 'sunrise', horas_requeridas: 0, xp: 100 },
-  { id: 3, codigo: 'racha_5', nombre: 'Racha de 5 días', descripcion: 'Estudia cinco días seguidos', icono: 'flame', horas_requeridas: 0, xp: 150 },
-  { id: 4, codigo: 'maratonista', nombre: 'Maratonista', descripcion: 'Estudia 10 horas en total', icono: 'trophy', horas_requeridas: 10, xp: 200 },
-  { id: 5, codigo: 'anfitrion', nombre: 'Anfitrión', descripcion: 'Crea 5 salas de estudio', icono: 'crown', horas_requeridas: 0, xp: 150 },
-  { id: 6, codigo: 'centenario', nombre: 'Centenario', descripcion: 'Alcanza 100 horas de estudio', icono: 'clock', horas_requeridas: 100, xp: 500 },
-];
-
-const DB_USUARIO_LOGROS: UsuarioLogroBD[] = [
-  { logro_id: 1, obtenido_en: '2023-09-12T10:00:00Z' },
-  { logro_id: 2, obtenido_en: '2023-09-24T07:30:00Z' },
-];
-
-const HORAS_ESTUDIO_USUARIO = 8.4; 
-
 export default function LogrosPage() {
   const [filtro, setFiltro] = useState('todos');
+  
+  const [logrosDB, setLogrosDB] = useState<LogroBD[]>([]);
+  const [logrosUsuario, setLogrosUsuario] = useState<UsuarioLogroBD[]>([]);
+  const [horasEstudio, setHorasEstudio] = useState<number>(0);
+  const [loading, setLoading] = useState(true);
 
-  const logrosProcesados = DB_LOGROS.map(logro => {
-    const registroObtenido = DB_USUARIO_LOGROS.find(ul => ul.logro_id === logro.id);
+  useEffect(() => {
+    async function fetchLogros() {
+      try {
+        const supabase = createClient();
+        
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+
+        // Catálogo de logros (sin columna xp)
+        const { data: catalogoLogros } = await supabase
+          .from('logros')
+          .select('*')
+          .order('horas_requeridas', { ascending: true });
+
+        // Logros del usuario (usando obtenido_en)
+        const { data: misLogros } = await supabase
+          .from('usuario_logros')
+          .select('logro_id, obtenido_en')
+          .eq('user_id', user.id);
+
+        // Horas de estudio
+        const { data: perfil } = await supabase
+          .from('perfiles')
+          .select('minutos_totales')
+          .eq('id', user.id)
+          .single();
+
+        if (catalogoLogros) setLogrosDB(catalogoLogros);
+        if (misLogros) setLogrosUsuario(misLogros);
+        if (perfil) setHorasEstudio(Math.floor((perfil.minutos_totales || 0) / 60));
+
+      } catch (error) {
+        console.error("Error al cargar logros:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchLogros();
+  }, []);
+
+  const logrosProcesados = logrosDB.map(logro => {
+    const registroObtenido = logrosUsuario.find(ul => ul.logro_id === logro.id);
     
     let estado = 'bloqueado';
     if (registroObtenido) {
       estado = 'desbloqueado';
-    } else if (logro.horas_requeridas > 0 && HORAS_ESTUDIO_USUARIO > 0) {
+    } else if (logro.horas_requeridas > 0 && horasEstudio > 0) {
       estado = 'en_progreso';
     }
 
     let fechaFormateada = '';
     if (registroObtenido) {
+      // 2. Extraemos la fecha usando la columna obtenida del esquema
       const fecha = new Date(registroObtenido.obtenido_en);
       fechaFormateada = `Conseguido el ${fecha.getDate()} ${fecha.toLocaleString('es', { month: 'short' })}`;
     }
+
+    // 3. Calculamos una XP simulada para la interfaz ya que no está en base de datos.
+    // Damos 50 puntos base + 10 puntos por cada hora de requisito.
+    const xpCalculada = 50 + (logro.horas_requeridas * 10);
 
     return {
       ...logro,
       estado,
       fechaFormateada,
-      IconoComponent: IconosMap[logro.icono] || Star
+      xp: xpCalculada,
+      IconoComponent: IconosMap[logro.icono ?? ''] || Star
     };
   });
 
@@ -83,29 +119,51 @@ export default function LogrosPage() {
     bloqueado: logrosProcesados.filter(l => l.estado === 'bloqueado').length,
   };
 
+  const xpTotal = logrosProcesados
+    .filter(l => l.estado === 'desbloqueado')
+    .reduce((acc, l) => acc + l.xp, 0);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        <div className="flex-1 flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-accent" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
       
       <main className="flex-1 max-w-7xl w-full mx-auto p-6 lg:px-8 mt-4">
         
-        <div className="bg-[#0A192F] rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg mb-8">
+        <div className="bg-primary rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg mb-8">
           <div className="flex items-center gap-6 w-full md:w-auto flex-1">
-            <div className="w-20 h-20 rounded-full border-4 border-white/20 border-t-purple-400 flex items-center justify-center bg-white/5 shrink-0">
-              <span className="text-4xl font-black text-white">4</span>
+            <div className="w-20 h-20 rounded-full border-4 border-white/20 border-t-accent flex items-center justify-center bg-white/5 shrink-0">
+              <span className="text-4xl font-black text-primary-foreground">
+                {Math.floor(xpTotal / 500) + 1}
+              </span>
             </div>
             <div className="flex-1">
-              <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">Nivel 4 · Estudiante constante</h1>
-              <p className="text-slate-300 text-sm mb-4">
-                {HORAS_ESTUDIO_USUARIO} h de estudio en total · {conteos.desbloqueado} de {conteos.todos} logros
+              <h1 className="text-2xl md:text-3xl font-bold text-primary-foreground mb-2">
+                Nivel {Math.floor(xpTotal / 500) + 1} · Estudiante constante
+              </h1>
+              <p className="text-primary-foreground/70 text-sm mb-4">
+                {horasEstudio} h de estudio en total · {conteos.desbloqueado} de {conteos.todos} logros
               </p>
               <div className="w-full max-w-md">
-                <div className="flex justify-between text-xs text-white/80 font-medium mb-1.5">
-                  <span>440 / 500 XP</span>
-                  <span>Nivel 5</span>
+                <div className="flex justify-between text-xs text-primary-foreground/80 font-medium mb-1.5">
+                  <span>{xpTotal} / {((Math.floor(xpTotal / 500) + 1) * 500)} XP</span>
+                  <span>Nivel {Math.floor(xpTotal / 500) + 2}</span>
                 </div>
                 <div className="h-2 bg-white/20 rounded-full overflow-hidden">
-                  <div className="h-full bg-purple-400 rounded-full" style={{ width: '88%' }}></div>
+                  <div 
+                    className="h-full bg-accent rounded-full transition-all duration-500" 
+                    style={{ width: `${(xpTotal % 500) / 5}%` }}
+                  ></div>
                 </div>
               </div>
             </div>
@@ -124,7 +182,7 @@ export default function LogrosPage() {
               onClick={() => setFiltro(f.id)}
               className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors border ${
                 filtro === f.id 
-                  ? 'bg-[#0A192F] text-white border-[#0A192F]' 
+                  ? 'bg-primary text-primary-foreground border-primary' 
                   : 'bg-transparent text-muted-foreground border-border hover:bg-muted'
               }`}
             >
@@ -135,10 +193,10 @@ export default function LogrosPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {logrosFiltrados.map(logro => (
-            <div key={logro.id} className="bg-card border border-border rounded-xl p-5 shadow-sm flex flex-col">
+            <div key={logro.id} className="bg-card border border-border rounded-xl p-5 shadow-sm flex flex-col hover:shadow-md transition-all">
               
               <div className="flex items-start justify-between mb-4">
-                <div className="p-3 rounded-xl bg-purple-100 text-purple-600">
+                <div className={`p-3 rounded-xl ${logro.estado === 'desbloqueado' ? 'bg-accent text-accent-foreground shadow-sm' : 'bg-muted text-muted-foreground'}`}>
                   <logro.IconoComponent className="w-6 h-6" />
                 </div>
                 
@@ -148,25 +206,25 @@ export default function LogrosPage() {
                   </span>
                 )}
                 {logro.estado === 'en_progreso' && (
-                  <span className="bg-purple-100 text-purple-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wide">
+                  <span className="bg-accent/10 text-accent text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wide">
                     En progreso
                   </span>
                 )}
                 {logro.estado === 'bloqueado' && (
-                  <span className="bg-gray-100 text-gray-500 text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wide">
+                  <span className="bg-muted text-muted-foreground text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wide">
                     Bloqueado
                   </span>
                 )}
               </div>
               
-              <h3 className="font-bold text-foreground mb-1">{logro.nombre}</h3>
+              <h3 className="font-bold text-card-foreground mb-1">{logro.nombre}</h3>
               <p className="text-xs text-muted-foreground mb-6 flex-1">{logro.descripcion}</p>
               
               <div className="mt-auto">
                 <div className="flex items-end justify-between mb-2">
-                  <span className="text-xs font-bold text-foreground">
+                  <span className="text-xs font-bold text-card-foreground">
                     {logro.estado === 'desbloqueado' ? logro.fechaFormateada : (
-                      logro.horas_requeridas > 0 ? `${HORAS_ESTUDIO_USUARIO} / ${logro.horas_requeridas} h` : '0 / 1'
+                      logro.horas_requeridas > 0 ? `${horasEstudio} / ${logro.horas_requeridas} h` : '0 / 1'
                     )}
                   </span>
                   <span className="text-xs font-bold text-muted-foreground">+{logro.xp} XP</span>
@@ -174,13 +232,13 @@ export default function LogrosPage() {
                 
                 <div className="h-1.5 bg-muted rounded-full overflow-hidden">
                   <div 
-                    className={`h-full rounded-full ${
+                    className={`h-full rounded-full transition-all duration-1000 ${
                       logro.estado === 'desbloqueado' ? 'bg-emerald-500' : 
-                      logro.estado === 'en_progreso' ? 'bg-purple-400' : 'bg-transparent'
+                      logro.estado === 'en_progreso' ? 'bg-accent' : 'bg-transparent'
                     }`}
                     style={{ 
                       width: logro.estado === 'desbloqueado' ? '100%' : 
-                             logro.horas_requeridas > 0 ? `${(HORAS_ESTUDIO_USUARIO / logro.horas_requeridas) * 100}%` : '0%'
+                             logro.horas_requeridas > 0 ? `${Math.min((horasEstudio / logro.horas_requeridas) * 100, 100)}%` : '0%'
                     }}
                   ></div>
                 </div>

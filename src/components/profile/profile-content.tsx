@@ -1,8 +1,5 @@
-// Supabase: para cuando se conecte a BD
-// import { createServerClient } from "@supabase/ssr"
-// import type { Database } from "@/types/database"
+import React from "react"
 
-// Tipos de datos que recibirá desde ProfilePage
 export type ActividadDia = {
   fecha: string
   minutos: number
@@ -17,6 +14,7 @@ export type HoraAsignatura = {
 export type Logro = {
   id: string
   icono: string
+  IconoComponent: React.ElementType
   nombre: string
   descripcion: string
   fecha: string
@@ -184,8 +182,8 @@ export function ProfileContent({
               .slice(0, 3)
               .map((logro) => (
                 <div key={logro.id} className="flex items-start gap-3">
-                  <div className="h-9 w-9 rounded-lg bg-[#824C71]/10 flex items-center justify-center text-lg shrink-0">
-                    {logro.icono}
+                  <div className="h-9 w-9 rounded-lg bg-[#824C71]/10 flex items-center justify-center shrink-0">
+                    <logro.IconoComponent className="w-5 h-5 text-[#824C71]" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-[#011936] truncate">

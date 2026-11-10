@@ -18,26 +18,37 @@ interface Props {
 
 type Fase = 'correo' | 'codigo' | 'password';
 
-// Segundos entre envíos del código: evita agotar el límite de correos de Supabase
 const ESPERA_REENVIO = 60;
-
-const estiloBoton =
-  'w-full px-4 py-2.5 text-sm font-semibold bg-accent text-accent-foreground rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60';
 
 function MensajeError({ mensaje }: { mensaje?: string }) {
   if (!mensaje) return null;
   return (
-    <p role="alert" className="text-sm text-destructive">
-      {mensaje}
-    </p>
+    <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md text-center">
+      <p role="alert" className="text-sm font-medium text-destructive">
+        {mensaje}
+      </p>
+    </div>
   );
 }
 
 export default function RecoverPassword({ setVista }: Props) {
   const [fase, setFase] = useState<Fase>('correo');
-  const [correo, setCorreo] = useState('');
-  const [verPassword, setVerPassword] = useState(false);
   const [espera, setEspera] = useState(0);
+  const [verPassword, setVerPassword] = useState(false);
+  
+  // 1. Estados de valores para validación
+  const [correo, setCorreo] = useState('');
+  const [codigo, setCodigo] = useState('');
+  const [nuevaPassword, setNuevaPassword] = useState('');
+  const [confirmacion, setConfirmacion] = useState('');
+
+  // 2. Estados de errores visuales
+  const [errores, setErrores] = useState({
+    correo: '',
+    codigo: '',
+    password: '',
+    confirmacion: ''
+  });
 
   // Cuenta atrás del botón de reenviar
   useEffect(() => {
@@ -46,12 +57,36 @@ export default function RecoverPassword({ setVista }: Props) {
     return () => clearTimeout(id);
   }, [espera]);
 
-  // Paso 1: pedir el código
+  // Validaciones en tiempo real
+  useEffect(() => {
+    const nuevosErrores = { correo: '', codigo: '', password: '', confirmacion: '' };
+    
+    // Fase Correo
+    if (correo && !correo.includes('@')) {
+      nuevosErrores.correo = 'Introduce un correo válido';
+    }
+    
+    // Fase Código
+    if (codigo && codigo.length < 6) {
+      nuevosErrores.codigo = 'El código suele tener 6 dígitos';
+    }
+
+    // Fase Password
+    if (nuevaPassword && nuevaPassword.length < 8) {
+      nuevosErrores.password = 'Mínimo 8 caracteres';
+    }
+    if (confirmacion && confirmacion !== nuevaPassword) {
+      nuevosErrores.confirmacion = 'Las contraseñas no coinciden';
+    }
+    
+    setErrores(nuevosErrores);
+  }, [correo, codigo, nuevaPassword, confirmacion]);
+
+  // Acciones (mantienen tu misma lógica)
   const [estadoCorreo, accionCorreo, enviando] = useActionState<ResultadoAccion, FormData>(
     async (_anterior, formData) => {
       const r = await solicitarRecuperacion(formData);
       if (r.ok) {
-        setCorreo(String(formData.get('email') ?? '').trim().toLowerCase());
         setEspera(ESPERA_REENVIO);
         setFase('codigo');
       }
@@ -60,7 +95,6 @@ export default function RecoverPassword({ setVista }: Props) {
     {},
   );
 
-  // Reenviar el código (misma acción que el paso 1)
   const [estadoReenvio, accionReenvio, reenviando] = useActionState<ResultadoAccion, FormData>(
     async (_anterior, formData) => {
       const r = await solicitarRecuperacion(formData);
@@ -70,7 +104,6 @@ export default function RecoverPassword({ setVista }: Props) {
     {},
   );
 
-  // Paso 2: comprobar el código
   const [estadoCodigo, accionCodigo, verificando] = useActionState<ResultadoAccion, FormData>(
     async (_anterior, formData) => {
       const r = await verificarCodigoRecuperacion(formData);
@@ -80,13 +113,15 @@ export default function RecoverPassword({ setVista }: Props) {
     {},
   );
 
-  // Paso 3: contraseña nueva (si va bien, la acción redirige a la página principal)
   const [estadoPassword, accionPassword, guardando] = useActionState<ResultadoAccion, FormData>(
     (_anterior, formData) => cambiarContrasena(formData),
     {},
   );
 
+  // FASE 1: PEDIR CORREO
   if (fase === 'correo') {
+    const correoValido = correo.includes('@');
+    
     return (
       <form action={accionCorreo} className="space-y-6">
         <div>
@@ -96,7 +131,9 @@ export default function RecoverPassword({ setVista }: Props) {
           </p>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="rec-email">Correo institucional</Label>
+          <Label htmlFor="rec-email" className={errores.correo ? "text-destructive" : ""}>
+            Correo institucional
+          </Label>
           <Input
             id="rec-email"
             name="email"
@@ -105,10 +142,22 @@ export default function RecoverPassword({ setVista }: Props) {
             placeholder="alu0101234567@ull.edu.es"
             value={correo}
             onChange={(e) => setCorreo(e.target.value)}
+            className={`transition-colors ${errores.correo ? 'border-destructive focus-visible:ring-destructive' : ''}`}
           />
+          {errores.correo && <p className="text-[13px] text-destructive mt-1">{errores.correo}</p>}
         </div>
+        
         <MensajeError mensaje={estadoCorreo.error} />
-        <button type="submit" disabled={enviando} className={estiloBoton}>
+        
+        <button 
+          type="submit" 
+          disabled={enviando || !correoValido} 
+          className={`w-full px-4 py-2.5 text-sm font-semibold rounded-lg transition-all ${
+            enviando || !correoValido 
+              ? 'bg-muted text-muted-foreground cursor-not-allowed opacity-70' 
+              : 'bg-accent text-accent-foreground hover:opacity-90 shadow-sm'
+          }`}
+        >
           {enviando ? 'Enviando…' : 'Enviar código →'}
         </button>
         <button
@@ -122,7 +171,10 @@ export default function RecoverPassword({ setVista }: Props) {
     );
   }
 
+  // FASE 2: CÓDIGO
   if (fase === 'codigo') {
+    const codigoValido = codigo.length > 0;
+    
     return (
       <div className="space-y-6">
         <div>
@@ -144,11 +196,23 @@ export default function RecoverPassword({ setVista }: Props) {
               autoComplete="one-time-code"
               maxLength={10}
               placeholder="000000"
+              value={codigo}
+              onChange={(e) => setCodigo(e.target.value)}
               className="text-center text-2xl tracking-[0.4em]"
             />
           </div>
+          
           <MensajeError mensaje={estadoCodigo.error} />
-          <button type="submit" disabled={verificando} className={estiloBoton}>
+          
+          <button 
+            type="submit" 
+            disabled={verificando || !codigoValido} 
+            className={`w-full px-4 py-2.5 text-sm font-semibold rounded-lg transition-all ${
+              verificando || !codigoValido 
+                ? 'bg-muted text-muted-foreground cursor-not-allowed opacity-70' 
+                : 'bg-accent text-accent-foreground hover:opacity-90 shadow-sm'
+            }`}
+          >
             {verificando ? 'Comprobando…' : 'Verificar →'}
           </button>
         </form>
@@ -169,7 +233,7 @@ export default function RecoverPassword({ setVista }: Props) {
           <button
             type="button"
             onClick={() => setFase('correo')}
-            className="text-muted-foreground hover:text-primary"
+            className="text-muted-foreground hover:text-primary mt-2 block w-full text-center"
           >
             Usar otro correo
           </button>
@@ -185,7 +249,9 @@ export default function RecoverPassword({ setVista }: Props) {
     );
   }
 
-  // fase === 'password'
+  // FASE 3: CONTRASEÑA NUEVA
+  const passwordValida = nuevaPassword.length >= 8 && confirmacion === nuevaPassword;
+
   return (
     <form action={accionPassword} className="space-y-6">
       <div>
@@ -195,8 +261,12 @@ export default function RecoverPassword({ setVista }: Props) {
         </p>
       </div>
       <div className="space-y-4">
+        
+        {/* Campo Nueva Contraseña */}
         <div className="space-y-1.5">
-          <Label htmlFor="rec-password">Contraseña nueva</Label>
+          <Label htmlFor="rec-password" className={errores.password ? "text-destructive" : ""}>
+            Contraseña nueva
+          </Label>
           <div className="relative">
             <Input
               id="rec-password"
@@ -204,7 +274,9 @@ export default function RecoverPassword({ setVista }: Props) {
               type={verPassword ? 'text' : 'password'}
               autoComplete="new-password"
               placeholder="Mínimo 8 caracteres"
-              className="pr-10"
+              value={nuevaPassword}
+              onChange={(e) => setNuevaPassword(e.target.value)}
+              className={`pr-10 transition-colors ${errores.password ? 'border-destructive focus-visible:ring-destructive' : ''}`}
             />
             <button
               type="button"
@@ -214,20 +286,40 @@ export default function RecoverPassword({ setVista }: Props) {
               {verPassword ? <Eye size={16} /> : <EyeOff size={16} />}
             </button>
           </div>
+          {errores.password && <p className="text-[13px] text-destructive mt-1">{errores.password}</p>}
         </div>
+
+        {/* Campo Confirmación */}
         <div className="space-y-1.5">
-          <Label htmlFor="rec-confirmacion">Repite la contraseña</Label>
+          <Label htmlFor="rec-confirmacion" className={errores.confirmacion ? "text-destructive" : ""}>
+            Repite la contraseña
+          </Label>
           <Input
             id="rec-confirmacion"
             name="confirmacion"
             type={verPassword ? 'text' : 'password'}
             autoComplete="new-password"
             placeholder="Repite la contraseña"
+            value={confirmacion}
+            onChange={(e) => setConfirmacion(e.target.value)}
+            className={`transition-colors ${errores.confirmacion ? 'border-destructive focus-visible:ring-destructive' : ''}`}
           />
+          {errores.confirmacion && <p className="text-[13px] text-destructive mt-1">{errores.confirmacion}</p>}
         </div>
+
       </div>
+      
       <MensajeError mensaje={estadoPassword.error} />
-      <button type="submit" disabled={guardando} className={estiloBoton}>
+      
+      <button 
+        type="submit" 
+        disabled={guardando || !passwordValida} 
+        className={`w-full px-4 py-2.5 text-sm font-semibold rounded-lg transition-all ${
+          guardando || !passwordValida 
+            ? 'bg-muted text-muted-foreground cursor-not-allowed opacity-70' 
+            : 'bg-accent text-accent-foreground hover:opacity-90 shadow-sm'
+        }`}
+      >
         {guardando ? 'Guardando…' : 'Guardar y entrar →'}
       </button>
     </form>

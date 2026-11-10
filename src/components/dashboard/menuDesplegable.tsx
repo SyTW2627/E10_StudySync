@@ -279,9 +279,14 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
               </span>
             </div>
 
-            <Link href="/logros" onClick={onClose} className="text-xs font-medium text-accent hover:text-white flex items-center transition-colors">
-              Ver panel de logros <ChevronRight className="w-4 h-4 ml-1" />
-            </Link>
+            <div className="flex items-center gap-4">
+              <Link href="/profile" onClick={onClose} className="text-xs font-medium text-accent hover:text-white flex items-center transition-colors">
+                Ver perfil <ChevronRight className="w-4 h-4 ml-1" />
+              </Link>
+              {/* <Link href="/logros" onClick={onClose} className="text-xs font-medium text-accent hover:text-white flex items-center transition-colors">
+                Ver panel de logros <ChevronRight className="w-4 h-4 ml-1" />
+              </Link> */}
+            </div>
           </div>
         )}
 

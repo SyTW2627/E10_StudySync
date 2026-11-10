@@ -166,8 +166,26 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
   };
 
   const aceptarPeticion = async (idAmigo: string) => {
-    // Aquí iría el supabase.from('amistades').update({ estado: 'aceptada' })
+    // 1. Actualización visual instantánea (Optimistic UI) para que el usuario no espere
     setAmigos(prev => prev.map(a => a.id === idAmigo ? { ...a, estado_amistad: 'aceptada' } : a));
+
+    // 2. Actualización real en la base de datos
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    
+    if (user) {
+      const { error } = await supabase
+        .from('amistades')
+        .update({ estado: 'aceptada' })
+        // Buscamos la fila exacta: el amigo fue el solicitante y yo soy el receptor
+        .match({ solicitante_id: idAmigo, receptor_id: user.id });
+
+      if (error) {
+        console.error("Error al guardar la amistad:", error);
+        // Si falla la red, revertimos el cambio visual para que vuelva a salir en pendientes
+        setAmigos(prev => prev.map(a => a.id === idAmigo ? { ...a, estado_amistad: 'pendiente' } : a));
+      }
+    }
   };
 
   const amigosAceptados = amigos.filter(a => a.estado_amistad === 'aceptada');

@@ -188,6 +188,31 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
     }
   };
 
+  const rechazarPeticion = async (idAmigo: string) => {
+    // 1. Guardamos la lista actual por si algo falla (Backup)
+    const amigosPrevios = [...amigos];
+    
+    // 2. Lo quitamos de la vista inmediatamente (Optimistic UI)
+    setAmigos(prev => prev.filter(a => a.id !== idAmigo));
+
+    // 3. Lo borramos de la base de datos
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    
+    if (user) {
+      const { error } = await supabase
+        .from('amistades')
+        .delete() // Borramos la fila por completo
+        .match({ solicitante_id: idAmigo, receptor_id: user.id });
+
+      if (error) {
+        console.error("Error al rechazar la petición:", error);
+        // Si hay error de red, le devolvemos la petición a la pantalla
+        setAmigos(amigosPrevios);
+      }
+    }
+  };
+
   const amigosAceptados = amigos.filter(a => a.estado_amistad === 'aceptada');
   const peticionesRecibidas = amigos.filter(a => a.estado_amistad === 'pendiente' && !a.es_solicitante);
 
@@ -309,7 +334,10 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
                   <button onClick={() => aceptarPeticion(pet.id)} className="p-1.5 bg-emerald-500 text-white rounded-md hover:bg-emerald-600 transition-colors">
                     <Check className="w-4 h-4" />
                   </button>
-                  <button className="p-1.5 bg-muted text-muted-foreground rounded-md hover:bg-destructive hover:text-white transition-colors">
+                  <button 
+                  onClick={() => rechazarPeticion(pet.id)} 
+                  className="p-1.5 bg-muted text-muted-foreground rounded-md hover:bg-destructive hover:text-white transition-colors"
+                  >
                     <X className="w-4 h-4" />
                   </button>
                 </div>

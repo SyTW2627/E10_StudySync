@@ -235,28 +235,31 @@ export type Database = {
       }
       logros: {
         Row: {
+          cantidad_requerida: number
           codigo: string
           descripcion: string
-          horas_requeridas: number
           icono: string | null
           id: number
           nombre: string
+          tipo_metrica: string
         }
         Insert: {
+          cantidad_requerida: number
           codigo: string
           descripcion: string
-          horas_requeridas: number
           icono?: string | null
           id?: never
           nombre: string
+          tipo_metrica?: string
         }
         Update: {
+          cantidad_requerida?: number
           codigo?: string
           descripcion?: string
-          horas_requeridas?: number
           icono?: string | null
           id?: never
           nombre?: string
+          tipo_metrica?: string
         }
         Relationships: []
       }
@@ -680,6 +683,11 @@ export type Database = {
     Functions: {
       es_admin_sala: { Args: { p_sala_id: string }; Returns: boolean }
       es_participante: { Args: { p_sala_id: string }; Returns: boolean }
+      salir_sala: { Args: { p_sala_id: string }; Returns: string }
+      unirse_sala: {
+        Args: { p_password?: string; p_sala_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       estado_amistad: "pendiente" | "aceptada" | "rechazada"

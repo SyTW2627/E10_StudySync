@@ -1,169 +1,218 @@
-// Supabase: para cuando se conecte a BD
-// import { createServerClient } from "@supabase/ssr"
-// import { cookies } from "next/headers"
-// import { redirect } from "next/navigation"
-// import type { Database } from "@/types/database"
-// import type { ProfileConGrado } from "@/types/domain"
+import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+import { ProfileSidebar } from '@/components/profile/profile-sidebar';
+import { ProfileContent } from '@/components/profile/profile-content';
+import type { ActividadDia, HoraAsignatura, Logro, HeatmapStats } from '@/components/profile/profile-content';
+import type { AmigoModal } from '@/components/profile/FriendsModal';
+import {
+  Zap, Moon, Flame, Trophy, Crown, Users, Clock, BookOpen, Timer, Star, Calendar,
+} from 'lucide-react';
+import Header from '@/components/dashboard/Header';
 
-import Header from "@/components/dashboard/Header"
-import { ProfileSidebar } from "@/components/profile/profile-sidebar"
-import { ProfileContent } from "@/components/profile/profile-content"
-import type { ActividadDia, HoraAsignatura, Logro, HeatmapStats } from "@/components/profile/profile-content"
-import type { ProfileMock } from "@/components/profile/profile-sidebar"
+const IconosMap: Record<string, React.ElementType> = {
+  zap:      Zap,
+  moon:     Moon,
+  flame:    Flame,
+  trophy:   Trophy,
+  crown:    Crown,
+  users:    Users,
+  clock:    Clock,
+  book:     BookOpen,
+  timer:    Timer,
+  star:     Star,
+  calendar: Calendar,
+};
 
-export const metadata = {
-  title: "Mi perfil — StudySync",
-}
-
-/** Para el maquetado: Genera 16 semanas de actividad de estudio simulada */
-function generarActividad(): ActividadDia[] {
-  const hoy = new Date()
-  const dias: ActividadDia[] = []
-  for (let i = 111; i >= 0; i--) {
-    const fecha = new Date(hoy)
-    fecha.setDate(hoy.getDate() - i)
-    const dow = fecha.getDay()
-    let minutos = 0
-    if (dow !== 0) {
-      const rand = Math.sin(i * 7.3 + 2.1) * 0.5 + 0.5
-      if (rand > 0.3) {
-        minutos = Math.floor(rand * 150) 
-      }
-    }
-    dias.push({
-      fecha: fecha.toISOString().slice(0, 10),
-      minutos,
-    })
+function colorParaAmigo(id: string): string {
+  const COLORES = [
+    '#824C71', '#5B8DB8', '#4CAF7D', '#E07B4A',
+    '#7B61D4', '#D4A843', '#4AABB8', '#D45B6B',
+  ];
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
   }
-  return dias
+  return COLORES[hash % COLORES.length];
 }
 
 export default async function ProfilePage() {
-  // Supabase: obtener usuario autenticado
-  // const cookieStore = cookies()
-  // const supabase = createServerClient<Database>(
-  //   process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  //   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-  //   { cookies: { getAll: () => cookieStore.getAll() } }
-  // )
-  //
-  // const {
-  //   data: { user },
-  // } = await supabase.auth.getUser()
-  //
-  // if (!user) redirect("/login")
+  const supabase = await createClient();
 
-  // Supabase: fetch del perfil con join al grado
-  // const { data: profile, error } = await supabase
-  //   .from("perfiles")
-  //   .select(`
-  //     id,
-  //     nombre,
-  //     bio,
-  //     avatar_url,
-  //     grado_id,
-  //     grados ( nombre, curso )
-  //   `)
-  //   .eq("id", user.id)
-  //   .single<PerfilConGrado>()
-  //
-  // if (error || !profile) redirect("/login")
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login');
 
-  // Supabase: fetch de actividad (últimas 16 semanas)
-  // const { data: actividadRaw } = await supabase
-  //   .from("sesiones")
-  //   .select("entrada, salida, minutos")
-  //   .eq("user_id", user.id)
-  //   .gte("fecha", hace16Semanas)
-  //   .order("fecha", { ascending: true })
+  const { data: perfil } = await supabase
+    .from('perfiles')
+    .select('*, grados(nombre)')
+    .eq('id', user.id)
+    .single();
 
-  // Supabase: fetch de logros
-  // const { data: logros } = await supabase
-  //   .from("usuario_logros")
-  //   .select("logro_id, desbloqueado_en, logros ( nombre, descripcion, icono )")
-  //   .eq("user_id", user.id)
-  //   .order("desbloqueado_en", { ascending: false })
+  if (!perfil) redirect('/login');
 
-  // Datos de maquetado
-  const profile: ProfileMock = {
-    id: "mock-uuid-1234",
-    nombre: "Pablo Pérez",
-    handle: "pabloph",
-    bio: "Estudiante apasionado por el desarrollo web y los sistemas distribuidos. Me gusta colaborar y aprender en equipo.",
-    avatar_url: null,
-    grado_id: 1,
-    grados: { nombre: "Grado en Ingeniería Informática", curso: 3 },
-    miembro_desde: "septiembre de 2026",
-    stats: { horas: 86, pomodoros: 142, amigos: 18 },
-    amigos_preview: [
-      { id: "a1", nombre: "Lucía Torres",   avatar_url: null, color: "#7c6fcd" },
-      { id: "a2", nombre: "Mario Sánchez",  avatar_url: null, color: "#4a7c59" },
-      { id: "a3", nombre: "Elena Ramos",    avatar_url: null, color: "#c9622f" },
-      { id: "a4", nombre: "Javier Molina",  avatar_url: null, color: "#2a7fab" },
-    ],
+  const { data: amistades } = await supabase
+    .from('amistades')
+    .select(`
+      solicitante_id, receptor_id,
+      solicitante:perfiles!amistades_solicitante_id_fkey(id, nombre, avatar_url),
+      receptor:perfiles!amistades_receptor_id_fkey(id, nombre, avatar_url)
+    `)
+    .or(`solicitante_id.eq.${user.id},receptor_id.eq.${user.id}`)
+    .eq('estado', 'aceptada');
+
+  const amigos = (amistades ?? []).map((a) => {
+    const esSol = a.solicitante_id === user.id;
+    const p     = esSol ? a.receptor : a.solicitante;
+    return {
+      id:         (p as { id: string } | null)?.id         ?? '',
+      nombre:     (p as { nombre: string } | null)?.nombre ?? 'Usuario',
+      avatar_url: (p as { avatar_url: string | null } | null)?.avatar_url ?? null,
+      color:      colorParaAmigo((p as { id: string } | null)?.id ?? ''),
+    };
+  });
+
+  const amigosIds = amigos.map((a) => a.id).filter(Boolean);
+  const activasPorUser: Record<string, string | undefined> = {};
+  const ultimoActivoPorUser: Record<string, string> = {};
+
+  if (amigosIds.length > 0) {
+    const { data: activasData } = await supabase
+      .from('sesiones')
+      .select('user_id, sala_id, salas(nombre)')
+      .in('user_id', amigosIds)
+      .is('salida', null);
+
+    for (const s of activasData ?? []) {
+      activasPorUser[s.user_id] = (s.salas as { nombre?: string } | null)?.nombre;
+    }
+
+    const { data: cerradasData } = await supabase
+      .from('sesiones')
+      .select('user_id, salida')
+      .in('user_id', amigosIds)
+      .not('salida', 'is', null)
+      .order('salida', { ascending: false });
+
+    for (const s of cerradasData ?? []) {
+      if (!ultimoActivoPorUser[s.user_id] && s.salida) {
+        ultimoActivoPorUser[s.user_id] = s.salida;
+      }
+    }
   }
 
-  const actividad: ActividadDia[] = generarActividad()
+  const amigosEnriquecidos: AmigoModal[] = amigos.map((a) => ({
+    ...a,
+    online:        a.id in activasPorUser,
+    nombre_sala:   activasPorUser[a.id],
+    ultimo_activo: ultimoActivoPorUser[a.id],
+  }));
 
-  const horasAsignatura: HoraAsignatura[] = [
-    { nombre: "Bases de Datos",        horas: 28, color: "#824C71" },
-    { nombre: "Matemática Discreta",   horas: 22, color: "#9b7ec8" },
-    { nombre: "Cálculo I",             horas: 18, color: "#a98dd3" },
-    { nombre: "Programación",          horas: 12, color: "#c9b8e8" },
-    { nombre: "Otras",                 horas:  6, color: "#eeeaf8" },
-  ]
+  const minutosTotales = perfil.minutos_totales ?? 0;
+  const horas          = Math.floor(minutosTotales / 60);
+  const pomodoros      = Math.floor(minutosTotales / 25);
 
-  const logros: Logro[] = [
-    {
-      id: "l1",
-      icono: "flame",
-      nombre: "Racha de 7 días",
-      descripcion: "Estudia 7 días seguidos",
-      fecha: "14 oct 2026",
-      desbloqueado: true,
-    },
-    {
-      id: "l2",
-      icono: "sunrise",
-      nombre: "Madrugador",
-      descripcion: "Completa una sesión antes de las 8h",
-      fecha: "10 oct 2026",
-      desbloqueado: true,
-    },
-    {
-      id: "l3",
-      icono: "zap",
-      nombre: "50 pomodoros",
-      descripcion: "Acumula 50 sesiones Pomodoro",
-      fecha: "5 oct 2026",
-      desbloqueado: true,
-    },
-    {
-      id: "l4",
-      icono: "crown",
-      nombre: "Sociable",
-      descripcion: "Añade 10 amigos",
-      fecha: "",
-      desbloqueado: false,
-    },
-    {
-      id: "l5",
-      icono: "moon",
-      nombre: "Bibliófilo",
-      descripcion: "Registra 100h de estudio",
-      fecha: "",
-      desbloqueado: false,
-    },
-  ]
+  const desdeFecha = new Date();
+  desdeFecha.setDate(desdeFecha.getDate() - 112);
+
+  const { data: sesionesData } = await supabase
+    .from('sesiones')
+    .select('entrada, minutos')
+    .eq('user_id', user.id)
+    .gte('entrada', desdeFecha.toISOString())
+    .not('minutos', 'is', null);
+
+  const minutosPorFecha: Record<string, number> = {};
+  for (const s of sesionesData ?? []) {
+    const fecha = s.entrada.slice(0, 10);
+    minutosPorFecha[fecha] = (minutosPorFecha[fecha] ?? 0) + (s.minutos ?? 0);
+  }
+
+  const actividad: ActividadDia[] = Array.from({ length: 112 }, (_, i) => {
+    const d = new Date(desdeFecha);
+    d.setDate(d.getDate() + i);
+    const fecha = d.toISOString().slice(0, 10);
+    return { fecha, minutos: minutosPorFecha[fecha] ?? 0 };
+  });
+
+  let mejorDiaMinutos = 0;
+  let mejorDiaLabel   = '—';
+  let rachaActual     = 0;
+  let rachaMaxima     = 0;
+
+  for (const dia of actividad) {
+    if (dia.minutos > mejorDiaMinutos) {
+      mejorDiaMinutos = dia.minutos;
+      mejorDiaLabel   = new Date(dia.fecha + 'T12:00:00').toLocaleDateString('es-ES', {
+        weekday: 'long', day: 'numeric', month: 'short',
+      });
+    }
+    if (dia.minutos > 0) {
+      rachaActual++;
+      if (rachaActual > rachaMaxima) rachaMaxima = rachaActual;
+    } else {
+      rachaActual = 0;
+    }
+  }
 
   const heatmapStats: HeatmapStats = {
-    mejor_dia: "Jueves · 2,4h",
-    franja_favorita: "17–19h",
-    racha_maxima: 9,
-  }
+    mejor_dia:       mejorDiaMinutos > 0 ? mejorDiaLabel : '—',
+    franja_favorita: '—',
+    racha_maxima:    rachaMaxima,
+  };
+
+  const [{ data: todosLogros }, { data: misLogros }] = await Promise.all([
+    supabase.from('logros').select('id, icono, nombre, descripcion'),
+    supabase.from('usuario_logros').select('logro_id, obtenido_en').eq('user_id', user.id),
+  ]);
+
+  const misLogrosMap = new Map((misLogros ?? []).map((l) => [l.logro_id, l.obtenido_en]));
+
+  const logros: Logro[] = (todosLogros ?? []).map((l) => {
+    const obtenido_en = misLogrosMap.get(l.id) ?? null;
+    return {
+      id:             String(l.id),
+      icono:          l.icono ?? 'star',
+      IconoComponent: IconosMap[l.icono ?? ''] ?? Star,
+      nombre:         l.nombre,
+      descripcion:    l.descripcion ?? '',
+      desbloqueado:   obtenido_en !== null,
+      fecha:          obtenido_en
+        ? new Date(obtenido_en).toLocaleDateString('es-ES', {
+            day: 'numeric', month: 'short', year: 'numeric',
+          })
+        : '',
+    };
+  });
+
+  // Por hacer, aún no tenemos asignatura_id
+  const horasAsignatura: HoraAsignatura[] = [
+    { nombre: 'Matemáticas',  horas: 12, color: '#824C71' },
+    { nombre: 'Programación', horas: 20, color: '#5B8DB8' },
+    { nombre: 'Física',       horas: 8,  color: '#4CAF7D' },
+  ];
+
+  const miembroDesde = new Date(user.created_at).toLocaleDateString('es-ES', {
+    month: 'long', year: 'numeric',
+  });
+
+  const profile = {
+    id:            user.id,
+    nombre:        perfil.nombre ?? 'Usuario',
+    handle: user.email?.split('@')[0] ?? 'usuario',    avatar_url:    perfil.avatar_url ?? null,
+    grado_id:      perfil.grado_id ?? 0,
+    grados:        perfil.grados as { nombre: string } | null,
+    curso:         perfil.curso ?? null,
+    miembro_desde: miembroDesde,
+    stats: {
+      horas,
+      pomodoros,
+      amigos: amigos.length,
+    },
+    amigos_preview: amigosEnriquecidos.slice(0, 4),
+    amigos_todos:   amigosEnriquecidos,
+  };
 
   return (
-    <main className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background">
       <Header />
       <div className="max-w-6xl mx-auto px-6 py-6">
         <div className="flex gap-5 items-start">
@@ -176,6 +225,6 @@ export default async function ProfilePage() {
           />
         </div>
       </div>
-    </main>
-  )
+    </div>
+  );
 }

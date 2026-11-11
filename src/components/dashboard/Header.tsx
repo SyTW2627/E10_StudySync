@@ -1,14 +1,26 @@
 'use client';
 
 import { useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Bell, Search, Menu, User } from 'lucide-react';
+import { Bell, Search, Menu, User, LogOut } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { createClient } from '@/lib/supabase/client';
+import MenuDesplegableUsuario from '@/components/dashboard/menuDesplegable'
 
 export default function Header() {
+  const router = useRouter();
+
+  // Función para cerrar sesión
+  const handleCerrarSesion = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.refresh();
+    router.push('/'); 
+  };
+
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const pathname = usePathname();
 
@@ -92,34 +104,7 @@ export default function Header() {
       </div>
 
       {isProfileOpen && (
-        <>
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => setIsProfileOpen(false)}
-          />
-
-          {/* Tarjeta de perfil en construcción */}
-          <div className="absolute top-[72px] right-6 w-[340px] bg-card border border-border rounded-2xl shadow-xl z-50 overflow-hidden animate-in slide-in-from-top-2 fade-in duration-200">
-            <div className="p-8 flex flex-col items-center justify-center min-h-[400px] text-center">
-              <span className="bg-accent/10 text-accent font-bold px-3 py-1 rounded-full text-sm mb-3">
-                En construcción
-              </span>
-              <p className="text-muted-foreground text-sm">
-                Próximamente aquí verás tu progreso de nivel, XP y lista de
-                amigos interactiva.
-              </p>
-
-              <Link 
-                href="/profile" 
-                onClick={() => setIsProfileOpen(false)}
-                className="flex items-center justify-center gap-2 w-full mt-auto py-2.5 bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-lg font-medium transition-colors"
-              >
-                <User className="w-4 h-4" />
-                Ir a mi perfil
-              </Link>
-            </div>
-          </div>
-        </>
+        <MenuDesplegableUsuario onClose={() => setIsProfileOpen(false)} />
       )}
     </header>
   );

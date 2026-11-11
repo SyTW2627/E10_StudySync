@@ -6,6 +6,7 @@ import PanelIzquierdo from '../_components/PanelIzquierdo';
 import LoginForm from '../_components/LoginForm';
 import RegisterStep1 from '../_components/RegisterStep1';
 import RegisterStep2 from '../_components/RegisterStep2';
+import RegisterStep3 from '../_components/RegisterStep3';
 import RecoverPassword from '../_components/RecoverPassword';
 
 export type Vista =
@@ -52,19 +53,19 @@ export default function PantallaDeInicio() {
           {vista === 'login' && <LoginForm setVista={setVista} />}
           {vista === 'registro-1' && <RegisterStep1 setVista={setVista} setEmail={setEmail} />}
           {vista === 'registro-2' && <RegisterStep2 email={email} setVista={setVista} />}
-
+          {vista === 'registro-3' && <RegisterStep3 />}
           {vista === 'recuperar' && <RecoverPassword setVista={setVista} />}
 
           {/* TEMPORAL: el paso 3 (grado y curso) lo hace Saray. Hasta que esté, este
               enlace deja entrar con la sesión que ya se ha abierto al verificar el código. */}
-          {vista === 'registro-3' && (
+          {/* {vista === 'registro-3' && (
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">Paso 3 de 3: pendiente.</p>
               <Link href="/" className="text-sm text-accent hover:underline">
                 Entrar en la aplicación
               </Link>
             </div>
-          )}
+          )} */}
         </div>
       </div>
     </main>

@@ -1,0 +1,85 @@
+CREATE OR REPLACE FUNCTION public.crear_sala(
+    p_nombre text,
+    p_descripcion text,
+    p_asignatura_id bigint,
+    p_tipo text, -- 'publica' o 'privada'
+    p_limite_usuarios smallint,
+    p_password text DEFAULT NULL,
+    -- Parámetros del Pomodoro con los defaults de tu tabla
+    p_pomodoro_estudio smallint DEFAULT 25,
+    p_pomodoro_descanso_corto smallint DEFAULT 5,
+    p_pomodoro_descanso_largo smallint DEFAULT 15
+) RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+DECLARE
+    v_user_id uuid;
+    v_asignatura_existe boolean;
+    v_sala_id uuid;
+    v_password_hash text;
+BEGIN
+    v_user_id := auth.uid();
+    IF v_user_id IS NULL THEN
+        RAISE EXCEPTION 'Sin sesión' USING ERRCODE = 'SL000';
+    END IF;
+
+    IF p_nombre IS NULL OR length(trim(p_nombre)) = 0 THEN
+        RAISE EXCEPTION 'Datos no válidos: el nombre de la sala no puede estar vacío' USING ERRCODE = 'SL005';
+    END IF;
+
+    IF p_limite_usuarios < 2 OR p_limite_usuarios > 50 THEN
+        RAISE EXCEPTION 'Datos no válidos: el límite de usuarios debe estar entre 2 y 50' USING ERRCODE = 'SL005';
+    END IF;
+
+    IF p_tipo = 'privada' AND (p_password IS NULL OR length(trim(p_password)) = 0) THEN
+        RAISE EXCEPTION 'Datos no válidos: una sala privada requiere contraseña' USING ERRCODE = 'SL005';
+    END IF;
+
+    IF p_pomodoro_estudio < 1 OR p_pomodoro_estudio > 180 THEN
+        RAISE EXCEPTION 'Datos no válidos: minutos de estudio deben estar entre 1 y 180' USING ERRCODE = 'SL005';
+    END IF;
+    
+    IF p_pomodoro_descanso_corto < 1 OR p_pomodoro_descanso_corto > 60 THEN
+        RAISE EXCEPTION 'Datos no válidos: descanso corto debe estar entre 1 y 60' USING ERRCODE = 'SL005';
+    END IF;
+
+    IF p_pomodoro_descanso_largo < 1 OR p_pomodoro_descanso_largo > 120 THEN
+        RAISE EXCEPTION 'Datos no válidos: descanso largo debe estar entre 1 y 120' USING ERRCODE = 'SL005';
+    END IF;
+
+    SELECT EXISTS (
+        SELECT 1 FROM public.asignaturas WHERE id = p_asignatura_id
+    ) INTO v_asignatura_existe;
+    
+    IF NOT v_asignatura_existe THEN
+        RAISE EXCEPTION 'Asignatura inexistente' USING ERRCODE = 'SL006';
+    END IF;
+
+    IF p_tipo = 'privada' THEN
+        v_password_hash := crypt(p_password, gen_salt('bf'));
+    ELSE
+        v_password_hash := NULL;
+    END IF;
+
+    INSERT INTO public.salas (
+        creator_id,
+        asignatura_id,
+        nombre,
+        descripcion,
+        tipo,
+        password_hash,
+        limite_usuarios
+    ) VALUES (
+        v_user_id,
+        p_asignatura_id,
+        trim(p_nombre),
+        trim(p_descripcion),
+        p_tipo::public.tipo_sala,
+        v_password_hash,
+        p_limite_usuarios
+    ) RETURNING id INTO v_sala_id;
+
+    RETURN v_sala_id;
+END;
+$$;

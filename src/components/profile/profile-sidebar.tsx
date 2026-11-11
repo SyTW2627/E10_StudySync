@@ -212,7 +212,7 @@ export function ProfileSidebar({ profile }: ProfileSidebarProps) {
 
 function StatTile({ value, label }: { value: string; label: string }) {
   return (
-    <div className="flex flex-col items-center bg-[#FFFCF2] rounded-lg py-2.5 px-1 border border-[#C9E4E7]/60">
+    <div className="flex flex-col items-center bg-background rounded-lg py-2.5 px-1 border border-[#C9E4E7]/60">
       <span className="text-base font-bold text-[#011936]">{value}</span>
       <span className="text-[10px] text-[#070707]/50 mt-0.5 text-center leading-tight">{label}</span>
     </div>

@@ -1,4 +1,4 @@
-export type Json =
+﻿export type Json =
   | string
   | number
   | boolean
@@ -681,6 +681,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      crear_sala: {
+        Args: {
+          p_asignatura_id: number
+          p_descripcion: string
+          p_limite_usuarios: number
+          p_nombre: string
+          p_password?: string
+          p_pomodoro_descanso_corto?: number
+          p_pomodoro_descanso_largo?: number
+          p_pomodoro_estudio?: number
+          p_tipo: string
+        }
+        Returns: string
+      }
       es_admin_sala: { Args: { p_sala_id: string }; Returns: boolean }
       es_participante: { Args: { p_sala_id: string }; Returns: boolean }
       salir_sala: { Args: { p_sala_id: string }; Returns: string }

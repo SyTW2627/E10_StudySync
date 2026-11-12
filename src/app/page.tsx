@@ -3,6 +3,7 @@ import StatsBar from '@/components/dashboard/StatsBar';
 import { Suspense } from 'react';
 import { Star } from 'lucide-react';
 import RoomsList from '@/components/dashboard/RoomList';
+import { CreateRoomButton } from '@/components/salas/CreateRoomButton';
 
 export default function DashboardPage() {
   return (
@@ -19,9 +20,7 @@ export default function DashboardPage() {
             <button className="px-4 py-2 text-sm font-semibold text-primary border border-border rounded-lg hover:bg-muted/50 transition-colors">
               Unirse con código
             </button>
-            <button className="px-4 py-2 text-sm font-semibold bg-accent text-accent-foreground rounded-lg hover:opacity-90 transition-opacity flex items-center gap-2">
-              Crear sala <span>→</span>
-            </button>
+            <CreateRoomButton />
           </div>
         </div>
 

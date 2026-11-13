@@ -10,6 +10,8 @@ import type { Grado } from '@/types/domain';
 
 const CURSOS = [1, 2, 3, 4] as const;
 
+
+
 export default function RegisterStep3() {
   const [grados, setGrados] = useState<Grado[]>([]);
   const [busqueda, setBusqueda] = useState('');

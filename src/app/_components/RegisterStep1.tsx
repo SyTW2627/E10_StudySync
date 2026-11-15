@@ -1,34 +1,36 @@
 'use client';
 
-import { useActionState, useState, useEffect } from 'react';
+import { useActionState, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Eye, EyeOff } from 'lucide-react';
 import { registrar } from '@/lib/auth/registro/register1-actions';
+import { erroresRegistro } from '@/lib/auth/registro/registro-validaciones';
 import type { ResultadoAccion } from '@/lib/auth/registro/compartidas';
 import type { Vista } from '../login/page';
 
 interface Props {
   setVista: (v: Vista) => void;
   setEmail: (email: string) => void;
+  // «Soy profesor/a»: se recuerda hasta el paso 2, que es cuando ya hay sesión para pedirlo
+  solicitaProfesor: boolean;
+  setSolicitaProfesor: (v: boolean) => void;
 }
 
-export default function RegisterStep1({ setVista, setEmail }: Props) {
+export default function RegisterStep1({
+  setVista,
+  setEmail,
+  solicitaProfesor,
+  setSolicitaProfesor,
+}: Props) {
   const [verPassword, setVerPassword] = useState(false);
-  
+
   // 1. Estados de los valores (añadido password para controlarlo)
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [password, setPassword] = useState('');
   const [aceptaTerminos, setAceptaTerminos] = useState(false);
-
-  // 2. Estados de errores visuales
-  const [errores, setErrores] = useState({
-    nombre: '',
-    correo: '',
-    password: ''
-  });
 
   const [estado, accion, enviando] = useActionState<ResultadoAccion, FormData>(
     async (_anterior, formData) => {
@@ -45,30 +47,16 @@ export default function RegisterStep1({ setVista, setEmail }: Props) {
     {},
   );
 
-  // 3. Validación en tiempo real
-  useEffect(() => {
-    const nuevosErrores = { nombre: '', correo: '', password: '' };
-    
-    if (nombre && nombre.length < 3) {
-      nuevosErrores.nombre = 'El nombre debe tener al menos 3 caracteres';
-    }
-    
-    if (correo && !correo.includes('@')) {
-      nuevosErrores.correo = 'Introduce un correo válido';
-    }
-    
-    if (password && password.length < 8) {
-      nuevosErrores.password = 'La contraseña debe tener mínimo 8 caracteres';
-    }
-    
-    setErrores(nuevosErrores);
-  }, [nombre, correo, password]);
+  // 2. Errores visuales: se DERIVAN de lo escrito en cada render. No hace falta un estado de
+  // errores ni un useEffect (guardarlos aparte obliga a renderizar dos veces por tecla, y
+  // ESLint lo marca con react-hooks/set-state-in-effect)
+  const errores = erroresRegistro({ nombre, correo, password });
 
-  // 4. Verificación global para habilitar el botón
-  const esFormularioValido = 
-    nombre.length >= 3 && 
-    correo.includes('@') && 
-    password.length >= 8 && 
+  // 3. Verificación global para habilitar el botón
+  const esFormularioValido =
+    nombre.length >= 3 &&
+    correo.includes('@') &&
+    password.length >= 8 &&
     aceptaTerminos;
 
   return (
@@ -82,13 +70,13 @@ export default function RegisterStep1({ setVista, setEmail }: Props) {
             Cuenta · Verificación · Grado
           </p>
         </div>
-        
+
         <div className="flex gap-1.5 mb-6">
           <div className="h-1 flex-1 rounded-full bg-accent" />
           <div className="h-1 flex-1 rounded-full bg-accent/20" />
           <div className="h-1 flex-1 rounded-full bg-accent/20" />
         </div>
-        
+
         <h1 className="text-2xl font-semibold text-primary">Crea tu cuenta</h1>
         <p className="text-muted-foreground mt-1 text-sm">
           Introduce tus datos para empezar a sincronizar
@@ -185,6 +173,26 @@ export default function RegisterStep1({ setVista, setEmail }: Props) {
             <a href="#" className="text-accent hover:underline">
               términos y la política de privacidad
             </a>
+          </Label>
+        </div>
+
+        {/* Checkbox Solicitud de profesor. NO se envía con este formulario: la solicitud necesita
+            sesión, así que se recuerda en la página y se crea en el paso 2, al verificar el código */}
+        <div className="flex items-start gap-2">
+          <Checkbox
+            id="solicita-profesor"
+            className="mt-0.5"
+            checked={solicitaProfesor}
+            onCheckedChange={(marcado) => setSolicitaProfesor(marcado === true)}
+          />
+          <Label
+            htmlFor="solicita-profesor"
+            className="text-sm font-normal cursor-pointer leading-snug"
+          >
+            Soy profesor/a y quiero solicitar la verificación
+            <span className="block text-xs text-muted-foreground">
+              Un administrador revisará tu solicitud. Mientras tanto tendrás una cuenta de alumno.
+            </span>
           </Label>
         </div>
       </div>

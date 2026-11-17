@@ -1,10 +1,11 @@
-// src/lib/auth/registro/compartido.ts
+// src/lib/auth/registro/compartidas.ts
 //
 // Piezas comunes de las acciones del registro (pasos 1, 2 y 3).
 // NO lleva 'use server': aquí hay funciones síncronas y tipos, y un fichero 'use server'
 // solo puede exportar funciones asíncronas. Los componentes también importan el tipo de aquí.
 
-export type ResultadoAccion = { error?: string; ok?: boolean };
+// `aviso`: algo secundario que no salió bien pero no impide seguir (p. ej. la solicitud de profesor)
+export type ResultadoAccion = { error?: string; ok?: boolean; aviso?: string };
 
 // Dónde entra el usuario cuando termina el registro: la página principal
 export const RUTA_PRINCIPAL = '/';

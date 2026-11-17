@@ -10,12 +10,14 @@ import type { Vista } from '../login/page';
 interface Props {
   email: string;
   setVista: (v: Vista) => void;
+  solicitaProfesor: boolean; // lo eligió en el paso 1
+  onAviso?: (aviso: string) => void; // algo que no salió bien pero no impide seguir
 }
 
 // Segundos entre reenvíos: evita agotar el límite de correos por hora de Supabase
 const ESPERA_REENVIO = 60;
 
-export default function RegisterStep2({ email, setVista }: Props) {
+export default function RegisterStep2({ email, setVista, solicitaProfesor, onAviso }: Props) {
   const [espera, setEspera] = useState(ESPERA_REENVIO);
 
   // Cuenta atrás del botón de reenviar
@@ -29,7 +31,11 @@ export default function RegisterStep2({ email, setVista }: Props) {
     async (_anterior, formData) => {
       const r = await verificarCodigo(formData);
       // Código correcto: la sesión ya está abierta, pasar a elegir el grado
-      if (r.ok) setVista('registro-3');
+      if (r.ok) {
+        // Si la solicitud de profesor falló, la cuenta está creada igualmente: se avisa
+        if (r.aviso) onAviso?.(r.aviso);
+        setVista('registro-3');
+      }
       return r;
     },
     {},
@@ -72,6 +78,8 @@ export default function RegisterStep2({ email, setVista }: Props) {
 
       <form action={accionCodigo} className="space-y-4">
         <input type="hidden" name="email" value={email} />
+        {/* La solicitud de profesor se crea al verificar el código, que es cuando ya hay sesión */}
+        <input type="hidden" name="solicitaProfesor" value={solicitaProfesor ? 'si' : 'no'} />
         <div className="space-y-1.5">
           <Label htmlFor="codigo-otp">Código de verificación</Label>
           <Input

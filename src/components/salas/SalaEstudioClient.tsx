@@ -27,6 +27,8 @@ import {
   finalizarSesionSala,
 } from '@/lib/salas/sesiones-actions';
 import ModalSalidaSala from './ModalSalidaSala';
+import {PomodoroEstado, FasePomodoro} from '@/lib/salas/pomodoro-actions';
+import PomodoroTimer from './PomodoroTimer';
 
 type Props = {
   sala: {
@@ -38,6 +40,8 @@ type Props = {
     creador: string;
   };
   nombreUsuario: string;
+  esAdmin: boolean;
+  pomodoroInicial: PomodoroEstado;
 };
 
 const ARCHIVOS_MOCK = [
@@ -48,7 +52,12 @@ const ARCHIVOS_MOCK = [
   { nombre: 'Pruebaspararertre.pdf', meta: 'PDF · 2,0 MB' },
 ];
 
-export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
+export default function SalaEstudioClient({
+  sala,
+  nombreUsuario,
+  esAdmin,
+  pomodoroInicial,
+}: Props) {
   const [sesionId, setSesionId] = useState<string | null>(null);
   const [minutosEstudiados, setMinutosEstudiados] = useState(0);
   const [mostrarModalSalida, setMostrarModalSalida] = useState(false);
@@ -279,49 +288,12 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
 
       {/* COLUMNA DERECHA (Sidebar oscuro: Pomodoro, Música y Chat) */}
       <aside className="w-80 xl:w-96 bg-[#0d1629] p-4 flex flex-col gap-3 shrink-0 h-full">
-        {/* Placeholder Pomodoro (se sustituye en SCRUM-62) */}
-        <div className="bg-[#6b486b] rounded-2xl p-5 text-white shadow-lg shrink-0">
-          <div className="flex justify-between items-center mb-3">
-            <span className="inline-flex items-center gap-1.5 bg-white/95 text-[#6b486b] text-[11px] font-bold px-2.5 py-1 rounded-full">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              Estudio
-            </span>
-            <span className="text-xs font-medium text-white/75">
-              Bloque 2 de 4
-            </span>
-          </div>
-
-          <div className="text-[52px] font-black tracking-tight text-center leading-none my-3 tabular-nums">
-            35:58
-          </div>
-
-          {/* Indicador de bloques */}
-          <div className="grid grid-cols-4 gap-1.5 mb-4">
-            <div className="h-1.5 rounded-full bg-white" />
-            <div className="h-1.5 rounded-full bg-white" />
-            <div className="h-1.5 rounded-full bg-purple-300/70" />
-            <div className="h-1.5 rounded-full bg-white/25" />
-          </div>
-
-          <div className="flex gap-2">
-            <button className="flex-1 bg-white text-slate-900 font-bold text-sm py-2.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer">
-              Pausar
-            </button>
-            <button
-              title="Saltar fase"
-              className="w-11 bg-white/90 text-slate-900 rounded-xl flex items-center justify-center hover:bg-white transition-colors cursor-pointer"
-            >
-              <SkipForward className="w-4 h-4" />
-            </button>
-          </div>
-
-          <p className="text-[11px] text-center text-white/70 mt-3 flex items-center justify-center gap-1.5">
-            <Crown className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">
-              Solo @{sala.creador} (admin) controla el temporizador
-            </span>
-          </p>
-        </div>
+        <PomodoroTimer
+          salaId={sala.id}
+          pomodoroInicial={pomodoroInicial}
+          esAdmin={esAdmin}
+          nombreAdmin={sala.creador}
+        />
 
         {/* Reproductor de Música (maquetado) */}
         <div className="bg-[#152036] rounded-2xl p-3 flex items-center gap-3 border border-slate-700/70 shrink-0">

@@ -97,7 +97,7 @@ export default function Header() {
   const navLinks = [
     { name: 'Inicio', href: '/' },
     { name: 'Explorar salas', href: '/explore-rooms' },
-    { name: 'Historial', href: '/historial' },
+    { name: 'Historial', href: '/history' },
     { name: 'Logros', href: '/logros' },
   ];
 

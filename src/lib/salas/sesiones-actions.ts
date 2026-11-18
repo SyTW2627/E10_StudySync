@@ -5,68 +5,34 @@ import { createClient } from '@/lib/supabase/server';
 
 export async function iniciarSesionSala(salaId: string) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) return { error: 'Sin sesión' };
-
-  const { data: sesionAbierta } = await supabase
-    .from('sesiones')
-    .select('id, entrada')
-    .eq('user_id', user.id)
-    .eq('sala_id', salaId)
-    .is('salida', null)
-    .order('entrada', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (sesionAbierta) {
-    return { data: sesionAbierta };
-  }
 
   const { data, error } = await supabase
-    .from('sesiones')
-    .insert({
-      user_id: user.id,
-      sala_id: salaId,
-      last_heartbeat: new Date().toISOString(),
-    })
-    .select('id, entrada')
+    .rpc('iniciar_sesion_sala', { p_sala_id: salaId })
     .single();
 
   if (error) return { error: error.message };
   return { data };
 }
 
-export async function finalizarSesionSala(sesionId: string) {
+export async function finalizarSesionSala(sesionId: string, salaId: string) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
 
-  if (!user) return { error: 'Sin sesión' };
+  // 1. Cerramos el registro de estudio en `sesiones`
+  const { data: minutos, error: sesionError } = await supabase.rpc(
+    'finalizar_sesion_sala',
+    { p_sesion_id: sesionId }
+  );
 
-  const { data: sesion, error: fetchError } = await supabase
-    .from('sesiones')
-    .select('entrada')
-    .eq('id', sesionId)
-    .eq('user_id', user.id)
-    .single();
+  if (sesionError) return { error: sesionError.message };
 
-  if (fetchError || !sesion) return { error: 'Sesión no encontrada' };
+  // 2. Sacamos al usuario de `participantes` (traspasa admin o desactiva la sala)
+  const { error: salirError } = await supabase.rpc('salir_sala', {
+    p_sala_id: salaId,
+  });
 
-  const ahora = new Date();
-  const entrada = new Date(sesion.entrada);
-  const minutos = Math.max(0, Math.floor((ahora.getTime() - entrada.getTime()) / 60000));
+  if (salirError) return { error: salirError.message };
 
-  const { error } = await supabase
-    .from('sesiones')
-    .update({
-      salida: ahora.toISOString(),
-      minutos,
-    })
-    .eq('id', sesionId)
-    .eq('user_id', user.id);
-
-  if (error) return { error: error.message };
-
+  revalidatePath('/');
   revalidatePath('/historial');
-  return { data: { minutos } };
+  return { data: { minutos: minutos ?? 0 } };
 }

@@ -58,7 +58,10 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
     let cancelado = false;
 
     async function registrarEntrada() {
-      const res = await iniciarSesionSala(sala.id);
+      const res = (await iniciarSesionSala(sala.id)) as {
+        error?: string | null;
+        data?: { id: string } | null;
+      } | null;
       if (res?.error) {
         console.error('Error en iniciarSesionSala:', res.error);
         return;
@@ -82,7 +85,7 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
     setErrorGuardado(null);
 
     if (sesionId) {
-      const res = await finalizarSesionSala(sesionId);
+      const res = await finalizarSesionSala(sesionId, sala.id);
       if (res?.error) {
         console.error('Error en finalizarSesionSala:', res.error);
         setErrorGuardado(res.error);

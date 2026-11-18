@@ -1,14 +1,20 @@
 import { chromium } from '@playwright/test';
+import { canal } from './canal';
+import { iniciarSesion } from './helpers';
 
+// Inicia sesión UNA vez con el usuario de pruebas y guarda las cookies en e2e/.auth/user.json.
+// Todos los specs (salvo los que piden estar sin sesión) arrancan ya logueados con ese fichero.
 export default async function globalSetup() {
-  const browser = await chromium.launch();
+  const { TEST_EMAIL, TEST_PASSWORD } = process.env;
+  if (!TEST_EMAIL || !TEST_PASSWORD) {
+    throw new Error('Faltan TEST_EMAIL y TEST_PASSWORD (en .env.test.local o en los secrets del CI)');
+  }
+
+  const browser = await chromium.launch({ channel: canal });
   const page = await browser.newPage();
 
-  await page.goto('http://localhost:3000/login');
-  await page.fill('input[type="email"]', process.env.TEST_EMAIL!);
-  await page.fill('input[type="password"]', process.env.TEST_PASSWORD!);
-  await page.click('button[type="submit"]');
-  await page.waitForURL('**/');
+  await iniciarSesion(page, TEST_EMAIL, TEST_PASSWORD, 'http://localhost:3000');
+  await page.waitForURL('http://localhost:3000/');
 
   await page.context().storageState({ path: 'e2e/.auth/user.json' });
   await browser.close();

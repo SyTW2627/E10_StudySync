@@ -20,6 +20,7 @@ import {
   Users,
   MessageSquare,
   Crown,
+  Star,
 } from 'lucide-react';
 import {
   iniciarSesionSala,
@@ -53,6 +54,7 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
   const [mostrarModalSalida, setMostrarModalSalida] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
+  const [asignaturaFavorita, setAsignaturaFavorita] = useState(false);
 
   useEffect(() => {
     let cancelado = false;
@@ -90,7 +92,7 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
         console.error('Error en finalizarSesionSala:', res.error);
         setErrorGuardado(res.error);
       } else if (res?.data) {
-        setMinutosEstudiados(res.data.minutos);
+        setMinutosEstudiados(Number(res.data.minutos));
       }
     } else {
       setErrorGuardado('No se encontró una sesión activa al entrar');
@@ -123,6 +125,22 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
                 <span className="font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full tracking-wider text-[10px] uppercase">
                   {sala.asignatura}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setAsignaturaFavorita((favorita) => !favorita)}
+                  aria-pressed={asignaturaFavorita}
+                  title={asignaturaFavorita ? 'Quitar asignatura de favoritos' : 'Añadir asignatura a favoritos'}
+                  className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-amber-50 transition-colors cursor-pointer"
+                >
+                  <Star
+                    className={`w-3.5 h-3.5 ${
+                      asignaturaFavorita
+                        ? 'fill-amber-400 text-amber-500'
+                        : 'text-slate-400'
+                    }`}
+                  />
+                </button>
+
                 <span>
                   Sala {sala.tipo} · creada por @{sala.creador}
                 </span>

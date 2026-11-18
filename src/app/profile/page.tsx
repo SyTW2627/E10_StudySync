@@ -133,6 +133,7 @@ export default async function ProfilePage() {
     return { fecha, minutos: minutosPorFecha[fecha] ?? 0 };
   });
 
+  // Mejor día + racha
   let mejorDiaMinutos = 0;
   let mejorDiaLabel   = '—';
   let rachaActual     = 0;
@@ -153,10 +154,23 @@ export default async function ProfilePage() {
     }
   }
 
+  // Franja favorita 
+  const franjas: Record<string, number> = { Mañana: 0, Tarde: 0, Noche: 0 };
+  for (const s of sesionesData ?? []) {
+    const h = new Date(s.entrada).getHours();
+    if (h < 13)      franjas['Mañana'] += s.minutos ?? 0;
+    else if (h < 20) franjas['Tarde']  += s.minutos ?? 0;
+    else             franjas['Noche']  += s.minutos ?? 0;
+  }
+  const totalFranjas = Object.values(franjas).reduce((a, b) => a + b, 0);
+  const franja_favorita = totalFranjas > 0
+    ? Object.entries(franjas).sort((a, b) => b[1] - a[1])[0][0]
+    : '—';
+
   const heatmapStats: HeatmapStats = {
-    mejor_dia:       mejorDiaMinutos > 0 ? mejorDiaLabel : '—',
-    franja_favorita: '—',
-    racha_maxima:    rachaMaxima,
+    mejor_dia:    mejorDiaMinutos > 0 ? mejorDiaLabel : '—',
+    franja_favorita,
+    racha_maxima: rachaMaxima,
   };
 
   const [{ data: todosLogros }, { data: misLogros }] = await Promise.all([
@@ -183,12 +197,40 @@ export default async function ProfilePage() {
     };
   });
 
-  // Por hacer, aún no tenemos asignatura_id
-  const horasAsignatura: HoraAsignatura[] = [
-    { nombre: 'Matemáticas',  horas: 12, color: '#824C71' },
-    { nombre: 'Programación', horas: 20, color: '#5B8DB8' },
-    { nombre: 'Física',       horas: 8,  color: '#4CAF7D' },
+  const COLORES_ASIG = [
+    'var(--color-mauve)',
+    'var(--color-navy)',
+    '#4CAF7D',
+    '#E07B4A',
+    '#5B8DB8',
+    '#D4A843',
+    '#4AABB8',
+    '#D45B6B',
   ];
+
+  const { data: sesionesAsig } = await supabase
+    .from('sesiones')
+    .select('minutos, salas(asignaturas(nombre))')
+    .eq('user_id', user.id)
+    .not('salida', 'is', null)
+    .not('minutos', 'is', null);
+
+  const minutosPorAsig: Record<string, number> = {};
+  for (const s of sesionesAsig ?? []) {
+    const nombre = (s.salas as { asignaturas?: { nombre?: string } | null } | null)
+      ?.asignaturas?.nombre;
+    if (nombre) {
+      minutosPorAsig[nombre] = (minutosPorAsig[nombre] ?? 0) + (s.minutos ?? 0);
+    }
+  }
+
+  const horasAsignatura: HoraAsignatura[] = Object.entries(minutosPorAsig)
+    .map(([nombre, min], i) => ({
+      nombre,
+      horas: Math.round((min / 60) * 10) / 10,
+      color: COLORES_ASIG[i % COLORES_ASIG.length],
+    }))
+    .sort((a, b) => b.horas - a.horas);
 
   const miembroDesde = new Date(user.created_at).toLocaleDateString('es-ES', {
     month: 'long', year: 'numeric',

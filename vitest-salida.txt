@@ -1,0 +1,1440 @@
+﻿
+> studysync@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.0 [39m[90mC:/Users/gabri/Documents/clase/STW/E10_StudySync[39m
+
+ [32mÔ£ô[39m [30m[42m unit [49m[39m tests/unit/lib/auth/registro/compartidas.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32mÔ£ô[39m [30m[42m unit [49m[39m tests/unit/lib/auth/registro/solicitud-profesor.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32mÔ£ô[39m [30m[42m unit [49m[39m tests/unit/lib/auth/registro/register2-actions.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 58[2mms[22m[39m
+ [32mÔ£ô[39m [30m[42m unit [49m[39m tests/unit/lib/auth/registro/registro-validaciones.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32mÔ£ô[39m [30m[42m unit [49m[39m tests/unit/lib/auth/login/recuperar-actions.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 59[2mms[22m[39m
+ [32mÔ£ô[39m [30m[42m unit [49m[39m tests/unit/lib/auth/registro/validaciones.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32mÔ£ô[39m [30m[42m unit [49m[39m tests/unit/lib/auth/registro/solicitud-profesor-actions.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32mÔ£ô[39m [30m[42m unit [49m[39m tests/unit/lib/salas/schemas.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+ [32mÔ£ô[39m [30m[42m unit [49m[39m tests/unit/lib/salas/crear-sala-actions.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 64[2mms[22m[39m
+ [32mÔ£ô[39m [30m[45m components [49m[39m tests/unit/components/salas/CrearSalaForm.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 3639[2mms[22m[39m
+   [32mÔ£ô[39m CrearSalaForm [2m(11)[22m
+     [33m[2mÔ£ô[22m[39m con datos v├ílidos env├¡a el formulario, avisa al popup y entra en la sala[33m 526[2mms[22m[39m
+     [33m[2mÔ£ô[22m[39m una sala privada env├¡a su contrase├▒a[33m 784[2mms[22m[39m
+     [33m[2mÔ£ô[22m[39m mientras se crea, el bot├│n se desactiva y avisa[33m 529[2mms[22m[39m
+     [33m[2mÔ£ô[22m[39m un error del servidor sobre un campo sale bajo ese campo y no navega[33m 499[2mms[22m[39m
+     [33m[2mÔ£ô[22m[39m un error general del servidor sale encima del bot├│n, y los campos conservan lo escrito[33m 487[2mms[22m[39m
+ [31mÔØ»[39m [30m[45m components [49m[39m tests/unit/app/_components/RegistroProfesor.test.tsx [2m([22m[2m14 tests[22m[2m | [22m[31m7 failed[39m[2m)[22m[33m 4063[2mms[22m[39m
+   [31mÔØ»[39m RegisterStep1: los errores en vivo se calculan al renderizar [2m(5)[22m
+     [32mÔ£ô[39m sin escribir nada no hay errores y el bot├│n est├í desactivado[32m 139[2mms[22m[39m
+     [33m[2mÔ£ô[22m[39m muestra cada error en cuanto hay algo escrito que no vale, y lo quita al corregirlo[33m 388[2mms[22m[39m
+[31m     [31m├ù[31m el bot├│n se activa solo con todo v├ílido y los t├®rminos aceptados[39m[33m 514[2mms[22m[39m
+[31m     [31m├ù[31m env├¡a nombre, correo, contrase├▒a y t├®rminos, y pasa al paso 2 con el correo[39m[33m 469[2mms[22m[39m
+[31m     [31m├ù[31m un error del servidor se muestra y no avanza[39m[33m 466[2mms[22m[39m
+   [31mÔØ»[39m RegisterStep1: casilla ┬½Soy profesor/a┬╗ [2m(4)[22m
+[31m     [31m├ù[31m empieza desmarcada y al marcarla avisa a la p├ígina[39m[32m 13[2mms[22m[39m
+[31m     [31m├ù[31m refleja el valor que le da la p├ígina y explica que mientras tanto ser├í alumno[39m[32m 14[2mms[22m[39m
+[31m     [31m├ù[31m NO es obligatoria: se puede crear la cuenta sin marcarla[39m[33m 505[2mms[22m[39m
+[31m     [31m├ù[31m el registro NO env├¡a la casilla (todav├¡a no hay sesi├│n para crear la solicitud)[39m[33m 514[2mms[22m[39m
+   [32mÔ£ô[39m RegisterStep2: env├¡a la elecci├│n al verificar el c├│digo [2m(5)[22m
+     [32mÔ£ô[39m con la casilla marcada env├¡a solicitaProfesor = si[32m 184[2mms[22m[39m
+     [32mÔ£ô[39m sin marcarla env├¡a no[32m 218[2mms[22m[39m
+     [32mÔ£ô[39m si hay un aviso lo pasa a la p├ígina y sigue al paso 3[32m 202[2mms[22m[39m
+     [32mÔ£ô[39m sin aviso no llama a onAviso[32m 217[2mms[22m[39m
+     [32mÔ£ô[39m un c├│digo incorrecto no avanza ni avisa de nada[32m 218[2mms[22m[39m
+node.exe : 
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[31mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[39m[1m[41m Failed Tests 7 [49m[22m[31mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[39m
+
+[41m[1m FAIL [22m[49m [30m[45m components [49m[39m tests/unit/app/_components/RegistroProfesor.test.tsx[2m > 
+[22mRegisterStep1: los errores en vivo se calculan al renderizar[2m > [22mel bot├│n se activa solo con todo v├ílido y los 
+t├®rminos aceptados
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the text of: /Acepto los/
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<span[39m
+  [33maria-checked[39m=[32m"false"[39m
+  [33maria-labelledby[39m=[32m"terminos-label"[39m
+  [33mclass[39m=[32m"peer relative flex size-4 shrink-0 items-center justify-center rounded-[6px] border border-input 
+transition-shadow outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 
+group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 
+focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 
+aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary 
+dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary 
+data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary 
+dark:data-checked:bg-primary mt-0.5"[39m
+  [33mdata-slot[39m=[32m"checkbox"[39m
+  [33mdata-unchecked[39m=[32m""[39m
+  [33mid[39m=[32m"base-ui-_r_l_"[39m
+  [33mrole[39m=[32m"checkbox"[39m
+  [33mtabindex[39m=[32m"0"[39m
+[36m/>[39m
+
+Ignored nodes: comments, script, style
+[36m<input[39m
+  [33maria-hidden[39m=[32m"true"[39m
+  [33mid[39m=[32m"terminos"[39m
+  [33mstyle[39m=[32m"clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0px; padding: 0px; width: 1px; 
+height: 1px; margin: 0px; position: fixed; top: 0px; left: 0px;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+  [33mtype[39m=[32m"checkbox"[39m
+[36m/>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<form[39m
+      [33maction[39m=[32m"javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() 
+manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event 
+handler, consider also calling event.preventDefault().')"[39m
+      [33mclass[39m=[32m"space-y-6"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center justify-between mb-3"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs font-bold tracking-widest text-accent uppercase"[39m
+          [36m>[39m
+            [0mPaso 1 de 3[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+          [36m>[39m
+            [0mCuenta ┬À Verificaci├│n ┬À Grado[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex gap-1.5 mb-6"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent/20"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent/20"[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"text-2xl font-semibold text-primary"[39m
+        [36m>[39m
+          [0mCrea tu cuenta[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-muted-foreground mt-1 text-sm"[39m
+        [36m>[39m
+          [0mIntroduce tus datos para empezar a sincronizar[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"username"[39m
+          [36m>[39m
+            [0mNombre de usuario[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"name"[39m
+            [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base outline-none 
+file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 transition-colors"[39m
+            [33mdata-slot[39m=[32m"input"[39m
+            [33mid[39m=[32m"username"[39m
+            [33mname[39m=[32m"nombre"[39m
+            [33mplaceholder[39m=[32m"Tu nombre de usuario"[39m
+            [33mvalue[39m=[32m"Ana"[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"reg-email"[39m
+          [36m>[39m
+            [0mCorreo institucional[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"email"[39m
+            [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base outline-none 
+file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 transition-colors"[39m
+            [33mdata-slot[39m=[32m"input"[39m
+            [33mid[39m=[32m"reg-email"[39m
+            [33mname[39m=[32m"email"[39m
+            [33mplaceholder[39m=[32m"alu0101234567@ull.edu.es"[39m
+            [33mtype[39m=[32m"email"[39m
+            [33mvalue[39m=[32m"ana@ull.es"[39m
+          [36m/>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-[13px] text-muted-foreground mt-1"[39m
+          [36m>[39m
+            [0mTe enviaremos un c├│digo de un solo uso para verificarlo.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"reg-password"[39m
+          [36m>[39m
+            [0mContrase├▒a[0m
+          [36m</label>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"relative"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mautocomplete[39m=[32m"new-password"[39m
+              [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base 
+outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 pr-10 transition-colors"[39m
+              [33mdata-slot[39m=[32m"input"[39m
+              [33mid[39m=[32m"reg-password"[39m
+              [33mname[39m=[32m"password"[39m
+              [33mplaceholder[39m=[32m"M├¡nimo 8 caracteres"[39m...
+[90m [2mÔØ»[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mÔØ»[22m getElementError node_modules/@testing-library/dom/dist/query-helpers.js:[2m20:35[22m[39m
+[90m [2mÔØ»[22m getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:[2m23:10[22m[39m
+[90m [2mÔØ»[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m55:13[22m[39m
+[90m [2mÔØ»[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mÔØ»[22m tests/unit/app/_components/RegistroProfesor.test.tsx:[2m57:26[22m[39m
+    [90m 55|[39m     [35mawait[39m 
+u[33m.[39m[34mtype[39m(screen[33m.[39m[34mgetByLabelText[39m([32m'Contrase├▒a'[39m)[33m,[39m 
+[32m'12345678'[39m)[33m;[39m
+    [90m 56|[39m     [34mexpect[39m([34mcrear[39m()[33m.[39mdisabled)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m 
+[90m// faltan los t├®rminos[39m
+    [90m 57|[39m     [35mawait[39m u[33m.[39m[34mclick[39m(screen[33m.[39m[34mgetByLabelText[39m([36m/Acepto 
+los/[39m))[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m 58|[39m     [34mexpect[39m([34mcrear[39m()[33m.[39mdisabled)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m 59|[39m   })[33m;[39m
+
+[31m[2mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[1/7]ÔÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[45m components [49m[39m tests/unit/app/_components/RegistroProfesor.test.tsx[2m > 
+[22mRegisterStep1: los errores en vivo se calculan al renderizar[2m > [22menv├¡a nombre, correo, contrase├▒a y t├®rminos, y 
+pasa al paso 2 con el correo
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the text of: /Acepto los/
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<span[39m
+  [33maria-checked[39m=[32m"false"[39m
+  [33maria-labelledby[39m=[32m"terminos-label"[39m
+  [33mclass[39m=[32m"peer relative flex size-4 shrink-0 items-center justify-center rounded-[6px] border border-input 
+transition-shadow outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 
+group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 
+focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 
+aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary 
+dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary 
+data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary 
+dark:data-checked:bg-primary mt-0.5"[39m
+  [33mdata-slot[39m=[32m"checkbox"[39m
+  [33mdata-unchecked[39m=[32m""[39m
+  [33mid[39m=[32m"base-ui-_r_u_"[39m
+  [33mrole[39m=[32m"checkbox"[39m
+  [33mtabindex[39m=[32m"0"[39m
+[36m/>[39m
+
+Ignored nodes: comments, script, style
+[36m<input[39m
+  [33maria-hidden[39m=[32m"true"[39m
+  [33mid[39m=[32m"terminos"[39m
+  [33mstyle[39m=[32m"clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0px; padding: 0px; width: 1px; 
+height: 1px; margin: 0px; position: fixed; top: 0px; left: 0px;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+  [33mtype[39m=[32m"checkbox"[39m
+[36m/>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<form[39m
+      [33maction[39m=[32m"javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() 
+manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event 
+handler, consider also calling event.preventDefault().')"[39m
+      [33mclass[39m=[32m"space-y-6"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center justify-between mb-3"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs font-bold tracking-widest text-accent uppercase"[39m
+          [36m>[39m
+            [0mPaso 1 de 3[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+          [36m>[39m
+            [0mCuenta ┬À Verificaci├│n ┬À Grado[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex gap-1.5 mb-6"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent/20"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent/20"[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"text-2xl font-semibold text-primary"[39m
+        [36m>[39m
+          [0mCrea tu cuenta[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-muted-foreground mt-1 text-sm"[39m
+        [36m>[39m
+          [0mIntroduce tus datos para empezar a sincronizar[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"username"[39m
+          [36m>[39m
+            [0mNombre de usuario[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"name"[39m
+            [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base outline-none 
+file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 transition-colors"[39m
+            [33mdata-slot[39m=[32m"input"[39m
+            [33mid[39m=[32m"username"[39m
+            [33mname[39m=[32m"nombre"[39m
+            [33mplaceholder[39m=[32m"Tu nombre de usuario"[39m
+            [33mvalue[39m=[32m"Ana"[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"reg-email"[39m
+          [36m>[39m
+            [0mCorreo institucional[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"email"[39m
+            [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base outline-none 
+file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 transition-colors"[39m
+            [33mdata-slot[39m=[32m"input"[39m
+            [33mid[39m=[32m"reg-email"[39m
+            [33mname[39m=[32m"email"[39m
+            [33mplaceholder[39m=[32m"alu0101234567@ull.edu.es"[39m
+            [33mtype[39m=[32m"email"[39m
+            [33mvalue[39m=[32m"ana@ull.es"[39m
+          [36m/>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-[13px] text-muted-foreground mt-1"[39m
+          [36m>[39m
+            [0mTe enviaremos un c├│digo de un solo uso para verificarlo.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"reg-password"[39m
+          [36m>[39m
+            [0mContrase├▒a[0m
+          [36m</label>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"relative"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mautocomplete[39m=[32m"new-password"[39m
+              [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base 
+outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 pr-10 transition-colors"[39m
+              [33mdata-slot[39m=[32m"input"[39m
+              [33mid[39m=[32m"reg-password"[39m
+              [33mname[39m=[32m"password"[39m
+              [33mplaceholder[39m=[32m"M├¡nimo 8 caracteres"[39m...
+[90m [2mÔØ»[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mÔØ»[22m getElementError node_modules/@testing-library/dom/dist/query-helpers.js:[2m20:35[22m[39m
+[90m [2mÔØ»[22m getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:[2m23:10[22m[39m
+[90m [2mÔØ»[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m55:13[22m[39m
+[90m [2mÔØ»[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mÔØ»[22m rellenar tests/unit/app/_components/RegistroProfesor.test.tsx:[2m29:24[22m[39m
+    [90m 27|[39m   await u.type(screen.getByLabelText('Correo institucional'), 'ana@ullÔÇª
+    [90m 28|[39m   [35mawait[39m 
+u[33m.[39m[34mtype[39m(screen[33m.[39m[34mgetByLabelText[39m([32m'Contrase├▒a'[39m)[33m,[39m 
+[32m'12345678'[39m)[33m;[39m
+    [90m 29|[39m   [35mawait[39m u[33m.[39m[34mclick[39m(screen[33m.[39m[34mgetByLabelText[39m([36m/Acepto 
+los/[39m))[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 30|[39m }
+    [90m 31|[39m
+[90m [2mÔØ»[22m tests/unit/app/_components/RegistroProfesor.test.tsx:[2m66:5[22m[39m
+
+[31m[2mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[2/7]ÔÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[45m components [49m[39m tests/unit/app/_components/RegistroProfesor.test.tsx[2m > 
+[22mRegisterStep1: los errores en vivo se calculan al renderizar[2m > [22mun error del servidor se muestra y no avanza
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the text of: /Acepto los/
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<span[39m
+  [33maria-checked[39m=[32m"false"[39m
+  [33maria-labelledby[39m=[32m"terminos-label"[39m
+  [33mclass[39m=[32m"peer relative flex size-4 shrink-0 items-center justify-center rounded-[6px] border border-input 
+transition-shadow outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 
+group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 
+focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 
+aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary 
+dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary 
+data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary 
+dark:data-checked:bg-primary mt-0.5"[39m
+  [33mdata-slot[39m=[32m"checkbox"[39m
+  [33mdata-unchecked[39m=[32m""[39m
+  [33mid[39m=[32m"base-ui-_r_17_"[39m
+  [33mrole[39m=[32m"checkbox"[39m
+  [33mtabindex[39m=[32m"0"[39m
+[36m/>[39m
+
+Ignored nodes: comments, script, style
+[36m<input[39m
+  [33maria-hidden[39m=[32m"true"[39m
+  [33mid[39m=[32m"terminos"[39m
+  [33mstyle[39m=[32m"clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0px; padding: 0px; width: 1px; 
+height: 1px; margin: 0px; position: fixed; top: 0px; left: 0px;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+  [33mtype[39m=[32m"checkbox"[39m
+[36m/>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<form[39m
+      [33maction[39m=[32m"javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() 
+manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event 
+handler, consider also calling event.preventDefault().')"[39m
+      [33mclass[39m=[32m"space-y-6"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center justify-between mb-3"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs font-bold tracking-widest text-accent uppercase"[39m
+          [36m>[39m
+            [0mPaso 1 de 3[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+          [36m>[39m
+            [0mCuenta ┬À Verificaci├│n ┬À Grado[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex gap-1.5 mb-6"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent/20"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent/20"[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"text-2xl font-semibold text-primary"[39m
+        [36m>[39m
+          [0mCrea tu cuenta[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-muted-foreground mt-1 text-sm"[39m
+        [36m>[39m
+          [0mIntroduce tus datos para empezar a sincronizar[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"username"[39m
+          [36m>[39m
+            [0mNombre de usuario[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"name"[39m
+            [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base outline-none 
+file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 transition-colors"[39m
+            [33mdata-slot[39m=[32m"input"[39m
+            [33mid[39m=[32m"username"[39m
+            [33mname[39m=[32m"nombre"[39m
+            [33mplaceholder[39m=[32m"Tu nombre de usuario"[39m
+            [33mvalue[39m=[32m"Ana"[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"reg-email"[39m
+          [36m>[39m
+            [0mCorreo institucional[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"email"[39m
+            [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base outline-none 
+file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 transition-colors"[39m
+            [33mdata-slot[39m=[32m"input"[39m
+            [33mid[39m=[32m"reg-email"[39m
+            [33mname[39m=[32m"email"[39m
+            [33mplaceholder[39m=[32m"alu0101234567@ull.edu.es"[39m
+            [33mtype[39m=[32m"email"[39m
+            [33mvalue[39m=[32m"ana@ull.es"[39m
+          [36m/>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-[13px] text-muted-foreground mt-1"[39m
+          [36m>[39m
+            [0mTe enviaremos un c├│digo de un solo uso para verificarlo.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"reg-password"[39m
+          [36m>[39m
+            [0mContrase├▒a[0m
+          [36m</label>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"relative"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mautocomplete[39m=[32m"new-password"[39m
+              [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base 
+outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 pr-10 transition-colors"[39m
+              [33mdata-slot[39m=[32m"input"[39m
+              [33mid[39m=[32m"reg-password"[39m
+              [33mname[39m=[32m"password"[39m
+              [33mplaceholder[39m=[32m"M├¡nimo 8 caracteres"[39m...
+[90m [2mÔØ»[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mÔØ»[22m getElementError node_modules/@testing-library/dom/dist/query-helpers.js:[2m20:35[22m[39m
+[90m [2mÔØ»[22m getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:[2m23:10[22m[39m
+[90m [2mÔØ»[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m55:13[22m[39m
+[90m [2mÔØ»[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mÔØ»[22m rellenar tests/unit/app/_components/RegistroProfesor.test.tsx:[2m29:24[22m[39m
+    [90m 27|[39m   await u.type(screen.getByLabelText('Correo institucional'), 'ana@ullÔÇª
+    [90m 28|[39m   [35mawait[39m 
+u[33m.[39m[34mtype[39m(screen[33m.[39m[34mgetByLabelText[39m([32m'Contrase├▒a'[39m)[33m,[39m 
+[32m'12345678'[39m)[33m;[39m
+    [90m 29|[39m   [35mawait[39m u[33m.[39m[34mclick[39m(screen[33m.[39m[34mgetByLabelText[39m([36m/Acepto 
+los/[39m))[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 30|[39m }
+    [90m 31|[39m
+[90m [2mÔØ»[22m tests/unit/app/_components/RegistroProfesor.test.tsx:[2m82:5[22m[39m
+
+[31m[2mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[3/7]ÔÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[45m components [49m[39m tests/unit/app/_components/RegistroProfesor.test.tsx[2m > 
+[22mRegisterStep1: casilla ┬½Soy profesor/a┬╗[2m > [22mempieza desmarcada y al marcarla avisa a la p├ígina
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the text of: /Soy profesor\/a/
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<span[39m
+  [33maria-checked[39m=[32m"false"[39m
+  [33maria-labelledby[39m=[32m"solicita-profesor-label"[39m
+  [33mclass[39m=[32m"peer relative flex size-4 shrink-0 items-center justify-center rounded-[6px] border border-input 
+transition-shadow outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 
+group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 
+focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 
+aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary 
+dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary 
+data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary 
+dark:data-checked:bg-primary mt-0.5"[39m
+  [33mdata-slot[39m=[32m"checkbox"[39m
+  [33mdata-unchecked[39m=[32m""[39m
+  [33mid[39m=[32m"base-ui-_r_1j_"[39m
+  [33mrole[39m=[32m"checkbox"[39m
+  [33mtabindex[39m=[32m"0"[39m
+[36m/>[39m
+
+Ignored nodes: comments, script, style
+[36m<input[39m
+  [33maria-hidden[39m=[32m"true"[39m
+  [33mid[39m=[32m"solicita-profesor"[39m
+  [33mstyle[39m=[32m"clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0px; padding: 0px; width: 1px; 
+height: 1px; margin: 0px; position: fixed; top: 0px; left: 0px;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+  [33mtype[39m=[32m"checkbox"[39m
+[36m/>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<form[39m
+      [33maction[39m=[32m"javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() 
+manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event 
+handler, consider also calling event.preventDefault().')"[39m
+      [33mclass[39m=[32m"space-y-6"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center justify-between mb-3"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs font-bold tracking-widest text-accent uppercase"[39m
+          [36m>[39m
+            [0mPaso 1 de 3[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+          [36m>[39m
+            [0mCuenta ┬À Verificaci├│n ┬À Grado[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex gap-1.5 mb-6"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent/20"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent/20"[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"text-2xl font-semibold text-primary"[39m
+        [36m>[39m
+          [0mCrea tu cuenta[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-muted-foreground mt-1 text-sm"[39m
+        [36m>[39m
+          [0mIntroduce tus datos para empezar a sincronizar[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"username"[39m
+          [36m>[39m
+            [0mNombre de usuario[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"name"[39m
+            [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base outline-none 
+file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 transition-colors"[39m
+            [33mdata-slot[39m=[32m"input"[39m
+            [33mid[39m=[32m"username"[39m
+            [33mname[39m=[32m"nombre"[39m
+            [33mplaceholder[39m=[32m"Tu nombre de usuario"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"reg-email"[39m
+          [36m>[39m
+            [0mCorreo institucional[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"email"[39m
+            [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base outline-none 
+file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 transition-colors"[39m
+            [33mdata-slot[39m=[32m"input"[39m
+            [33mid[39m=[32m"reg-email"[39m
+            [33mname[39m=[32m"email"[39m
+            [33mplaceholder[39m=[32m"alu0101234567@ull.edu.es"[39m
+            [33mtype[39m=[32m"email"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-[13px] text-muted-foreground mt-1"[39m
+          [36m>[39m
+            [0mTe enviaremos un c├│digo de un solo uso para verificarlo.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"reg-password"[39m
+          [36m>[39m
+            [0mContrase├▒a[0m
+          [36m</label>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"relative"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mautocomplete[39m=[32m"new-password"[39m
+              [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base 
+outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 pr-10 transition-colors"[39m
+              [33mdata-slot[39m=[32m"input"[39m
+              [33mid[39m=[32m"reg-password"[39m
+              [33mname[39m=[32m"password"[39m
+              [33mplaceholder[39m=[32m"M├¡nimo 8 caracteres"[39m
+            ...
+[90m [2mÔØ»[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mÔØ»[22m getElementError node_modules/@testing-library/dom/dist/query-helpers.js:[2m20:35[22m[39m
+[90m [2mÔØ»[22m getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:[2m23:10[22m[39m
+[90m [2mÔØ»[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m55:13[22m[39m
+[90m [2mÔØ»[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mÔØ»[22m tests/unit/app/_components/RegistroProfesor.test.tsx:[2m94:28[22m[39m
+    [90m 92|[39m     [35mconst[39m setSolicitaProfesor [33m=[39m vi[33m.[39m[34mfn[39m()[33m;[39m
+    [90m 93|[39m     [34mpaso1[39m({ setSolicitaProfesor })[33m;[39m
+    [90m 94|[39m     const casilla = screen.getByLabelText(/Soy profesor\/a/) as HTMLInÔÇª
+    [90m   |[39m                            [31m^[39m
+    [90m 95|[39m     [34mexpect[39m(casilla[33m.[39mchecked)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m 96|[39m     [35mawait[39m u[33m.[39m[34mclick[39m(casilla)[33m;[39m
+
+[31m[2mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[4/7]ÔÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[45m components [49m[39m tests/unit/app/_components/RegistroProfesor.test.tsx[2m > 
+[22mRegisterStep1: casilla ┬½Soy profesor/a┬╗[2m > [22mrefleja el valor que le da la p├ígina y explica que mientras tanto ser├í 
+alumno
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the text of: /Soy profesor\/a/
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<span[39m
+  [33maria-checked[39m=[32m"true"[39m
+  [33maria-labelledby[39m=[32m"solicita-profesor-label"[39m
+  [33mclass[39m=[32m"peer relative flex size-4 shrink-0 items-center justify-center rounded-[6px] border border-input 
+transition-shadow outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 
+group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 
+focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 
+aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary 
+dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary 
+data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary 
+dark:data-checked:bg-primary mt-0.5"[39m
+  [33mdata-checked[39m=[32m""[39m
+  [33mdata-slot[39m=[32m"checkbox"[39m
+  [33mid[39m=[32m"base-ui-_r_1s_"[39m
+  [33mrole[39m=[32m"checkbox"[39m
+  [33mtabindex[39m=[32m"0"[39m
+[36m>[39m
+  [36m<span[39m
+    [33mclass[39m=[32m"grid place-content-center text-current transition-none [&>svg]:size-3.5"[39m
+    [33mdata-checked[39m=[32m""[39m
+    [33mdata-slot[39m=[32m"checkbox-indicator"[39m
+  [36m>[39m
+    [36m<svg[39m
+      [33mclass[39m=[32m""[39m
+      [33mcolor[39m=[32m"currentColor"[39m
+      [33mfill[39m=[32m"none"[39m
+      [33mheight[39m=[32m"24"[39m
+      [33mstroke[39m=[32m"currentColor"[39m
+      [33mstroke-width[39m=[32m"2"[39m
+      [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [33mwidth[39m=[32m"24"[39m
+      [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+    [36m>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M5 14L8.5 17.5L19 6.5"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+      [36m/>[39m
+    [36m</svg>[39m
+  [36m</span>[39m
+[36m</span>[39m
+
+Ignored nodes: comments, script, style
+[36m<input[39m
+  [33maria-hidden[39m=[32m"true"[39m
+  [33mchecked[39m=[32m""[39m
+  [33mid[39m=[32m"solicita-profesor"[39m
+  [33mstyle[39m=[32m"clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0px; padding: 0px; width: 1px; 
+height: 1px; margin: 0px; position: fixed; top: 0px; left: 0px;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+  [33mtype[39m=[32m"checkbox"[39m
+[36m/>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<form[39m
+      [33maction[39m=[32m"javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() 
+manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event 
+handler, consider also calling event.preventDefault().')"[39m
+      [33mclass[39m=[32m"space-y-6"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center justify-between mb-3"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs font-bold tracking-widest text-accent uppercase"[39m
+          [36m>[39m
+            [0mPaso 1 de 3[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+          [36m>[39m
+            [0mCuenta ┬À Verificaci├│n ┬À Grado[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex gap-1.5 mb-6"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent/20"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent/20"[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"text-2xl font-semibold text-primary"[39m
+        [36m>[39m
+          [0mCrea tu cuenta[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-muted-foreground mt-1 text-sm"[39m
+        [36m>[39m
+          [0mIntroduce tus datos para empezar a sincronizar[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"username"[39m
+          [36m>[39m
+            [0mNombre de usuario[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"name"[39m
+            [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base outline-none 
+file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 transition-colors"[39m
+            [33mdata-slot[39m=[32m"input"[39m
+            [33mid[39m=[32m"username"[39m
+            [33mname[39m=[32m"nombre"[39m
+            [33mplaceholder[39m=[32m"Tu nombre de usuario"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"reg-email"[39m
+          [36m>[39m
+            [0mCorreo institucional[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"email"[39m
+            [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base outline-none 
+file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 transition-colors"[39m
+            [33mdata-slot[39m=[32m"input"[39m
+            [33mid[39m=[32m"reg-email"[39m
+            [33mname[39m=[32m"email"[39m
+            [33mplaceholder[39m=[32m"alu0101234567@ull.edu.es"[39m
+            [33mtype[39m=[32m"email"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-[13px] text-muted-foreground mt-1"[39m
+          [36m>[39m
+            [0mTe enviaremos un c├│digo de un solo uso para verificarlo.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"reg-password"[39m
+          [36m>[39m
+            [0mContrase├▒a[0m
+          [36m</label>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"relative"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mautocomplete[39m=[32m"new-password"[39m
+              [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base 
+outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 pr-10 transition-colors"[39m
+              [33mdata-slot[39m=[32m"input"[39m
+              [33mid[39m=[32m"reg-password"[39m
+              [33mname[39m=[32m"password"[39m
+              [33mplaceholder[39m=[32m"M├¡nimo 8 caracteres"[39m
+            ...
+[90m [2mÔØ»[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mÔØ»[22m getElementError node_modules/@testing-library/dom/dist/query-helpers.js:[2m20:35[22m[39m
+[90m [2mÔØ»[22m getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:[2m23:10[22m[39m
+[90m [2mÔØ»[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m55:13[22m[39m
+[90m [2mÔØ»[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mÔØ»[22m tests/unit/app/_components/RegistroProfesor.test.tsx:[2m101:20[22m[39m
+    [90m 99|[39m   it('refleja el valor que le da la p├ígina y explica que mientras tantÔÇª
+    [90m100|[39m     [34mpaso1[39m({ solicitaProfesor[33m:[39m [35mtrue[39m })[33m;[39m
+    [90m101|[39m     expect((screen.getByLabelText(/Soy profesor\/a/) as HTMLInputElemeÔÇª
+    [90m   |[39m                    [31m^[39m
+    [90m102|[39m     [34mexpect[39m(screen[33m.[39m[34mgetByText[39m([36m/cuenta de 
+alumno/[39m))[33m.[39m[34mtoBeTruthy[39m()[33m;[39m
+    [90m103|[39m   })[33m;[39m
+
+[31m[2mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[5/7]ÔÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[45m components [49m[39m tests/unit/app/_components/RegistroProfesor.test.tsx[2m > 
+[22mRegisterStep1: casilla ┬½Soy profesor/a┬╗[2m > [22mNO es obligatoria: se puede crear la cuenta sin marcarla
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the text of: /Acepto los/
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<span[39m
+  [33maria-checked[39m=[32m"false"[39m
+  [33maria-labelledby[39m=[32m"terminos-label"[39m
+  [33mclass[39m=[32m"peer relative flex size-4 shrink-0 items-center justify-center rounded-[6px] border border-input 
+transition-shadow outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 
+group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 
+focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 
+aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary 
+dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary 
+data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary 
+dark:data-checked:bg-primary mt-0.5"[39m
+  [33mdata-slot[39m=[32m"checkbox"[39m
+  [33mdata-unchecked[39m=[32m""[39m
+  [33mid[39m=[32m"base-ui-_r_22_"[39m
+  [33mrole[39m=[32m"checkbox"[39m
+  [33mtabindex[39m=[32m"0"[39m
+[36m/>[39m
+
+Ignored nodes: comments, script, style
+[36m<input[39m
+  [33maria-hidden[39m=[32m"true"[39m
+  [33mid[39m=[32m"terminos"[39m
+  [33mstyle[39m=[32m"clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0px; padding: 0px; width: 1px; 
+height: 1px; margin: 0px; position: fixed; top: 0px; left: 0px;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+  [33mtype[39m=[32m"checkbox"[39m
+[36m/>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<form[39m
+      [33maction[39m=[32m"javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() 
+manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event 
+handler, consider also calling event.preventDefault().')"[39m
+      [33mclass[39m=[32m"space-y-6"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center justify-between mb-3"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs font-bold tracking-widest text-accent uppercase"[39m
+          [36m>[39m
+            [0mPaso 1 de 3[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+          [36m>[39m
+            [0mCuenta ┬À Verificaci├│n ┬À Grado[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex gap-1.5 mb-6"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent/20"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent/20"[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"text-2xl font-semibold text-primary"[39m
+        [36m>[39m
+          [0mCrea tu cuenta[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-muted-foreground mt-1 text-sm"[39m
+        [36m>[39m
+          [0mIntroduce tus datos para empezar a sincronizar[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"username"[39m
+          [36m>[39m
+            [0mNombre de usuario[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"name"[39m
+            [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base outline-none 
+file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 transition-colors"[39m
+            [33mdata-slot[39m=[32m"input"[39m
+            [33mid[39m=[32m"username"[39m
+            [33mname[39m=[32m"nombre"[39m
+            [33mplaceholder[39m=[32m"Tu nombre de usuario"[39m
+            [33mvalue[39m=[32m"Ana"[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"reg-email"[39m
+          [36m>[39m
+            [0mCorreo institucional[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"email"[39m
+            [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base outline-none 
+file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 transition-colors"[39m
+            [33mdata-slot[39m=[32m"input"[39m
+            [33mid[39m=[32m"reg-email"[39m
+            [33mname[39m=[32m"email"[39m
+            [33mplaceholder[39m=[32m"alu0101234567@ull.edu.es"[39m
+            [33mtype[39m=[32m"email"[39m
+            [33mvalue[39m=[32m"ana@ull.es"[39m
+          [36m/>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-[13px] text-muted-foreground mt-1"[39m
+          [36m>[39m
+            [0mTe enviaremos un c├│digo de un solo uso para verificarlo.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"reg-password"[39m
+          [36m>[39m
+            [0mContrase├▒a[0m
+          [36m</label>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"relative"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mautocomplete[39m=[32m"new-password"[39m
+              [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base 
+outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 pr-10 transition-colors"[39m
+              [33mdata-slot[39m=[32m"input"[39m
+              [33mid[39m=[32m"reg-password"[39m
+              [33mname[39m=[32m"password"[39m
+              [33mplaceholder[39m=[32m"M├¡nimo 8 caracteres"[39m...
+[90m [2mÔØ»[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mÔØ»[22m getElementError node_modules/@testing-library/dom/dist/query-helpers.js:[2m20:35[22m[39m
+[90m [2mÔØ»[22m getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:[2m23:10[22m[39m
+[90m [2mÔØ»[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m55:13[22m[39m
+[90m [2mÔØ»[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mÔØ»[22m rellenar tests/unit/app/_components/RegistroProfesor.test.tsx:[2m29:24[22m[39m
+    [90m 27|[39m   await u.type(screen.getByLabelText('Correo institucional'), 'ana@ullÔÇª
+    [90m 28|[39m   [35mawait[39m 
+u[33m.[39m[34mtype[39m(screen[33m.[39m[34mgetByLabelText[39m([32m'Contrase├▒a'[39m)[33m,[39m 
+[32m'12345678'[39m)[33m;[39m
+    [90m 29|[39m   [35mawait[39m u[33m.[39m[34mclick[39m(screen[33m.[39m[34mgetByLabelText[39m([36m/Acepto 
+los/[39m))[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 30|[39m }
+    [90m 31|[39m
+[90m [2mÔØ»[22m tests/unit/app/_components/RegistroProfesor.test.tsx:[2m107:5[22m[39m
+
+[31m[2mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[6/7]ÔÄ»[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[45m components [49m[39m tests/unit/app/_components/RegistroProfesor.test.tsx[2m > 
+[22mRegisterStep1: casilla ┬½Soy profesor/a┬╗[2m > [22mel registro NO env├¡a la casilla (todav├¡a no hay sesi├│n para crear la 
+solicitud)
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the text of: /Acepto los/
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<span[39m
+  [33maria-checked[39m=[32m"false"[39m
+  [33maria-labelledby[39m=[32m"terminos-label"[39m
+  [33mclass[39m=[32m"peer relative flex size-4 shrink-0 items-center justify-center rounded-[6px] border border-input 
+transition-shadow outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 
+group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 
+focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 
+aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary 
+dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary 
+data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary 
+dark:data-checked:bg-primary mt-0.5"[39m
+  [33mdata-slot[39m=[32m"checkbox"[39m
+  [33mdata-unchecked[39m=[32m""[39m
+  [33mid[39m=[32m"base-ui-_r_2b_"[39m
+  [33mrole[39m=[32m"checkbox"[39m
+  [33mtabindex[39m=[32m"0"[39m
+[36m/>[39m
+
+Ignored nodes: comments, script, style
+[36m<input[39m
+  [33maria-hidden[39m=[32m"true"[39m
+  [33mid[39m=[32m"terminos"[39m
+  [33mstyle[39m=[32m"clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0px; padding: 0px; width: 1px; 
+height: 1px; margin: 0px; position: fixed; top: 0px; left: 0px;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+  [33mtype[39m=[32m"checkbox"[39m
+[36m/>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<form[39m
+      [33maction[39m=[32m"javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() 
+manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event 
+handler, consider also calling event.preventDefault().')"[39m
+      [33mclass[39m=[32m"space-y-6"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center justify-between mb-3"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs font-bold tracking-widest text-accent uppercase"[39m
+          [36m>[39m
+            [0mPaso 1 de 3[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+          [36m>[39m
+            [0mCuenta ┬À Verificaci├│n ┬À Grado[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex gap-1.5 mb-6"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent/20"[39m
+          [36m/>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"h-1 flex-1 rounded-full bg-accent/20"[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"text-2xl font-semibold text-primary"[39m
+        [36m>[39m
+          [0mCrea tu cuenta[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-muted-foreground mt-1 text-sm"[39m
+        [36m>[39m
+          [0mIntroduce tus datos para empezar a sincronizar[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"username"[39m
+          [36m>[39m
+            [0mNombre de usuario[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"name"[39m
+            [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base outline-none 
+file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 transition-colors"[39m
+            [33mdata-slot[39m=[32m"input"[39m
+            [33mid[39m=[32m"username"[39m
+            [33mname[39m=[32m"nombre"[39m
+            [33mplaceholder[39m=[32m"Tu nombre de usuario"[39m
+            [33mvalue[39m=[32m"Ana"[39m
+          [36m/>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"reg-email"[39m
+          [36m>[39m
+            [0mCorreo institucional[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"email"[39m
+            [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base outline-none 
+file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 transition-colors"[39m
+            [33mdata-slot[39m=[32m"input"[39m
+            [33mid[39m=[32m"reg-email"[39m
+            [33mname[39m=[32m"email"[39m
+            [33mplaceholder[39m=[32m"alu0101234567@ull.edu.es"[39m
+            [33mtype[39m=[32m"email"[39m
+            [33mvalue[39m=[32m"ana@ull.es"[39m
+          [36m/>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-[13px] text-muted-foreground mt-1"[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m10 passed[39m[22m[90m (11)[39m
+[2m      Tests [22m [1m[31m7 failed[39m[22m[2m | [22m[1m[32m83 passed[39m[22m[90m (90)[39m
+[2m   Start at [22m 14:42:51
+[2m   Duration [22m 8.33s[2m (tests 56%, import 22%, environment 16%, setup 4%, transform 1%, worker 1%)[22m
+          [36m>[39m
+            [0mTe enviaremos un c├│digo de un solo uso para verificarlo.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1.5"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm leading-none font-medium select-none 
+group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed 
+peer-disabled:opacity-50"[39m
+            [33mdata-slot[39m=[32m"label"[39m
+            [33mfor[39m=[32m"reg-password"[39m
+          [36m>[39m
+            [0mContrase├▒a[0m
+          [36m</label>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"relative"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mautocomplete[39m=[32m"new-password"[39m
+              [33mclass[39m=[32m"h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 px-3 py-1 text-base 
+outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground 
+placeholder:text-muted-foreground/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 
+disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive 
+aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 
+dark:aria-invalid:ring-destructive/40 pr-10 transition-colors"[39m
+              [33mdata-slot[39m=[32m"input"[39m
+              [33mid[39m=[32m"reg-password"[39m
+              [33mname[39m=[32m"password"[39m
+              [33mplaceholder[39m=[32m"M├¡nimo 8 caracteres"[39m...
+[90m [2mÔØ»[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mÔØ»[22m getElementError node_modules/@testing-library/dom/dist/query-helpers.js:[2m20:35[22m[39m
+[90m [2mÔØ»[22m getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:[2m23:10[22m[39m
+[90m [2mÔØ»[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m55:13[22m[39m
+[90m [2mÔØ»[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mÔØ»[22m rellenar tests/unit/app/_components/RegistroProfesor.test.tsx:[2m29:24[22m[39m
+    [90m 27|[39m   await u.type(screen.getByLabelText('Correo institucional'), 'ana@ullÔÇª
+    [90m 28|[39m   [35mawait[39m 
+u[33m.[39m[34mtype[39m(screen[33m.[39m[34mgetByLabelText[39m([32m'Contrase├▒a'[39m)[33m,[39m 
+[32m'12345678'[39m)[33m;[39m
+    [90m 29|[39m   [35mawait[39m u[33m.[39m[34mclick[39m(screen[33m.[39m[34mgetByLabelText[39m([36m/Acepto 
+los/[39m))[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 30|[39m }
+    [90m 31|[39m
+[90m [2mÔØ»[22m tests/unit/app/_components/RegistroProfesor.test.tsx:[2m114:5[22m[39m
+
+[31m[2mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[7/7]ÔÄ»[22m[39m
+
+

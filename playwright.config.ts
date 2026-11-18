@@ -2,14 +2,7 @@ import * as dotenv from 'dotenv';
 dotenv.config({ path: '.env.test.local' });
 
 import { defineConfig, devices } from '@playwright/test';
-
-// Navegador de los tests:
-//  - En CI (GitHub Actions, Linux): el Chromium que instala Playwright.
-//  - En local: el Google Chrome instalado. En Windows 11 el Chromium que descarga Playwright puede
-//    estar bloqueado por Smart App Control, y así todo el equipo prueba con el mismo navegador.
-//  - Si alguien no tiene Chrome, puede cambiarlo en su .env.test.local con PW_CHANNEL=msedge
-//    (o PW_CHANNEL=chromium para usar el de Playwright).
-const canal = process.env.PW_CHANNEL || (process.env.CI ? undefined : 'chrome');
+import { canal } from './e2e/canal';
 
 export default defineConfig({
   testDir: './e2e',
@@ -17,14 +10,27 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
-  reporter: 'html',
+  reporter: process.env.CI ? [['html', { open: 'never' }], ['list']] : 'html',
   use: {
     baseURL: 'http://localhost:3000',
     storageState: 'e2e/.auth/user.json',
     trace: 'on-first-retry',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], channel: canal } },
+    // Todo menos el cierre de sesión
+    {
+      name: 'chromium',
+      testIgnore: /cerrar-sesion\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], channel: canal },
+    },
+    // signOut() cierra TODAS las sesiones del usuario (alcance global de Supabase), lo que
+    // invalidaría la sesión guardada que usan los demás specs. Por eso corre el último.
+    {
+      name: 'cerrar-sesion',
+      testMatch: /cerrar-sesion\.spec\.ts/,
+      dependencies: ['chromium'],
+      use: { ...devices['Desktop Chrome'], channel: canal },
+    },
   ],
   webServer: {
     command: 'npm run dev',

@@ -1,10 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
-  ArrowRight,
   Phone,
   MonitorUp,
   LogOut,
@@ -19,20 +17,15 @@ import {
   Send,
   Upload,
   FileText,
-  Clock,
-  Timer,
   Users,
-  Flame,
-  Trophy,
-  CheckCircle2,
   MessageSquare,
   Crown,
-  X,
 } from 'lucide-react';
 import {
   iniciarSesionSala,
   finalizarSesionSala,
 } from '@/lib/salas/sesiones-actions';
+import ModalSalidaSala from './ModalSalidaSala';
 
 type Props = {
   sala: {
@@ -46,30 +39,32 @@ type Props = {
   nombreUsuario: string;
 };
 
-function formatearDuracion(minutosTotales: number) {
-  if (minutosTotales < 60) return `${minutosTotales} min`;
-  const horas = Math.floor(minutosTotales / 60);
-  const minutos = minutosTotales % 60;
-  return minutos > 0 ? `${horas} h ${minutos} min` : `${horas} h`;
-}
+const ARCHIVOS_MOCK = [
+  { nombre: 'TeoríaDeConjuntos.pdf', meta: 'PDF · 2,4 MB' },
+  { nombre: 'Examen2024Enero.pdf', meta: 'PDF · 860 KB' },
+  { nombre: 'AlgebraRelacional.docx', meta: 'DOCX · 1,1 MB' },
+  { nombre: 'EjerciciosResueltos.pdf', meta: 'PDF · 3,2 MB' },
+  { nombre: 'Pruebaspararertre.pdf', meta: 'PDF · 2,0 MB' },
+];
 
 export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
-  const router = useRouter();
-
   const [sesionId, setSesionId] = useState<string | null>(null);
-  const [horaEntrada, setHoraEntrada] = useState<Date | null>(null);
   const [minutosEstudiados, setMinutosEstudiados] = useState(0);
   const [mostrarModalSalida, setMostrarModalSalida] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
+  const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelado = false;
 
     async function registrarEntrada() {
       const res = await iniciarSesionSala(sala.id);
+      if (res?.error) {
+        console.error('Error en iniciarSesionSala:', res.error);
+        return;
+      }
       if (!cancelado && res?.data) {
         setSesionId(res.data.id);
-        setHoraEntrada(new Date(res.data.entrada));
       }
     }
 
@@ -80,48 +75,40 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
     };
   }, [sala.id]);
 
-  const abrirModalSalida = () => {
-    if (horaEntrada) {
-      const diffMinutos = Math.max(
-        0,
-        Math.floor((Date.now() - horaEntrada.getTime()) / 60000)
-      );
-      setMinutosEstudiados(diffMinutos);
+  // 2. Registrar salida en BD al pulsar "Salir" y abrir el resumen
+  const manejarSalida = async () => {
+    if (saliendo) return;
+    setSaliendo(true);
+    setErrorGuardado(null);
+
+    if (sesionId) {
+      const res = await finalizarSesionSala(sesionId);
+      if (res?.error) {
+        console.error('Error en finalizarSesionSala:', res.error);
+        setErrorGuardado(res.error);
+      } else if (res?.data) {
+        setMinutosEstudiados(res.data.minutos);
+      }
+    } else {
+      setErrorGuardado('No se encontró una sesión activa al entrar');
     }
+
+    setSaliendo(false);
     setMostrarModalSalida(true);
   };
 
-  const confirmarSalida = async (destino: '/' | '/historial' = '/') => {
-    if (saliendo) return;
-    setSaliendo(true);
-
-    try {
-      if (sesionId) {
-        await finalizarSesionSala(sesionId);
-      }
-      router.push(destino);
-    } finally {
-      setSaliendo(false);
-    }
-  };
-
-  const archivosMock = [
-    { nombre: 'TeoríaDeConjuntos.pdf', meta: 'PDF · 2,4 MB' },
-    { nombre: 'Examen2024Enero.pdf', meta: 'PDF · 860 KB' },
-    { nombre: 'AlgebraRelacional.docx', meta: 'DOCX · 1,1 MB' },
-    { nombre: 'EjerciciosResueltos.pdf', meta: 'PDF · 3,2 MB' },
-    { nombre: 'Pruebaspararertre.pdf', meta: 'PDF · 2,0 MB' },
-  ];
-
   return (
     <div className="h-screen w-full flex overflow-hidden bg-slate-50">
+      {/* COLUMNA IZQUIERDA (Principal) */}
       <div className="flex-1 flex flex-col p-4 gap-4 overflow-hidden">
+        {/* Cabecera de la sala */}
         <header className="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
-              onClick={abrirModalSalida}
+              onClick={manejarSalida}
+              disabled={saliendo}
               title="Salir de la sala"
-              className="p-2 hover:bg-slate-100 rounded-xl transition-colors border border-slate-200 shrink-0 cursor-pointer"
+              className="p-2 hover:bg-slate-100 rounded-xl transition-colors border border-slate-200 shrink-0 disabled:opacity-50 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4 text-slate-700" />
             </button>
@@ -141,6 +128,7 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
+            {/* Avatares placeholder */}
             <div className="hidden sm:flex items-center gap-2">
               <div className="flex -space-x-2">
                 <div className="w-8 h-8 rounded-full bg-blue-200 border-2 border-white" />
@@ -170,16 +158,20 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
               <MonitorUp className="w-4 h-4" />
             </button>
             <button
-              onClick={abrirModalSalida}
+              onClick={manejarSalida}
+              disabled={saliendo}
               title="Salir de la sala"
-              className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-xl transition-colors flex items-center gap-2 text-xs font-bold cursor-pointer"
+              className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-xl transition-colors flex items-center gap-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
-              <span className="hidden md:inline">Salir</span>
+              <span className="hidden md:inline">
+                {saliendo ? 'Saliendo...' : 'Salir'}
+              </span>
             </button>
           </div>
         </header>
 
+        {/* Pizarra Colaborativa */}
         <section className="flex-1 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-sm p-4 min-h-0">
           <div className="flex items-center justify-between mb-3 shrink-0">
             <div className="flex items-center gap-3">
@@ -191,6 +183,7 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
               </span>
             </div>
 
+            {/* Herramientas de dibujo (maquetado) */}
             <div className="flex items-center gap-1 bg-slate-900 p-1.5 rounded-xl text-white">
               <button className="p-1.5 bg-slate-700 rounded-lg cursor-pointer">
                 <PenTool className="w-3.5 h-3.5" />
@@ -219,6 +212,7 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
           </div>
         </section>
 
+        {/* Archivos de la sesión */}
         <section className="shrink-0">
           <div className="flex items-center justify-between mb-2.5 px-1">
             <div className="flex items-baseline gap-2">
@@ -235,7 +229,7 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
           </div>
 
           <div className="flex gap-3 overflow-x-auto pb-1">
-            {archivosMock.map((archivo) => (
+            {ARCHIVOS_MOCK.map((archivo) => (
               <div
                 key={archivo.nombre}
                 className="min-w-[148px] max-w-[148px] border border-slate-200 rounded-2xl p-3 bg-white hover:border-purple-300 cursor-pointer transition-colors shrink-0"
@@ -262,8 +256,9 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
         </section>
       </div>
 
+      {/* COLUMNA DERECHA (Sidebar oscuro: Pomodoro, Música y Chat) */}
       <aside className="w-80 xl:w-96 bg-[#0d1629] p-4 flex flex-col gap-3 shrink-0 h-full">
-        {/* Placeholder Pomodoro */}
+        {/* Placeholder Pomodoro (se sustituye en SCRUM-62) */}
         <div className="bg-[#6b486b] rounded-2xl p-5 text-white shadow-lg shrink-0">
           <div className="flex justify-between items-center mb-3">
             <span className="inline-flex items-center gap-1.5 bg-white/95 text-[#6b486b] text-[11px] font-bold px-2.5 py-1 rounded-full">
@@ -279,6 +274,7 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
             35:58
           </div>
 
+          {/* Indicador de bloques */}
           <div className="grid grid-cols-4 gap-1.5 mb-4">
             <div className="h-1.5 rounded-full bg-white" />
             <div className="h-1.5 rounded-full bg-white" />
@@ -306,6 +302,7 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
           </p>
         </div>
 
+        {/* Reproductor de Música (maquetado) */}
         <div className="bg-[#152036] rounded-2xl p-3 flex items-center gap-3 border border-slate-700/70 shrink-0">
           <div className="w-10 h-10 bg-indigo-400/90 rounded-xl flex items-center justify-center text-slate-950 shrink-0">
             <Music className="w-5 h-5" />
@@ -331,6 +328,7 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
           </div>
         </div>
 
+        {/* Chat de la sala (maquetado) */}
         <div className="flex-1 bg-[#152036] rounded-2xl border border-slate-700/70 flex flex-col overflow-hidden min-h-0">
           <div className="px-4 py-3 border-b border-slate-700/70 flex justify-between items-center shrink-0">
             <h3 className="text-xs font-bold text-white flex items-center gap-2">
@@ -390,115 +388,14 @@ export default function SalaEstudioClient({ sala, nombreUsuario }: Props) {
         </div>
       </aside>
 
+      {/* Modal de resumen al salir */}
       {mostrarModalSalida && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden relative">
-            <button
-              onClick={() => setMostrarModalSalida(false)}
-              disabled={saliendo}
-              aria-label="Seguir en la sala"
-              className="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="p-7 text-center">
-              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4 text-purple-700">
-                <Trophy className="w-7 h-7" />
-              </div>
-
-              <h2 className="text-2xl font-black text-slate-900 mb-1">
-                ¡Buena sesión, {nombreUsuario}!
-              </h2>
-              <p className="text-sm text-slate-500 mb-6">
-                Has salido de {sala.nombre}
-              </p>
-
-              <div className="grid grid-cols-3 gap-3 mb-5">
-                <div className="border border-slate-200 rounded-2xl p-3 text-left">
-                  <Clock className="w-4 h-4 text-purple-600 mb-1.5" />
-                  <div className="font-bold text-slate-900 text-sm">
-                    {formatearDuracion(minutosEstudiados)}
-                  </div>
-                  <div className="text-[11px] text-slate-500">
-                    Tiempo estudiado
-                  </div>
-                </div>
-                <div className="border border-slate-200 rounded-2xl p-3 text-left">
-                  <Timer className="w-4 h-4 text-purple-600 mb-1.5" />
-                  <div className="font-bold text-slate-900 text-sm">0</div>
-                  <div className="text-[11px] text-slate-500">Pomodoros</div>
-                </div>
-                <div className="border border-slate-200 rounded-2xl p-3 text-left">
-                  <Users className="w-4 h-4 text-purple-600 mb-1.5" />
-                  <div className="font-bold text-slate-900 text-sm">1</div>
-                  <div className="text-[11px] text-slate-500">Compañeros</div>
-                </div>
-              </div>
-
-              <div className="mb-5 text-left">
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-900">Nivel 4</span>
-                    <span className="text-[11px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
-                      +120 XP
-                    </span>
-                  </div>
-                  <span className="text-slate-500 font-medium">
-                    440 / 500 XP
-                  </span>
-                </div>
-                <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex">
-                  <div className="bg-slate-900 h-full w-[64%]" />
-                  <div className="bg-purple-300 h-full w-[24%]" />
-                </div>
-                <p className="text-[11px] text-slate-400 mt-1.5">
-                  Te faltan 60 XP para llegar al nivel 5
-                </p>
-              </div>
-
-              <div className="bg-purple-50/70 border border-purple-100 rounded-2xl p-3.5 flex items-center gap-3.5 text-left mb-6">
-                <div className="w-10 h-10 bg-[#7a4b73] rounded-xl flex items-center justify-center text-white shrink-0">
-                  <Flame className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-[10px] font-bold text-[#7a4b73] tracking-wider uppercase">
-                    ¡Logro desbloqueado!
-                  </p>
-                  <p className="text-sm font-bold text-slate-900">
-                    Racha de 5 días
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    Has estudiado cinco días seguidos. ¡Sigue así!
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-3">
-                <button
-                  onClick={() => confirmarSalida('/historial')}
-                  disabled={saliendo}
-                  className="flex-1 py-2.5 text-sm font-bold text-slate-800 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer"
-                >
-                  Ver historial
-                </button>
-                <button
-                  onClick={() => confirmarSalida('/')}
-                  disabled={saliendo}
-                  className="flex-1 py-2.5 text-sm font-bold text-white bg-[#7a4b73] rounded-xl hover:bg-[#653d5f] transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
-                >
-                  {saliendo ? 'Guardando...' : 'Volver al inicio'}
-                  {!saliendo && <ArrowRight className="w-4 h-4" />}
-                </button>
-              </div>
-
-              <p className="text-[11px] text-emerald-700 mt-4 flex items-center justify-center gap-1.5 font-medium">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                La sesión se ha guardado en tu historial
-              </p>
-            </div>
-          </div>
-        </div>
+        <ModalSalidaSala
+          nombreUsuario={nombreUsuario}
+          nombreSala={sala.nombre}
+          minutosEstudiados={minutosEstudiados}
+          errorGuardado={errorGuardado}
+        />
       )}
     </div>
   );

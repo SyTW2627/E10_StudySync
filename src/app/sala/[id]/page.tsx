@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import SalaEstudioClient from './SalaEstudioClient';
+import SalaEstudioClient from '../../../components/salas/SalaEstudioClient';
 
 export default async function SalaPage({
   params,
@@ -13,7 +13,6 @@ export default async function SalaPage({
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login');
 
-  // Traemos la sala con su asignatura y el nombre del creador
   const { data: sala, error } = await supabase
     .from('salas')
     .select(`
@@ -21,20 +20,30 @@ export default async function SalaPage({
       nombre,
       tipo,
       limite_usuarios,
-      asignaturas ( nombre ),
-      perfiles ( nombre )
+      creator_id,
+      asignaturas ( nombre )
     `)
     .eq('id', id)
     .single();
 
-  if (error || !sala) notFound();
+  if (error || !sala) {
+    console.error('Error cargando sala:', error);
+    notFound();
+  }
 
-  // Nombre del usuario actual para el saludo del modal
-  const { data: miPerfil } = await supabase
-    .from('perfiles')
-    .select('nombre')
-    .eq('id', user.id)
-    .maybeSingle();
+  // 2. Traemos el perfil del creador y el tuyo en paralelo
+  const [{ data: creadorPerfil }, { data: miPerfil }] = await Promise.all([
+    supabase
+      .from('perfiles')
+      .select('nombre')
+      .eq('id', sala.creator_id)
+      .maybeSingle(),
+    supabase
+      .from('perfiles')
+      .select('nombre')
+      .eq('id', user.id)
+      .maybeSingle(),
+  ]);
 
   const datosSala = {
     id: sala.id,
@@ -42,7 +51,7 @@ export default async function SalaPage({
     tipo: sala.tipo,
     limiteUsuarios: sala.limite_usuarios,
     asignatura: (sala.asignaturas as any)?.nombre ?? 'Sin asignatura',
-    creador: (sala.perfiles as any)?.nombre ?? 'usuario',
+    creador: creadorPerfil?.nombre ?? 'usuario',
   };
 
   return (

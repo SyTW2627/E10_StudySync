@@ -65,7 +65,7 @@ describe('Header', () => {
     expect(screen.getByText('StudySync')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Inicio' }).getAttribute('href')).toBe('/');
     expect(screen.getByRole('link', { name: 'Explorar salas' }).getAttribute('href')).toBe('/explore-rooms');
-    expect(screen.getByRole('link', { name: 'Historial' }).getAttribute('href')).toBe('/historial');
+    expect(screen.getByRole('link', { name: 'Historial' }).getAttribute('href')).toBe('/history');
     expect(screen.getByRole('link', { name: 'Logros' }).getAttribute('href')).toBe('/logros');
     expect(screen.getByPlaceholderText('Buscar salas, asignaturas o personas')).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();

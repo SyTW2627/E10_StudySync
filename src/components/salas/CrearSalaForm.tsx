@@ -19,6 +19,11 @@ import { createClient } from '@/lib/supabase/client';
 
 type Opcion = { id: number; nombre: string };
 
+const PRESETS_POMODORO = [
+  { etiqueta: 'Clásico (25/5/15)', estudio: '25', corto: '5', largo: '15' },
+  { etiqueta: 'Intenso (50/10/20)', estudio: '50', corto: '10', largo: '20' },
+];
+
 const campo = 'w-full rounded-md border bg-background px-3 py-2 text-sm';
 const campoConError = 'border-destructive focus-visible:ring-destructive';
 
@@ -42,6 +47,9 @@ export default function CrearSalaForm({ onCreada }: { onCreada?: (id: string) =>
   const [tipo, setTipo] = useState('publica');
   const [password, setPassword] = useState('');
   const [limiteUsuarios, setLimiteUsuarios] = useState('10');
+  const [minutosEstudio, setMinutosEstudio] = useState('25');
+  const [minutosDescansoCorto, setMinutosDescansoCorto] = useState('5');
+  const [minutosDescansoLargo, setMinutosDescansoLargo] = useState('15');
 
   // Los errores no salen hasta que el usuario sale del campo o intenta enviar
   const [intentado, setIntentado] = useState(false);
@@ -78,12 +86,18 @@ export default function CrearSalaForm({ onCreada }: { onCreada?: (id: string) =>
       .then(({ data }) => setAsignaturas(data ?? []));
   }
 
+  function aplicarPreset(preset: (typeof PRESETS_POMODORO)[number]) {
+    setMinutosEstudio(preset.estudio);
+    setMinutosDescansoCorto(preset.corto);
+    setMinutosDescansoLargo(preset.largo);
+  }
+
   const [estado, accion, creando] = useActionState<ResultadoCrearSala, FormData>(
     async (_anterior, formData) => {
       const r = await crearSala(formData);
       if (r.ok && r.id) {
         onCreada?.(r.id);
-        router.push(`/salas/${r.id}`); // entra en la sala que acaba de crear
+        router.push(`/sala/${r.id}`); // entra en la sala que acaba de crear
       }
       return r;
     },
@@ -91,7 +105,7 @@ export default function CrearSalaForm({ onCreada }: { onCreada?: (id: string) =>
   );
 
   // Los errores se DERIVAN de lo escrito en cada render: no hay estado de errores ni efecto
-  const validacion = validarFormularioSala({ asignaturaId, nombre, descripcion, tipo, password, limiteUsuarios });
+  const validacion = validarFormularioSala({ asignaturaId, nombre, descripcion, tipo, password, limiteUsuarios, minutosEstudio, minutosDescansoCorto, minutosDescansoLargo });
   const errores = validacion.ok ? {} : validacion.errores;
 
   // Error de un campo: el de Zod (si ya toca mostrarlo) o, si no, el que devolvió el servidor
@@ -198,6 +212,87 @@ export default function CrearSalaForm({ onCreada }: { onCreada?: (id: string) =>
           {...propsDe('limiteUsuarios')}
         />
         <MensajeCampo id="error-limiteUsuarios" mensaje={errorDe('limiteUsuarios')} />
+      </div>
+
+      <div className="space-y-2.5 rounded-lg border bg-muted/30 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm font-medium">Temporizador Pomodoro (min)</span>
+          <div className="flex gap-1.5">
+            {PRESETS_POMODORO.map((preset) => {
+              const activo =
+                minutosEstudio === preset.estudio &&
+                minutosDescansoCorto === preset.corto &&
+                minutosDescansoLargo === preset.largo;
+              return (
+                <button
+                  key={preset.etiqueta}
+                  type="button"
+                  onClick={() => aplicarPreset(preset)}
+                  className={`rounded-md border px-2 py-0.5 text-xs transition-colors ${
+                    activo
+                      ? 'border-accent bg-accent text-accent-foreground font-medium'
+                      : 'bg-background text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {preset.etiqueta}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3">
+          <div className="space-y-1">
+            <label htmlFor="sala-minutos-estudio" className="text-xs font-medium text-muted-foreground">
+              Estudio
+            </label>
+            <input
+              id="sala-minutos-estudio"
+              name="minutosEstudio"
+              type="number"
+              value={minutosEstudio}
+              onChange={(e) => setMinutosEstudio(e.target.value)}
+              min={LIMITES_SALA.pomodoro.estudio.min}
+              max={LIMITES_SALA.pomodoro.estudio.max}
+              {...propsDe('minutosEstudio')}
+            />
+            <MensajeCampo id="error-minutosEstudio" mensaje={errorDe('minutosEstudio')} />
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="sala-minutos-descanso-corto" className="text-xs font-medium text-muted-foreground">
+              Desc. corto
+            </label>
+            <input
+              id="sala-minutos-descanso-corto"
+              name="minutosDescansoCorto"
+              type="number"
+              value={minutosDescansoCorto}
+              onChange={(e) => setMinutosDescansoCorto(e.target.value)}
+              min={LIMITES_SALA.pomodoro.descansoCorto.min}
+              max={LIMITES_SALA.pomodoro.descansoCorto.max}
+              {...propsDe('minutosDescansoCorto')}
+            />
+            <MensajeCampo id="error-minutosDescansoCorto" mensaje={errorDe('minutosDescansoCorto')} />
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="sala-minutos-descanso-largo" className="text-xs font-medium text-muted-foreground">
+              Desc. largo
+            </label>
+            <input
+              id="sala-minutos-descanso-largo"
+              name="minutosDescansoLargo"
+              type="number"
+              value={minutosDescansoLargo}
+              onChange={(e) => setMinutosDescansoLargo(e.target.value)}
+              min={LIMITES_SALA.pomodoro.descansoLargo.min}
+              max={LIMITES_SALA.pomodoro.descansoLargo.max}
+              {...propsDe('minutosDescansoLargo')}
+            />
+            <MensajeCampo id="error-minutosDescansoLargo" mensaje={errorDe('minutosDescansoLargo')} />
+          </div>
+        </div>
       </div>
 
       <div className="space-y-1.5">

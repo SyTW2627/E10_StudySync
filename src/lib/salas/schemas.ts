@@ -10,6 +10,11 @@ export const LIMITES_SALA = {
   descripcionMax: 300,
   participantes: { min: 2, max: 50 },
   password: { min: 4, max: 64 },
+  pomodoro: {
+    estudio: { min: 5, max: 120 },
+    descansoCorto: { min: 1, max: 30 },
+    descansoLargo: { min: 5, max: 60 },
+  },
 } as const;
 
 const L = LIMITES_SALA;
@@ -28,6 +33,24 @@ export const crearSalaSchema = z
       .max(L.descripcionMax, `La descripción no puede pasar de ${L.descripcionMax} caracteres.`)
       .optional(),
     tipo: z.string().refine((v) => v === 'publica' || v === 'privada', 'Elige si la sala es pública o privada.'),
+    minutosEstudio: z.coerce
+      .number()
+      .int('Debe ser un número entero')
+      .min(LIMITES_SALA.pomodoro.estudio.min, `Mínimo ${LIMITES_SALA.pomodoro.estudio.min} min`)
+      .max(LIMITES_SALA.pomodoro.estudio.max, `Máximo ${LIMITES_SALA.pomodoro.estudio.max} min`)
+      .default(25),
+    minutosDescansoCorto: z.coerce
+      .number()
+      .int('Debe ser un número entero')
+      .min(LIMITES_SALA.pomodoro.descansoCorto.min, `Mínimo ${LIMITES_SALA.pomodoro.descansoCorto.min} min`)
+      .max(LIMITES_SALA.pomodoro.descansoCorto.max, `Máximo ${LIMITES_SALA.pomodoro.descansoCorto.max} min`)
+      .default(5),
+    minutosDescansoLargo: z.coerce
+      .number()
+      .int('Debe ser un número entero')
+      .min(LIMITES_SALA.pomodoro.descansoLargo.min, `Mínimo ${LIMITES_SALA.pomodoro.descansoLargo.min} min`)
+      .max(LIMITES_SALA.pomodoro.descansoLargo.max, `Máximo ${LIMITES_SALA.pomodoro.descansoLargo.max} min`)
+      .default(15),
     password: z.string().optional(),
     limiteUsuarios: z
       .number()
@@ -55,7 +78,10 @@ export type CampoFormularioSala =
   | 'descripcion'
   | 'tipo'
   | 'password'
-  | 'limiteUsuarios';
+  | 'limiteUsuarios'
+  | 'minutosEstudio'
+  | 'minutosDescansoCorto'
+  | 'minutosDescansoLargo'
 export type ValoresFormularioSala = Record<CampoFormularioSala, string>;
 export type ErroresFormularioSala = Partial<Record<CampoFormularioSala, string>>;
 
@@ -92,6 +118,9 @@ export function leerFormularioCrearSala(formData: FormData): Record<string, unkn
     tipo: texto('tipo'),
     password: texto('password'),
     limiteUsuarios: texto('limiteUsuarios'),
+    minutosEstudio: String(formData.get('minutosEstudio') ?? '25'),
+    minutosDescansoCorto: String(formData.get('minutosDescansoCorto') ?? '5'),
+    minutosDescansoLargo: String(formData.get('minutosDescansoLargo') ?? '15'),
   });
 }
 

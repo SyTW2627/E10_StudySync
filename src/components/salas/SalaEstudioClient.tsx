@@ -25,6 +25,7 @@ import {
 import {
   iniciarSesionSala,
   finalizarSesionSala,
+  type ResumenSesion,
 } from '@/lib/salas/sesiones-actions';
 import ModalSalidaSala from './ModalSalidaSala';
 import {PomodoroEstado, FasePomodoro} from '@/lib/salas/pomodoro-actions';
@@ -67,6 +68,7 @@ export default function SalaEstudioClient({
   const [mostrarModalSalida, setMostrarModalSalida] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
+  const [resumenSalida, setResumenSalida] = useState<ResumenSesion | null>(null);
 
   useEffect(() => {
     let cancelado = false;
@@ -104,7 +106,7 @@ export default function SalaEstudioClient({
         console.error('Error en finalizarSesionSala:', res.error);
         setErrorGuardado(res.error);
       } else if (res?.data) {
-        setMinutosEstudiados(Number(res.data.minutos));
+        setResumenSalida(res.data);
       }
     } else {
       setErrorGuardado('No se encontró una sesión activa al entrar');
@@ -380,7 +382,7 @@ export default function SalaEstudioClient({
         <ModalSalidaSala
           nombreUsuario={nombreUsuario}
           nombreSala={sala.nombre}
-          minutosEstudiados={minutosEstudiados}
+          resumen={resumenSalida}
           errorGuardado={errorGuardado}
         />
       )}

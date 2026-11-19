@@ -21,7 +21,7 @@ export default async function SalaPage({
       tipo,
       limite_usuarios,
       creator_id,
-      asignaturas ( nombre )
+      asignaturas ( id, nombre )
     `)
     .eq('id', id)
     .single();
@@ -52,12 +52,25 @@ export default async function SalaPage({
       .single(),
   ]);
 
+  const asignaturaId = (sala.asignaturas as any)?.id ?? null;
+
+  const esFavorita = asignaturaId
+    ? await supabase
+        .from('favoritos_asignaturas')
+        .select('id_de_la_asignatura')
+        .eq('user_id', user.id)
+        .eq('asignatura_id', asignaturaId)
+        .maybeSingle()
+        .then(({ data }) => data !== null)
+    : false;
+
   const datosSala = {
     id: sala.id,
     nombre: sala.nombre,
     tipo: sala.tipo,
     limiteUsuarios: sala.limite_usuarios,
     asignatura: (sala.asignaturas as any)?.nombre ?? 'Sin asignatura',
+    asignaturaId: asignaturaId,
     creador: creadorPerfil?.nombre ?? 'usuario',
   };
 
@@ -79,6 +92,7 @@ export default async function SalaPage({
       nombreUsuario={miPerfil?.nombre || user.email?.split('@')[0] || 'Estudiante'}
       esAdmin={sala.creator_id === user.id}
       pomodoroInicial={pomodoroInicial}
+      esFavorita={esFavorita}
     />
   );
 }

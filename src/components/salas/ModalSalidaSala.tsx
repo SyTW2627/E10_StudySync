@@ -185,7 +185,7 @@ export default function ModalSalidaSala({
 
           <div className="flex gap-3">
             <Link
-              href="/historial"
+              href="/history"
               className="flex-1 py-2.5 text-sm font-bold text-slate-800 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors text-center"
             >
               Ver historial

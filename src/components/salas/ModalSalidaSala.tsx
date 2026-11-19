@@ -2,22 +2,45 @@
 
 import Link from 'next/link';
 import {
+  AlertCircle,
   ArrowRight,
+  BookOpen,
+  Calendar,
   CheckCircle2,
   Clock,
+  Crown,
   Flame,
+  Moon,
+  Star,
+  Sunrise,
   Timer,
   Trophy,
   Users,
-  AlertCircle,
+  Zap,
 } from 'lucide-react';
+import type { ResumenSesion } from '@/lib/salas/sesiones-actions'; // Ajusta la ruta si cambia
+
+const XP_POR_NIVEL = 500;
+
+const ICONOS_LOGRO: Record<string, React.ElementType> = {
+  zap: Zap,
+  sunrise: Sunrise,
+  moon: Moon,
+  flame: Flame,
+  trophy: Trophy,
+  crown: Crown,
+  users: Users,
+  clock: Clock,
+  book: BookOpen,
+  timer: Timer,
+  star: Star,
+  calendar: Calendar,
+};
 
 type ModalSalidaSalaProps = {
   nombreUsuario: string;
   nombreSala: string;
-  minutosEstudiados: number;
-  pomodoros?: number;
-  companeros?: number;
+  resumen: ResumenSesion | null;
   errorGuardado?: string | null;
 };
 
@@ -31,14 +54,38 @@ function formatearDuracion(minutosTotales: number) {
 export default function ModalSalidaSala({
   nombreUsuario,
   nombreSala,
-  minutosEstudiados,
-  pomodoros = 0,
-  companeros = 1,
+  resumen,
   errorGuardado,
 }: ModalSalidaSalaProps) {
+  const minutos = resumen?.minutos ?? 0;
+  const pomodoros = resumen?.pomodoros ?? 0;
+  const companeros = resumen?.companeros ?? 0;
+  const xpGanada = resumen?.xp_ganada ?? 0;
+  const xpAnterior = resumen?.xp_anterior ?? 0;
+  const xpTotal = resumen?.xp_total ?? 0;
+  const nuevosLogros = resumen?.nuevos_logros ?? [];
+
+  // Cálculo de nivel (500 XP por nivel, igual que en /logros)
+  const nivelActual = Math.floor(xpTotal / XP_POR_NIVEL) + 1;
+  const nivelAnterior = Math.floor(xpAnterior / XP_POR_NIVEL) + 1;
+  const subioDeNivel = nivelActual > nivelAnterior;
+
+  const xpEnNivelActual = xpTotal % XP_POR_NIVEL;
+  const xpFaltante = XP_POR_NIVEL - xpEnNivelActual;
+
+  // Segmentos de la barra: oscuro = XP previa en este nivel, morado = XP ganada en esta sesión
+  const xpPreviaEnNivel = subioDeNivel
+    ? 0
+    : Math.max(0, xpEnNivelActual - xpGanada);
+  const pctPrevio = (xpPreviaEnNivel / XP_POR_NIVEL) * 100;
+  const pctGanado = Math.min(
+    100 - pctPrevio,
+    ((xpEnNivelActual - xpPreviaEnNivel) / XP_POR_NIVEL) * 100
+  );
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
         <div className="p-7 text-center">
           <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4 text-purple-700">
             <Trophy className="w-7 h-7" />
@@ -55,7 +102,7 @@ export default function ModalSalidaSala({
             <div className="border border-slate-200 rounded-2xl p-3 text-left">
               <Clock className="w-4 h-4 text-purple-600 mb-1.5" />
               <div className="font-bold text-slate-900 text-sm">
-                {formatearDuracion(minutosEstudiados)}
+                {formatearDuracion(minutos)}
               </div>
               <div className="text-[11px] text-slate-500">Tiempo estudiado</div>
             </div>
@@ -71,41 +118,70 @@ export default function ModalSalidaSala({
             </div>
           </div>
 
-          {/* Barra de XP (maquetado) */}
+          {/* Barra de XP real */}
           <div className="mb-5 text-left">
             <div className="flex items-center justify-between text-xs mb-1.5">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-900">Nivel 4</span>
-                <span className="text-[11px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
-                  +120 XP
+                <span className="font-bold text-slate-900">
+                  Nivel {nivelActual}
                 </span>
+                <span className="text-[11px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
+                  +{xpGanada} XP
+                </span>
+                {subioDeNivel && (
+                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                    ¡Subiste de nivel!
+                  </span>
+                )}
               </div>
-              <span className="text-slate-500 font-medium">440 / 500 XP</span>
+              <span className="text-slate-500 font-medium">
+                {xpEnNivelActual} / {XP_POR_NIVEL} XP
+              </span>
             </div>
             <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex">
-              <div className="bg-slate-900 h-full w-[64%]" />
-              <div className="bg-purple-300 h-full w-[24%]" />
+              <div
+                className="bg-slate-900 h-full transition-all duration-500"
+                style={{ width: `${pctPrevio}%` }}
+              />
+              <div
+                className="bg-purple-300 h-full transition-all duration-500"
+                style={{ width: `${pctGanado}%` }}
+              />
             </div>
             <p className="text-[11px] text-slate-400 mt-1.5">
-              Te faltan 60 XP para llegar al nivel 5
+              Te faltan {xpFaltante} XP para llegar al nivel {nivelActual + 1}
             </p>
           </div>
 
-          {/* Logro desbloqueado (maquetado) */}
-          <div className="bg-purple-50/70 border border-purple-100 rounded-2xl p-3.5 flex items-center gap-3.5 text-left mb-6">
-            <div className="w-10 h-10 bg-[#7a4b73] rounded-xl flex items-center justify-center text-white shrink-0">
-              <Flame className="w-5 h-5" />
+          {/* Logros desbloqueados en esta sesión (solo se muestran si hay) */}
+          {nuevosLogros.length > 0 && (
+            <div className="space-y-2.5 mb-6">
+              {nuevosLogros.map((logro) => {
+                const Icono = ICONOS_LOGRO[logro.icono ?? ''] || Star;
+                return (
+                  <div
+                    key={logro.codigo}
+                    className="bg-purple-50/70 border border-purple-100 rounded-2xl p-3.5 flex items-center gap-3.5 text-left"
+                  >
+                    <div className="w-10 h-10 bg-[#7a4b73] rounded-xl flex items-center justify-center text-white shrink-0">
+                      <Icono className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold text-[#7a4b73] tracking-wider uppercase">
+                        ¡Logro desbloqueado!
+                      </p>
+                      <p className="text-sm font-bold text-slate-900">
+                        {logro.nombre}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {logro.descripcion}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-            <div>
-              <p className="text-[10px] font-bold text-[#7a4b73] tracking-wider uppercase">
-                ¡Logro desbloqueado!
-              </p>
-              <p className="text-sm font-bold text-slate-900">Racha de 5 días</p>
-              <p className="text-xs text-slate-500">
-                Has estudiado cinco días seguidos. ¡Sigue así!
-              </p>
-            </div>
-          </div>
+          )}
 
           <div className="flex gap-3">
             <Link

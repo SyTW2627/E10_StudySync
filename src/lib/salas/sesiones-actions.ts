@@ -8,10 +8,13 @@ export type LogroDesbloqueado = {
   nombre: string;
   descripcion: string;
   icono: string | null;
+  xp_recompensa: number;
 };
 
 export type ResumenSesion = {
   minutos: number;
+  xp_minutos: number;
+  xp_logros: number;
   xp_ganada: number;
   xp_anterior: number;
   xp_total: number;

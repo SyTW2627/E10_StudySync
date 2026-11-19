@@ -18,7 +18,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import type { ResumenSesion } from '@/lib/salas/sesiones-actions'; // Ajusta la ruta si cambia
+import type { ResumenSesion } from '@/lib/salas/sesiones-actions';
 
 const XP_POR_NIVEL = 500;
 
@@ -166,16 +166,17 @@ export default function ModalSalidaSala({
                     <div className="w-10 h-10 bg-[#7a4b73] rounded-xl flex items-center justify-center text-white shrink-0">
                       <Icono className="w-5 h-5" />
                     </div>
-                    <div>
-                      <p className="text-[10px] font-bold text-[#7a4b73] tracking-wider uppercase">
-                        ¡Logro desbloqueado!
-                      </p>
-                      <p className="text-sm font-bold text-slate-900">
-                        {logro.nombre}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {logro.descripcion}
-                      </p>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[10px] font-bold text-[#7a4b73] tracking-wider uppercase">
+                          ¡Logro desbloqueado!
+                        </p>
+                        <span className="text-[11px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full shrink-0">
+                          +{logro.xp_recompensa} XP
+                        </span>
+                      </div>
+                      <p className="text-sm font-bold text-slate-900">{logro.nombre}</p>
+                      <p className="text-xs text-slate-500">{logro.descripcion}</p>
                     </div>
                   </div>
                 );

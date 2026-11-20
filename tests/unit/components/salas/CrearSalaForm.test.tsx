@@ -111,8 +111,44 @@ describe('CrearSalaForm', () => {
     expect(datos.get('asignaturaId')).toBe('12');
     expect(datos.get('limiteUsuarios')).toBe('10');
     expect(datos.get('tipo')).toBe('publica');
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/salas/abc-123'));
+    expect(datos.get('minutosEstudio')).toBe('25');
+    expect(datos.get('minutosDescansoCorto')).toBe('5');
+    expect(datos.get('minutosDescansoLargo')).toBe('15');
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/sala/abc-123'));
     expect(onCreada).toHaveBeenCalledWith('abc-123');
+  });
+
+  it('permite aplicar un preset del Pomodoro y envía los tiempos configurados', async () => {
+    const u = usuario();
+    crearSala.mockResolvedValue({ ok: true, id: 'pomo-1' });
+    render(<CrearSalaForm />);
+    await rellenarValido(u);
+    await u.click(screen.getByRole('button', { name: /Intenso \(50\/10\/20\)/i }));
+
+    expect((screen.getByLabelText('Estudio') as HTMLInputElement).value).toBe('50');
+    expect((screen.getByLabelText('Desc. corto') as HTMLInputElement).value).toBe('10');
+    expect((screen.getByLabelText('Desc. largo') as HTMLInputElement).value).toBe('20');
+
+    await u.click(enviar());
+    await waitFor(() => expect(crearSala).toHaveBeenCalledTimes(1));
+    const datos = crearSala.mock.calls[0][0] as FormData;
+    expect(datos.get('minutosEstudio')).toBe('50');
+    expect(datos.get('minutosDescansoCorto')).toBe('10');
+    expect(datos.get('minutosDescansoLargo')).toBe('20');
+  });
+
+  it('valida los tiempos del Pomodoro y no llama al servidor si están fuera de rango', async () => {
+    const u = usuario();
+    render(<CrearSalaForm />);
+    await rellenarValido(u);
+    const estudio = screen.getByLabelText('Estudio');
+    await u.clear(estudio);
+    await u.type(estudio, '0');
+    await u.click(enviar());
+
+    await waitFor(() => expect(estudio.getAttribute('aria-invalid')).toBe('true'));
+    expect(screen.getAllByRole('alert').length).toBeGreaterThan(0);
+    expect(crearSala).not.toHaveBeenCalled();
   });
 
   it('una sala privada envía su contraseña', async () => {

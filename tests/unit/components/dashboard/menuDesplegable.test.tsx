@@ -56,16 +56,16 @@ const solicitudes = [
   { solicitante_id: 'u1', receptor_id: 'a4', estado: 'pendiente' }, // Eva: se la pedí yo
 ];
 const perfilesAmigos = [
-  { id: 'a1', nombre: 'Bea' },
-  { id: 'a2', nombre: 'Carlos' },
-  { id: 'a3', nombre: 'Dani' },
-  { id: 'a4', nombre: 'Eva' },
+  { id: 'a1', nombre: 'Bea', avatar_url: null },
+  { id: 'a2', nombre: 'Carlos', avatar_url: null },
+  { id: 'a3', nombre: 'Dani', avatar_url: null },
+  { id: 'a4', nombre: 'Eva', avatar_url: null },
 ];
 
 function conAmigos() {
   tablas.amistades = { data: solicitudes };
   tablas.perfilesAmigos = { data: perfilesAmigos };
-  tablas.participantes = { data: [{ usuario_id: 'a1', salas: { nombre: 'Álgebra' } }] };
+  tablas.participantes = { data: [{ perfil_id: 'a1', sala_id: 's1', salas: { nombre: 'Álgebra' } }] };
 }
 
 // Los botones de aceptar/rechazar solo llevan icono: se localizan dentro de la tarjeta de la petición
@@ -81,9 +81,16 @@ beforeEach(() => {
   usuario = { id: 'u1', email: 'ana.perez@correo.es' };
   errores = { update: null, delete: null };
   tablas = {
-    perfiles: { data: { nombre: 'ana', avatar_url: null } },
+    perfiles: {
+      data: {
+        nombre: 'ana',
+        avatar_url: null,
+        puntos_experiencia: 0,
+        curso: null,
+        grados: null,
+      },
+    },
     usuario_logros: { data: [] },
-    logros: { data: [] },
     amistades: { data: [] },
   };
 });
@@ -102,7 +109,7 @@ describe('MenuDesplegableUsuario: perfil', () => {
   it('con un usuario nuevo: nivel 1, 0 / 500 XP, sin logros y sin amigos', async () => {
     abrir();
     expect(await screen.findByText('@ana')).toBeTruthy();
-    expect(screen.getByText('Ingeniería')).toBeTruthy();
+    expect(screen.getByText('Sin grado')).toBeTruthy();
     expect(screen.getByText('Nivel 1')).toBeTruthy();
     expect(screen.getByText('0 / 500 XP')).toBeTruthy();
     expect(screen.getByText('500 XP para nivel 2')).toBeTruthy();
@@ -112,8 +119,30 @@ describe('MenuDesplegableUsuario: perfil', () => {
     expect(screen.queryByText('Cargando...')).toBeNull();
   });
 
+  it('muestra el grado y el curso del perfil cuando están informados', async () => {
+    tablas.perfiles = {
+      data: {
+        nombre: 'ana',
+        avatar_url: null,
+        puntos_experiencia: 0,
+        curso: 3,
+        grados: { nombre: 'Ingeniería Informática' },
+      },
+    };
+    abrir();
+    expect(await screen.findByText('Ingeniería Informática · 3º')).toBeTruthy();
+  });
+
   it('si el perfil tiene avatar, lo muestra en vez de la inicial', async () => {
-    tablas.perfiles = { data: { nombre: 'ana', avatar_url: 'https://cdn.test/ana.png' } };
+    tablas.perfiles = {
+      data: {
+        nombre: 'ana',
+        avatar_url: 'https://cdn.test/ana.png',
+        puntos_experiencia: 0,
+        curso: null,
+        grados: null,
+      },
+    };
     abrir();
     const img = await screen.findByAltText('Avatar');
     expect(img.getAttribute('src')).toBe('https://cdn.test/ana.png');
@@ -130,34 +159,42 @@ describe('MenuDesplegableUsuario: perfil', () => {
     expect(await screen.findByText('@Usuario')).toBeTruthy();
   });
 
-  it('calcula XP, nivel y progreso con los logros (horas x10, resto x30)', async () => {
-    tablas.usuario_logros = { data: [
-      { logro_id: 1, obtenido_en: '2026-01-02' },
-      { logro_id: 2, obtenido_en: '2026-01-01' },
-    ] };
-    tablas.logros = { data: [
-      { id: 1, tipo_metrica: 'horas', cantidad_requerida: 20, icono: 'zap' }, // 250
-      { id: 2, tipo_metrica: 'salas', cantidad_requerida: 10, icono: 'moon' }, // 350
-    ] };
+  it('calcula nivel y progreso a partir de perfiles.puntos_experiencia', async () => {
+    tablas.perfiles = {
+      data: {
+        nombre: 'ana',
+        avatar_url: null,
+        puntos_experiencia: 600,
+        curso: null,
+        grados: null,
+      },
+    };
+    tablas.usuario_logros = {
+      data: [
+        { logro_id: 1, obtenido_en: '2026-01-02', logros: { icono: 'zap' } },
+        { logro_id: 2, obtenido_en: '2026-01-01', logros: { icono: 'moon' } },
+      ],
+    };
     abrir();
     // 600 XP -> nivel 2, 100 / 500, faltan 400
     expect(await screen.findByText('Nivel 2')).toBeTruthy();
     expect(screen.getByText('100 / 500 XP')).toBeTruthy();
     expect(screen.getByText('400 XP para nivel 3')).toBeTruthy();
-    expect(screen.getByText('+2 logros')).toBeTruthy();
+    expect(screen.getByText('2 logros')).toBeTruthy();
   });
 
   it('muestra como máximo los 3 iconos más recientes y usa una estrella para iconos desconocidos', async () => {
-    tablas.usuario_logros = { data: [1, 2, 3, 4, 5].map(id => ({ logro_id: id, obtenido_en: '2026-01-01' })) };
-    tablas.logros = { data: [
-      { id: 1, tipo_metrica: 'horas', cantidad_requerida: 1, icono: 'flame' },
-      { id: 2, tipo_metrica: 'horas', cantidad_requerida: 1, icono: 'icono-raro' }, // desconocido -> Star
-      { id: 3, tipo_metrica: 'horas', cantidad_requerida: 1, icono: null }, // sin icono: no se pinta
-      { id: 4, tipo_metrica: 'horas', cantidad_requerida: 1, icono: 'trophy' },
-      { id: 5, tipo_metrica: 'horas', cantidad_requerida: 1, icono: 'crown' }, // el 4º icono no cabe
-    ] };
+    tablas.usuario_logros = {
+      data: [
+        { logro_id: 1, obtenido_en: '2026-01-05', logros: { icono: 'flame' } },
+        { logro_id: 2, obtenido_en: '2026-01-04', logros: { icono: 'icono-raro' } }, // desconocido -> Star
+        { logro_id: 3, obtenido_en: '2026-01-03', logros: { icono: 'trophy' } },
+        { logro_id: 4, obtenido_en: '2026-01-02', logros: { icono: 'crown' } }, // el 4º icono no cabe
+        { logro_id: 5, obtenido_en: '2026-01-01', logros: { icono: null } },
+      ],
+    };
     const { container } = abrir();
-    expect(await screen.findByText('+5 logros')).toBeTruthy();
+    expect(await screen.findByText('5 logros')).toBeTruthy();
     const iconos = container.querySelectorAll('.p-1\\.5.rounded-lg');
     expect(iconos).toHaveLength(3);
     expect(iconos[0].querySelector('svg')?.getAttribute('class')).toContain('lucide-flame');
@@ -166,18 +203,19 @@ describe('MenuDesplegableUsuario: perfil', () => {
     expect(container.querySelector('.lucide-crown')).toBeNull();
   });
 
-  it('ignora logros del usuario que no están en el catálogo', async () => {
-    tablas.usuario_logros = { data: [{ logro_id: 99, obtenido_en: '2026-01-01' }] };
-    tablas.logros = { data: [{ id: 1, tipo_metrica: 'horas', cantidad_requerida: 1, icono: 'zap' }] };
-    abrir();
-    expect(await screen.findByText('+1 logros')).toBeTruthy();
+  it('si un logro viene sin datos del join usa estrella y muestra el singular "1 logro"', async () => {
+    tablas.usuario_logros = {
+      data: [{ logro_id: 99, obtenido_en: '2026-01-01', logros: null }],
+    };
+    const { container } = abrir();
+    expect(await screen.findByText('1 logro')).toBeTruthy();
+    expect(container.querySelector('.lucide-star')).toBeTruthy();
     expect(screen.getByText('Nivel 1')).toBeTruthy();
     expect(screen.getByText('0 / 500 XP')).toBeTruthy();
   });
 
   it('si no llegan logros (null) no falla: sin logros y nivel 1', async () => {
     tablas.usuario_logros = { data: null };
-    tablas.logros = { data: null };
     abrir();
     expect(await screen.findByText('Sin logros aún')).toBeTruthy();
   });
@@ -198,18 +236,18 @@ describe('MenuDesplegableUsuario: amigos', () => {
     expect(screen.queryByText('Cargando...')).toBeNull();
   });
 
-  it('un amigo activo sin nombre de sala aparece en "Aula activa"; sin nombre de perfil, "Usuario"', async () => {
+  it('un amigo activo sin nombre de sala aparece en "Sala activa"; sin nombre de perfil, "Usuario"', async () => {
     tablas.amistades = { data: [{ solicitante_id: 'a1', receptor_id: 'u1', estado: 'aceptada' }] };
-    tablas.perfilesAmigos = { data: [{ id: 'a1', nombre: null }] };
-    tablas.participantes = { data: [{ usuario_id: 'a1', salas: null }] };
+    tablas.perfilesAmigos = { data: [{ id: 'a1', nombre: null, avatar_url: null }] };
+    tablas.participantes = { data: [{ perfil_id: 'a1', sala_id: 's1', salas: null }] };
     abrir();
     expect(await screen.findByText('Usuario')).toBeTruthy();
-    expect(screen.getByText('Estudiando en Aula activa')).toBeTruthy();
+    expect(screen.getByText('Estudiando en Sala activa')).toBeTruthy();
   });
 
   it('si no llega la actividad ni la relación, el amigo se trata como pendiente y desconectado', async () => {
     tablas.amistades = { data: [{ solicitante_id: 'a1', receptor_id: 'u1', estado: null }] };
-    tablas.perfilesAmigos = { data: [{ id: 'a1', nombre: 'Bea' }] };
+    tablas.perfilesAmigos = { data: [{ id: 'a1', nombre: 'Bea', avatar_url: null }] };
     tablas.participantes = { data: null };
     abrir();
     // estado null -> 'pendiente' y la pidió ella: aparece como petición recibida

@@ -1,8 +1,7 @@
 // src/lib/salas/schemas.ts
 //
-// Validación del formulario de crear sala (SCRUM-52). Los límites son los de la función
-// crear_sala y los check de las tablas: si cambia uno, hay que cambiar los otros.
-// El Pomodoro (tiempos) y el modo de estudio no se piden todavía: llegan con la SCRUM-63.
+// Validación del formulario de crear sala (SCRUM-52) y tiempos configurables del Pomodoro.
+// Los límites coinciden con las funciones crear_sala / configurar_pomodoro y los check de las tablas.
 import { z } from 'zod';
 
 export const LIMITES_SALA = {
@@ -10,6 +9,11 @@ export const LIMITES_SALA = {
   descripcionMax: 300,
   participantes: { min: 2, max: 50 },
   password: { min: 4, max: 64 },
+  pomodoro: {
+    estudio: { min: 5, max: 120 },
+    descansoCorto: { min: 1, max: 30 },
+    descansoLargo: { min: 5, max: 60 },
+  },
 } as const;
 
 const L = LIMITES_SALA;
@@ -28,6 +32,24 @@ export const crearSalaSchema = z
       .max(L.descripcionMax, `La descripción no puede pasar de ${L.descripcionMax} caracteres.`)
       .optional(),
     tipo: z.string().refine((v) => v === 'publica' || v === 'privada', 'Elige si la sala es pública o privada.'),
+    minutosEstudio: z
+      .number()
+      .int('Debe ser un número entero.')
+      .min(L.pomodoro.estudio.min, `Mínimo ${L.pomodoro.estudio.min} min.`)
+      .max(L.pomodoro.estudio.max, `Máximo ${L.pomodoro.estudio.max} min.`)
+      .default(25),
+    minutosDescansoCorto: z
+      .number()
+      .int('Debe ser un número entero.')
+      .min(L.pomodoro.descansoCorto.min, `Mínimo ${L.pomodoro.descansoCorto.min} min.`)
+      .max(L.pomodoro.descansoCorto.max, `Máximo ${L.pomodoro.descansoCorto.max} min.`)
+      .default(5),
+    minutosDescansoLargo: z
+      .number()
+      .int('Debe ser un número entero.')
+      .min(L.pomodoro.descansoLargo.min, `Mínimo ${L.pomodoro.descansoLargo.min} min.`)
+      .max(L.pomodoro.descansoLargo.max, `Máximo ${L.pomodoro.descansoLargo.max} min.`)
+      .default(15),
     password: z.string().optional(),
     limiteUsuarios: z
       .number()
@@ -55,7 +77,11 @@ export type CampoFormularioSala =
   | 'descripcion'
   | 'tipo'
   | 'password'
-  | 'limiteUsuarios';
+  | 'limiteUsuarios'
+  | 'minutosEstudio'
+  | 'minutosDescansoCorto'
+  | 'minutosDescansoLargo';
+
 export type ValoresFormularioSala = Record<CampoFormularioSala, string>;
 export type ErroresFormularioSala = Partial<Record<CampoFormularioSala, string>>;
 
@@ -79,6 +105,11 @@ function aDatos(v: ValoresFormularioSala): Record<string, unknown> {
     tipo: v.tipo === '' ? 'publica' : v.tipo,
     password: v.password === '' ? undefined : v.password,
     limiteUsuarios: numero(v.limiteUsuarios),
+    minutosEstudio: v.minutosEstudio === undefined ? undefined : numero(v.minutosEstudio),
+    minutosDescansoCorto:
+      v.minutosDescansoCorto === undefined ? undefined : numero(v.minutosDescansoCorto),
+    minutosDescansoLargo:
+      v.minutosDescansoLargo === undefined ? undefined : numero(v.minutosDescansoLargo),
   };
 }
 
@@ -92,6 +123,9 @@ export function leerFormularioCrearSala(formData: FormData): Record<string, unkn
     tipo: texto('tipo'),
     password: texto('password'),
     limiteUsuarios: texto('limiteUsuarios'),
+    minutosEstudio: String(formData.get('minutosEstudio') ?? '25'),
+    minutosDescansoCorto: String(formData.get('minutosDescansoCorto') ?? '5'),
+    minutosDescansoLargo: String(formData.get('minutosDescansoLargo') ?? '15'),
   });
 }
 

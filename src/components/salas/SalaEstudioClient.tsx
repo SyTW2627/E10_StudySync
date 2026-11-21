@@ -1,0 +1,391 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import {
+  ArrowLeft,
+  Phone,
+  MonitorUp,
+  LogOut,
+  PenTool,
+  Eraser,
+  Square,
+  Type,
+  Music,
+  Pause,
+  SkipBack,
+  SkipForward,
+  Send,
+  Upload,
+  FileText,
+  Users,
+  MessageSquare,
+  Crown,
+  Star,
+} from 'lucide-react';
+import {
+  iniciarSesionSala,
+  finalizarSesionSala,
+  type ResumenSesion,
+} from '@/lib/salas/sesiones-actions';
+import ModalSalidaSala from './ModalSalidaSala';
+import {PomodoroEstado, FasePomodoro} from '@/lib/salas/pomodoro-actions';
+import PomodoroTimer from './PomodoroTimer';
+import FavoritoAsignaturaButton from './FavoriteButton';
+
+type Props = {
+  sala: {
+    id: string;
+    nombre: string;
+    tipo: string;
+    limiteUsuarios: number;
+    asignatura: string;
+    asignaturaId: number | null;
+    creador: string;
+  };
+  nombreUsuario: string;
+  esAdmin: boolean;
+  pomodoroInicial: PomodoroEstado;
+  esFavorita: boolean;
+};
+
+const ARCHIVOS_MOCK = [
+  { nombre: 'TeoríaDeConjuntos.pdf', meta: 'PDF · 2,4 MB' },
+  { nombre: 'Examen2024Enero.pdf', meta: 'PDF · 860 KB' },
+  { nombre: 'AlgebraRelacional.docx', meta: 'DOCX · 1,1 MB' },
+  { nombre: 'EjerciciosResueltos.pdf', meta: 'PDF · 3,2 MB' },
+  { nombre: 'Pruebaspararertre.pdf', meta: 'PDF · 2,0 MB' },
+];
+
+export default function SalaEstudioClient({
+  sala,
+  nombreUsuario,
+  esAdmin,
+  pomodoroInicial,
+  esFavorita
+}: Props) {
+  const [sesionId, setSesionId] = useState<string | null>(null);
+  const [minutosEstudiados, setMinutosEstudiados] = useState(0);
+  const [mostrarModalSalida, setMostrarModalSalida] = useState(false);
+  const [saliendo, setSaliendo] = useState(false);
+  const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
+  const [resumenSalida, setResumenSalida] = useState<ResumenSesion | null>(null);
+
+  useEffect(() => {
+    let cancelado = false;
+
+    async function registrarEntrada() {
+      const res = (await iniciarSesionSala(sala.id)) as {
+        error?: string | null;
+        data?: { id: string } | null;
+      } | null;
+      if (res?.error) {
+        console.error('Error en iniciarSesionSala:', res.error);
+        return;
+      }
+      if (!cancelado && res?.data) {
+        setSesionId(res.data.id);
+      }
+    }
+
+    registrarEntrada();
+
+    return () => {
+      cancelado = true;
+    };
+  }, [sala.id]);
+
+  // 2. Registrar salida en BD al pulsar "Salir" y abrir el resumen
+  const manejarSalida = async () => {
+    if (saliendo) return;
+    setSaliendo(true);
+    setErrorGuardado(null);
+
+    if (sesionId) {
+      const res = await finalizarSesionSala(sesionId, sala.id);
+      if (res?.error) {
+        console.error('Error en finalizarSesionSala:', res.error);
+        setErrorGuardado(res.error);
+      } else if (res?.data) {
+        setResumenSalida(res.data);
+      }
+    } else {
+      setErrorGuardado('No se encontró una sesión activa al entrar');
+    }
+
+    setSaliendo(false);
+    setMostrarModalSalida(true);
+  };
+
+  return (
+    <div className="h-screen w-full flex overflow-hidden bg-slate-50">
+      {/* COLUMNA IZQUIERDA (Principal) */}
+      <div className="flex-1 flex flex-col p-4 gap-4 overflow-hidden">
+        {/* Cabecera de la sala */}
+        <header className="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              onClick={manejarSalida}
+              disabled={saliendo}
+              title="Salir de la sala"
+              className="p-2 hover:bg-slate-100 rounded-xl transition-colors border border-slate-200 shrink-0 disabled:opacity-50 cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4 text-slate-700" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="font-bold text-slate-900 text-base md:text-lg leading-tight truncate">
+                {sala.nombre}
+              </h1>
+              <div className="flex items-center gap-2 text-xs text-slate-500 mt-1 flex-wrap">
+                <span className="font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full tracking-wider text-[10px] uppercase">
+                  {sala.asignatura}
+                </span>
+                {sala.asignaturaId !== null && (
+                  <FavoritoAsignaturaButton
+                    asignaturaId={sala.asignaturaId}
+                    esFavorita={esFavorita}
+                  />
+                )}
+
+                <span>
+                  Sala {sala.tipo} · creada por @{sala.creador}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            {/* Avatares placeholder */}
+            <div className="hidden sm:flex items-center gap-2">
+              <div className="flex -space-x-2">
+                <div className="w-8 h-8 rounded-full bg-blue-200 border-2 border-white" />
+                <div className="w-8 h-8 rounded-full bg-emerald-200 border-2 border-white" />
+                <div className="w-8 h-8 rounded-full bg-amber-200 border-2 border-white" />
+                <div className="w-8 h-8 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center border-2 border-white">
+                  +2
+                </div>
+              </div>
+              <span className="text-xs font-medium text-slate-500">
+                1/{sala.limiteUsuarios}
+              </span>
+            </div>
+
+            <div className="hidden sm:block w-px h-6 bg-slate-200" />
+
+            <button
+              title="Llamada de voz (próximamente)"
+              className="p-2 border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer"
+            >
+              <Phone className="w-4 h-4" />
+            </button>
+            <button
+              title="Compartir pantalla (próximamente)"
+              className="p-2 border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer"
+            >
+              <MonitorUp className="w-4 h-4" />
+            </button>
+            <button
+              onClick={manejarSalida}
+              disabled={saliendo}
+              title="Salir de la sala"
+              className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-xl transition-colors flex items-center gap-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="hidden md:inline">
+                {saliendo ? 'Saliendo...' : 'Salir'}
+              </span>
+            </button>
+          </div>
+        </header>
+
+        {/* Pizarra Colaborativa */}
+        <section className="flex-1 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-sm p-4 min-h-0">
+          <div className="flex items-center justify-between mb-3 shrink-0">
+            <div className="flex items-center gap-3">
+              <h2 className="text-sm font-bold text-slate-800">
+                Pizarra colaborativa
+              </h2>
+              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                En vivo
+              </span>
+            </div>
+
+            {/* Herramientas de dibujo (maquetado) */}
+            <div className="flex items-center gap-1 bg-slate-900 p-1.5 rounded-xl text-white">
+              <button className="p-1.5 bg-slate-700 rounded-lg cursor-pointer">
+                <PenTool className="w-3.5 h-3.5" />
+              </button>
+              <button className="p-1.5 hover:bg-slate-700 rounded-lg cursor-pointer">
+                <Eraser className="w-3.5 h-3.5" />
+              </button>
+              <button className="p-1.5 hover:bg-slate-700 rounded-lg cursor-pointer">
+                <Square className="w-3.5 h-3.5" />
+              </button>
+              <button className="p-1.5 hover:bg-slate-700 rounded-lg cursor-pointer">
+                <Type className="w-3.5 h-3.5" />
+              </button>
+              <div className="w-px h-4 bg-slate-700 mx-1" />
+              <span className="w-4 h-4 rounded-full bg-purple-400 border-2 border-white mx-0.5 cursor-pointer" />
+              <span className="w-4 h-4 rounded-full bg-violet-400 mx-0.5 cursor-pointer" />
+              <span className="w-4 h-4 rounded-full bg-emerald-400 mx-0.5 cursor-pointer" />
+              <span className="w-4 h-4 rounded-full bg-black border border-slate-600 mx-0.5 cursor-pointer" />
+            </div>
+          </div>
+
+          <div className="flex-1 rounded-xl border border-slate-100 flex items-center justify-center bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px]">
+            <span className="text-slate-400 font-medium text-sm bg-white/80 px-4 py-2 rounded-full border border-slate-200">
+              Espacio para la pizarra colaborativa
+            </span>
+          </div>
+        </section>
+
+        {/* Archivos de la sesión */}
+        <section className="shrink-0">
+          <div className="flex items-center justify-between mb-2.5 px-1">
+            <div className="flex items-baseline gap-2">
+              <h2 className="text-sm font-bold text-slate-800">
+                Archivos de la sesión
+              </h2>
+              <span className="text-xs text-slate-400">
+                5 archivos · 9,6 MB
+              </span>
+            </div>
+            <button className="text-xs text-purple-700 font-semibold hover:underline cursor-pointer">
+              Ver todo
+            </button>
+          </div>
+
+          <div className="flex gap-3 overflow-x-auto pb-1">
+            {ARCHIVOS_MOCK.map((archivo) => (
+              <div
+                key={archivo.nombre}
+                className="min-w-[148px] max-w-[148px] border border-slate-200 rounded-2xl p-3 bg-white hover:border-purple-300 cursor-pointer transition-colors shrink-0"
+              >
+                <div className="w-8 h-8 bg-purple-50 rounded-lg flex items-center justify-center text-purple-600 mb-2.5">
+                  <FileText className="w-4 h-4" />
+                </div>
+                <p className="text-xs font-bold text-slate-800 truncate">
+                  {archivo.nombre}
+                </p>
+                <p className="text-[10px] text-slate-400 mt-1">
+                  {archivo.meta}
+                </p>
+              </div>
+            ))}
+
+            <button className="min-w-[148px] border-2 border-purple-200 border-dashed rounded-2xl p-3 bg-purple-50/70 flex flex-col items-center justify-center cursor-pointer hover:bg-purple-100/70 transition-colors text-purple-700 shrink-0">
+              <div className="w-8 h-8 bg-purple-200 rounded-full flex items-center justify-center mb-2">
+                <Upload className="w-4 h-4" />
+              </div>
+              <span className="text-xs font-bold">Subir archivo</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      {/* COLUMNA DERECHA (Sidebar oscuro: Pomodoro, Música y Chat) */}
+      <aside className="w-80 xl:w-96 bg-[#0d1629] p-4 flex flex-col gap-3 shrink-0 h-full">
+        <PomodoroTimer
+          salaId={sala.id}
+          pomodoroInicial={pomodoroInicial}
+          esAdmin={esAdmin}
+          nombreAdmin={sala.creador}
+        />
+
+        {/* Reproductor de Música (maquetado) */}
+        <div className="bg-[#152036] rounded-2xl p-3 flex items-center gap-3 border border-slate-700/70 shrink-0">
+          <div className="w-10 h-10 bg-indigo-400/90 rounded-xl flex items-center justify-center text-slate-950 shrink-0">
+            <Music className="w-5 h-5" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-bold text-white truncate">
+              Querido tiempo
+            </p>
+            <p className="text-[11px] text-slate-400 truncate">
+              Lucho RK · Lo-fi
+            </p>
+          </div>
+          <div className="flex items-center gap-2 text-slate-300">
+            <button className="hover:text-white cursor-pointer">
+              <SkipBack className="w-3.5 h-3.5" />
+            </button>
+            <button className="w-7 h-7 rounded-full bg-slate-200 text-slate-900 flex items-center justify-center hover:bg-white cursor-pointer">
+              <Pause className="w-3.5 h-3.5 fill-current" />
+            </button>
+            <button className="hover:text-white cursor-pointer">
+              <SkipForward className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Chat de la sala (maquetado) */}
+        <div className="flex-1 bg-[#152036] rounded-2xl border border-slate-700/70 flex flex-col overflow-hidden min-h-0">
+          <div className="px-4 py-3 border-b border-slate-700/70 flex justify-between items-center shrink-0">
+            <h3 className="text-xs font-bold text-white flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-purple-300" />
+              Chat de la sala
+            </h3>
+            <span className="text-xs text-slate-400 flex items-center gap-1">
+              <Users className="w-3.5 h-3.5" /> 6
+            </span>
+          </div>
+
+          <div className="flex-1 p-4 overflow-y-auto flex flex-col gap-3.5">
+            <div className="flex flex-col gap-1 items-start">
+              <span className="text-[11px] text-slate-400">
+                <strong className="text-slate-200 font-semibold">Rebeca</strong>{' '}
+                16:42
+              </span>
+              <div className="bg-slate-800/90 text-slate-200 text-xs leading-relaxed py-2 px-3 rounded-2xl rounded-tl-sm max-w-[92%]">
+                ¿Alguien me explica la diferencia simétrica?
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1 items-start">
+              <span className="text-[11px] text-slate-400">
+                <strong className="text-slate-200 font-semibold">Gilberto</strong>{' '}
+                16:43
+              </span>
+              <div className="bg-slate-800/90 text-slate-200 text-xs leading-relaxed py-2 px-3 rounded-2xl rounded-tl-sm max-w-[92%]">
+                Lo que está en A o en B, pero no en ambos. Lo dibujo en la
+                pizarra.
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1 items-start">
+              <span className="text-[11px] text-slate-400">
+                <strong className="text-slate-200 font-semibold">Alma</strong>{' '}
+                16:45
+              </span>
+              <div className="bg-slate-800/90 text-slate-200 text-xs leading-relaxed py-2 px-3 rounded-2xl rounded-tl-sm max-w-[92%]">
+                ¡Gracias! Subo mis ejercicios resueltos a archivos.
+              </div>
+            </div>
+          </div>
+
+          <div className="p-3 border-t border-slate-700/70 shrink-0">
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                placeholder="Escribe un mensaje..."
+                className="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl py-2 px-3 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-400"
+              />
+              <button className="w-9 h-9 bg-purple-300 hover:bg-purple-200 rounded-xl flex items-center justify-center text-slate-950 transition-colors shrink-0 cursor-pointer">
+                <Send className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Modal de resumen al salir */}
+      {mostrarModalSalida && (
+        <ModalSalidaSala
+          nombreUsuario={nombreUsuario}
+          nombreSala={sala.nombre}
+          resumen={resumenSalida}
+          errorGuardado={errorGuardado}
+        />
+      )}
+    </div>
+  );
+}

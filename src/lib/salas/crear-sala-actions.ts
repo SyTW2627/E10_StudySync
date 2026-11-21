@@ -28,7 +28,7 @@ export async function crearSala(formData: FormData): Promise<ResultadoCrearSala>
 
   const supabase = await createClient();
   // Los nombres de los parámetros son los de la función crear_sala de la base de datos
-  const { data, error } = await supabase.rpc('crear_sala', {
+  const { data: salaId, error } = await supabase.rpc('crear_sala', {
     p_nombre: d.nombre,
     p_descripcion: d.descripcion ?? '',
     p_asignatura_id: d.asignaturaId,
@@ -53,7 +53,29 @@ export async function crearSala(formData: FormData): Promise<ResultadoCrearSala>
     }
   }
 
+  const usaTiemposPersonalizados =
+    d.minutosEstudio !== 25 ||
+    d.minutosDescansoCorto !== 5 ||
+    d.minutosDescansoLargo !== 15;
+
+  if (salaId && usaTiemposPersonalizados) {
+    const { error: errorPomodoro } = await supabase.rpc('configurar_pomodoro', {
+      p_sala_id: salaId,
+      p_minutos_estudio: d.minutosEstudio,
+      p_minutos_descanso_corto: d.minutosDescansoCorto,
+      p_minutos_descanso_largo: d.minutosDescansoLargo,
+    });
+
+    if (errorPomodoro) {
+      console.error(
+        '[crearSala] configurar_pomodoro falló:',
+        errorPomodoro.code,
+        errorPomodoro.message
+      );
+    }
+  }
+
   // El listado de salas (página principal) tiene que mostrar la nueva
   revalidatePath('/');
-  return { ok: true, id: data };
+  return { ok: true, id: salaId };
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Bell, Search, Menu } from 'lucide-react';
@@ -19,10 +19,15 @@ type InfoHeader = {
 };
 
 export default function Header() {
-  const router = useRouter();
   const pathname = usePathname();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [infoUsuario, setInfoUsuario] = useState<InfoHeader | null>(null);
+
+  const [esAdmin, setEsAdmin] = useState(false);
+
+  useEffect(() => {
+    setEsAdmin(localStorage.getItem('studysync-rol') === 'admin');
+  }, []);
 
   useEffect(() => {
     async function cargarInfoCabecera() {
@@ -33,9 +38,13 @@ export default function Header() {
       // 1. Cargar perfil básico
       const { data: perfilBd } = await supabase
         .from('perfiles')
-        .select('nombre, avatar_url')
+        .select('nombre, avatar_url, rol')
         .eq('id', user.id)
         .maybeSingle();
+
+      const rolObtenido = perfilBd?.rol ?? 'estudiante';
+      setEsAdmin(rolObtenido === 'admin');
+      localStorage.setItem('studysync-rol', rolObtenido);
 
       const nombreUsuario = perfilBd?.nombre || user.email?.split('@')[0] || 'Usuario';
       const iniciales = nombreUsuario.substring(0, 2).toUpperCase();
@@ -87,7 +96,7 @@ export default function Header() {
         iniciales: iniciales,
         avatar_url: perfilBd?.avatar_url ?? undefined,
         nivel: nivelCalculado,
-        amigosOnline: amigosActivosCount
+        amigosOnline: amigosActivosCount,
       });
     }
 
@@ -96,9 +105,10 @@ export default function Header() {
 
   const navLinks = [
     { name: 'Inicio', href: '/' },
-    { name: 'Explorar salas', href: '/explorar' },
-    { name: 'Historial', href: '/historial' },
+    { name: 'Explorar salas', href: '/explore-rooms' },
+    { name: 'Historial', href: '/history' },
     { name: 'Logros', href: '/logros' },
+    ...(esAdmin ? [{ name: 'Admin', href: '/admin' }] : [])
   ];
 
   return (
@@ -121,7 +131,7 @@ export default function Header() {
               <Link
                 key={link.name}
                 href={link.href}
-                className={`px-3 py-1.5 transition-colors ${
+                className={`px-3 py-1.5 transition-colors whitespace-nowrap ${
                   isActive
                     ? 'bg-purple-100 text-purple-700 rounded-full font-bold'
                     : 'hover:text-primary'

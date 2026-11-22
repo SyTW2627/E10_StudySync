@@ -14,18 +14,33 @@ vi.mock('@/lib/salas/pomodoro-actions', () => ({
 }));
 
 let onRealtimeUpdate: ((payload: { new: unknown }) => void) | null = null;
+let onSubscribeStatus: ((status: string, err?: unknown) => void) | null = null;
+
+const getSession = vi.fn();
+const setAuth = vi.fn();
+const single = vi.fn();
 const removeChannel = vi.fn();
 const subscribe = vi.fn();
 
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
+    auth: { getSession },
+    realtime: { setAuth },
+    from: vi.fn(() => ({
+      select: vi.fn(() => ({
+        eq: vi.fn(() => ({ single })),
+      })),
+    })),
     channel: vi.fn(() => {
       const ch = {
         on: vi.fn((_ev: string, _cfg: unknown, cb: (p: { new: unknown }) => void) => {
           onRealtimeUpdate = cb;
           return ch;
         }),
-        subscribe: subscribe.mockImplementation(() => ch),
+        subscribe: subscribe.mockImplementation((cb?: (status: string, err?: unknown) => void) => {
+          onSubscribeStatus = cb ?? null;
+          return ch;
+        }),
       };
       return ch;
     }),
@@ -51,6 +66,9 @@ const estadoBase: PomodoroEstado = {
 beforeEach(() => {
   vi.clearAllMocks();
   onRealtimeUpdate = null;
+  onSubscribeStatus = null;
+  getSession.mockResolvedValue({ data: { session: { access_token: 'jwt-test' } } });
+  single.mockResolvedValue({ data: null, error: null });
 });
 
 afterEach(() => {
@@ -60,7 +78,7 @@ afterEach(() => {
 
 describe('PomodoroTimer', () => {
   it('muestra la fase, el tiempo restante y el bloque según el estado inicial', () => {
-    const { rerender } = render(
+    render(
       <PomodoroTimer
         salaId="sala-1"
         pomodoroInicial={estadoBase}
@@ -74,15 +92,6 @@ describe('PomodoroTimer', () => {
     expect(screen.getByText('Bloque 1 de 4')).toBeTruthy();
     expect(screen.getByText(/Solo @ana \(admin\)/)).toBeTruthy();
 
-    rerender(
-      <PomodoroTimer
-        salaId="sala-1"
-        pomodoroInicial={{ ...estadoBase, fase: 'descanso_corto', ciclo: 2 }}
-        esAdmin={true}
-        nombreAdmin="ana"
-      />
-    );
-    // El componente mantiene el estado interno inicial al cambiar prop; probamos descanso vía nuevo montaje
     cleanup();
     render(
       <PomodoroTimer
@@ -182,7 +191,7 @@ describe('PomodoroTimer', () => {
     expect(await screen.findByText('Error al saltar')).toBeTruthy();
   });
 
-  it('sincroniza cambios por Supabase Realtime y limpia el canal al desmontar', () => {
+  it('autentica el socket, sincroniza cambios por Supabase Realtime y limpia el canal al desmontar', async () => {
     const { unmount } = render(
       <PomodoroTimer
         salaId="sala-1"
@@ -192,7 +201,8 @@ describe('PomodoroTimer', () => {
       />
     );
 
-    expect(subscribe).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(subscribe).toHaveBeenCalledTimes(1));
+    expect(setAuth).toHaveBeenCalledWith('jwt-test');
     expect(onRealtimeUpdate).toBeTruthy();
 
     act(() => {
@@ -211,6 +221,78 @@ describe('PomodoroTimer', () => {
 
     unmount();
     expect(removeChannel).toHaveBeenCalledTimes(1);
+  });
+
+  it('resincroniza desde BD al pasar a SUBSCRIBED y al volver a la pestaña, y registra errores de canal', async () => {
+    const consola = vi.spyOn(console, 'error').mockImplementation(() => {});
+    single
+      .mockResolvedValueOnce({
+        data: { ...estadoBase, segundos_transcurridos: 180 },
+        error: null,
+      })
+      .mockResolvedValueOnce({
+        data: { ...estadoBase, fase: 'descanso_corto', segundos_transcurridos: 60 },
+        error: null,
+      });
+
+    render(
+      <PomodoroTimer
+        salaId="sala-1"
+        pomodoroInicial={estadoBase}
+        esAdmin={false}
+        nombreAdmin="ana"
+      />
+    );
+
+    await waitFor(() => expect(subscribe).toHaveBeenCalledTimes(1));
+
+    await act(async () => {
+      onSubscribeStatus?.('SUBSCRIBED');
+    });
+    expect(await screen.findByText('22:00')).toBeTruthy();
+
+    act(() => {
+      onSubscribeStatus?.('CHANNEL_ERROR', { message: 'fallo' });
+    });
+    expect(consola).toHaveBeenCalledWith(
+      '[PomodoroRealtime] Error de suscripción:',
+      'CHANNEL_ERROR',
+      { message: 'fallo' }
+    );
+
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      value: 'visible',
+    });
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(await screen.findByText('Descanso corto')).toBeTruthy();
+    expect(screen.getByText('04:00')).toBeTruthy();
+
+    consola.mockRestore();
+  });
+
+  it('no abre el canal si el componente se desmonta antes de obtener la sesión', async () => {
+    let resolverSesion: (v: unknown) => void = () => {};
+    getSession.mockReturnValueOnce(new Promise((r) => { resolverSesion = r; }));
+
+    const { unmount } = render(
+      <PomodoroTimer
+        salaId="sala-1"
+        pomodoroInicial={estadoBase}
+        esAdmin={false}
+        nombreAdmin="ana"
+      />
+    );
+
+    unmount();
+    await act(async () => {
+      resolverSesion({ data: { session: { access_token: 'tarde' } } });
+    });
+
+    expect(setAuth).not.toHaveBeenCalled();
+    expect(subscribe).not.toHaveBeenCalled();
   });
 
   it('descuenta segundos en marcha y salta de fase automáticamente al llegar a 00:00 (solo admin)', async () => {

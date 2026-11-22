@@ -84,28 +84,77 @@ export default function PomodoroTimer({
   // 1. Suscripción Realtime a los cambios de la fila de esta sala
   useEffect(() => {
     const supabase = createClient();
+    let activo = true;
+    let canal: ReturnType<typeof supabase.channel> | null = null;
 
-    const canal = supabase
-      .channel(`pomodoro-${salaId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'pomodoro',
-          filter: `sala_id=eq.${salaId}`,
-        },
-        (payload) => {
-          const nuevoEstado = payload.new as PomodoroEstado;
-          setEstado(nuevoEstado);
-          setSegundosRestantes(calcularSegundosRestantes(nuevoEstado));
-          autoSaltoDisparado.current = false;
-        }
-      )
-      .subscribe();
+    const sincronizarDesdeBD = async () => {
+      const { data } = await supabase
+        .from('pomodoro')
+        .select(
+          'sala_id, fase, ciclo, en_marcha, inicio_ts, segundos_transcurridos, minutos_estudio, minutos_descanso_corto, minutos_descanso_largo'
+        )
+        .eq('sala_id', salaId)
+        .single<PomodoroEstado>();
+
+      if (activo && data) {
+        setEstado(data);
+        setSegundosRestantes(calcularSegundosRestantes(data));
+        autoSaltoDisparado.current = false;
+      }
+    };
+
+    const conectarRealtime = async () => {
+      // Garantiza que el WebSocket lleva el JWT del usuario autenticado (imprescindible con RLS)
+      const { data } = await supabase.auth.getSession();
+      if (!activo) return;
+
+      if (data.session?.access_token) {
+        supabase.realtime.setAuth(data.session.access_token);
+      }
+
+      canal = supabase
+        .channel(`pomodoro-${salaId}-${crypto.randomUUID()}`)
+        .on(
+          'postgres_changes',
+          {
+            event: 'UPDATE',
+            schema: 'public',
+            table: 'pomodoro',
+            filter: `sala_id=eq.${salaId}`,
+          },
+          (payload) => {
+            if (!activo) return;
+            const nuevoEstado = payload.new as PomodoroEstado;
+            setEstado(nuevoEstado);
+            setSegundosRestantes(calcularSegundosRestantes(nuevoEstado));
+            autoSaltoDisparado.current = false;
+          }
+        )
+        .subscribe((status, err) => {
+          if (status === 'SUBSCRIBED') {
+            sincronizarDesdeBD();
+          }
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            console.error('[PomodoroRealtime] Error de suscripción:', status, err);
+          }
+        });
+    };
+
+    const alCambiarVisibilidad = () => {
+      if (document.visibilityState === 'visible') {
+        sincronizarDesdeBD();
+      }
+    };
+
+    conectarRealtime();
+    document.addEventListener('visibilitychange', alCambiarVisibilidad);
 
     return () => {
-      supabase.removeChannel(canal);
+      activo = false;
+      document.removeEventListener('visibilitychange', alCambiarVisibilidad);
+      if (canal) {
+        supabase.removeChannel(canal);
+      }
     };
   }, [salaId]);
 

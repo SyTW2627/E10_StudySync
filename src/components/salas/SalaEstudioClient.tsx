@@ -1,15 +1,12 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useState, useEffect } from 'react';
 import {
   ArrowLeft,
   Phone,
   MonitorUp,
   LogOut,
-  PenTool,
-  Eraser,
-  Square,
-  Type,
   Music,
   Pause,
   SkipBack,
@@ -19,8 +16,6 @@ import {
   FileText,
   Users,
   MessageSquare,
-  Crown,
-  Star,
 } from 'lucide-react';
 import {
   iniciarSesionSala,
@@ -28,9 +23,14 @@ import {
   type ResumenSesion,
 } from '@/lib/salas/sesiones-actions';
 import ModalSalidaSala from './ModalSalidaSala';
-import {PomodoroEstado, FasePomodoro} from '@/lib/salas/pomodoro-actions';
+import { PomodoroEstado } from '@/lib/salas/pomodoro-actions';
 import PomodoroTimer from './PomodoroTimer';
 import FavoritoAsignaturaButton from './FavoriteButton';
+
+const Whiteboard = dynamic(
+  () => import('./Whiteboard'),
+  { ssr: false }
+);
 
 type Props = {
   sala: {
@@ -46,6 +46,7 @@ type Props = {
   esAdmin: boolean;
   pomodoroInicial: PomodoroEstado;
   esFavorita: boolean;
+  userId: string;
 };
 
 const ARCHIVOS_MOCK = [
@@ -61,10 +62,10 @@ export default function SalaEstudioClient({
   nombreUsuario,
   esAdmin,
   pomodoroInicial,
-  esFavorita
+  esFavorita,
+  userId,
 }: Props) {
   const [sesionId, setSesionId] = useState<string | null>(null);
-  const [minutosEstudiados, setMinutosEstudiados] = useState(0);
   const [mostrarModalSalida, setMostrarModalSalida] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
@@ -94,7 +95,6 @@ export default function SalaEstudioClient({
     };
   }, [sala.id]);
 
-  // 2. Registrar salida en BD al pulsar "Salir" y abrir el resumen
   const manejarSalida = async () => {
     if (saliendo) return;
     setSaliendo(true);
@@ -145,7 +145,6 @@ export default function SalaEstudioClient({
                     esFavorita={esFavorita}
                   />
                 )}
-
                 <span>
                   Sala {sala.tipo} · creada por @{sala.creador}
                 </span>
@@ -154,7 +153,6 @@ export default function SalaEstudioClient({
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            {/* Avatares placeholder */}
             <div className="hidden sm:flex items-center gap-2">
               <div className="flex -space-x-2">
                 <div className="w-8 h-8 rounded-full bg-blue-200 border-2 border-white" />
@@ -199,42 +197,21 @@ export default function SalaEstudioClient({
 
         {/* Pizarra Colaborativa */}
         <section className="flex-1 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-sm p-4 min-h-0">
-          <div className="flex items-center justify-between mb-3 shrink-0">
-            <div className="flex items-center gap-3">
-              <h2 className="text-sm font-bold text-slate-800">
-                Pizarra colaborativa
-              </h2>
-              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
-                En vivo
-              </span>
-            </div>
-
-            {/* Herramientas de dibujo (maquetado) */}
-            <div className="flex items-center gap-1 bg-slate-900 p-1.5 rounded-xl text-white">
-              <button className="p-1.5 bg-slate-700 rounded-lg cursor-pointer">
-                <PenTool className="w-3.5 h-3.5" />
-              </button>
-              <button className="p-1.5 hover:bg-slate-700 rounded-lg cursor-pointer">
-                <Eraser className="w-3.5 h-3.5" />
-              </button>
-              <button className="p-1.5 hover:bg-slate-700 rounded-lg cursor-pointer">
-                <Square className="w-3.5 h-3.5" />
-              </button>
-              <button className="p-1.5 hover:bg-slate-700 rounded-lg cursor-pointer">
-                <Type className="w-3.5 h-3.5" />
-              </button>
-              <div className="w-px h-4 bg-slate-700 mx-1" />
-              <span className="w-4 h-4 rounded-full bg-purple-400 border-2 border-white mx-0.5 cursor-pointer" />
-              <span className="w-4 h-4 rounded-full bg-violet-400 mx-0.5 cursor-pointer" />
-              <span className="w-4 h-4 rounded-full bg-emerald-400 mx-0.5 cursor-pointer" />
-              <span className="w-4 h-4 rounded-full bg-black border border-slate-600 mx-0.5 cursor-pointer" />
-            </div>
+          <div className="flex items-center gap-3 mb-3 shrink-0">
+            <h2 className="text-sm font-bold text-slate-800">
+              Pizarra colaborativa
+            </h2>
+            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+              En vivo
+            </span>
           </div>
 
-          <div className="flex-1 rounded-xl border border-slate-100 flex items-center justify-center bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px]">
-            <span className="text-slate-400 font-medium text-sm bg-white/80 px-4 py-2 rounded-full border border-slate-200">
-              Espacio para la pizarra colaborativa
-            </span>
+          <div className="flex-1 rounded-xl overflow-hidden border border-slate-100 min-h-0">
+            <Whiteboard
+              salaId={sala.id}
+              userId={userId}
+              nombreUsuario={nombreUsuario}
+            />
           </div>
         </section>
 
@@ -282,7 +259,7 @@ export default function SalaEstudioClient({
         </section>
       </div>
 
-      {/* COLUMNA DERECHA (Sidebar oscuro: Pomodoro, Música y Chat) */}
+      {/* COLUMNA DERECHA */}
       <aside className="w-80 xl:w-96 bg-[#0d1629] p-4 flex flex-col gap-3 shrink-0 h-full">
         <PomodoroTimer
           salaId={sala.id}

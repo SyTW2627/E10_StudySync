@@ -93,6 +93,7 @@ export default async function SalaPage({
       esAdmin={sala.creator_id === user.id}
       pomodoroInicial={pomodoroInicial}
       esFavorita={esFavorita}
+      userId={user.id}
     />
   );
 }

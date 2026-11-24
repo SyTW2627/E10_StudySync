@@ -34,13 +34,13 @@ interface ProfileContentProps {
   heatmap_stats: HeatmapStats
 }
 
-// Mapa de intensidad → color
+// Mapa de intensidad → color (vacío usa variable CSS para adaptarse al tema)
 function getHeatColor(minutos: number): string {
-  if (minutos === 0) return "#eeeaf8"
-  if (minutos < 30)  return "#c9b8e8"
-  if (minutos < 60)  return "#a98dd3"
-  if (minutos < 120) return "#8b65bf"
-  return "#824C71"
+  if (minutos === 0) return 'var(--muted)'
+  if (minutos < 30)  return '#c9b8e8'
+  if (minutos < 60)  return '#a98dd3'
+  if (minutos < 120) return '#8b65bf'
+  return '#824C71'
 }
 
 // Labels de día de la semana (L=0…D=6)
@@ -73,20 +73,17 @@ export function ProfileContent({
   return (
     <div className="flex-1 flex flex-col gap-4 min-w-0">
       {/* Heatmap de actividad */}
-      <div className="bg-card rounded-xl shadow-sm border border-[#C9E4E7]/40 p-5">
-        <h2 className="text-sm font-semibold text-[#011936] mb-4">Actividad de estudio</h2>
+      <div className="bg-card rounded-xl shadow-sm border border-border p-5">
+        <h2 className="text-sm font-semibold text-foreground mb-4">Actividad de estudio</h2>
 
         <div className="flex gap-4">
           {/* Grid heatmap + etiquetas */}
           <div className="flex gap-1 min-w-0">
-            {/* Etiquetas de día (L, X, V, D) */}
+            {/* Etiquetas de día */}
             <div className="flex flex-col gap-1 mr-1 justify-start pt-0.5">
               {Array.from({ length: 7 }).map((_, fila) => (
-                <div
-                  key={fila}
-                  className="h-3.5 flex items-center"
-                >
-                  <span className="text-[9px] text-[#070707]/40 w-3 text-right leading-none">
+                <div key={fila} className="h-3.5 flex items-center">
+                  <span className="text-[9px] text-muted-foreground w-3 text-right leading-none">
                     {DIA_LABELS[fila] ?? ""}
                   </span>
                 </div>
@@ -111,7 +108,7 @@ export function ProfileContent({
           </div>
 
           {/* Panel de estadísticas */}
-          <div className="shrink-0 flex flex-col gap-3 justify-center pl-4 border-l border-[#C9E4E7]/60">
+          <div className="shrink-0 flex flex-col gap-3 justify-center pl-4 border-l border-border">
             <HeatStat label="Mejor día" value={heatmap_stats.mejor_dia} />
             <HeatStat label="Franja favorita" value={heatmap_stats.franja_favorita} />
             <HeatStat
@@ -123,23 +120,23 @@ export function ProfileContent({
 
         {/* Leyenda */}
         <div className="flex items-center gap-1.5 mt-4">
-          <span className="text-[10px] text-[#070707]/40">Menos</span>
-          {["#eeeaf8", "#c9b8e8", "#a98dd3", "#8b65bf", "#824C71"].map((c) => (
+          <span className="text-[10px] text-muted-foreground">Menos</span>
+          {["var(--muted)", "#c9b8e8", "#a98dd3", "#8b65bf", "#824C71"].map((c, i) => (
             <div
-              key={c}
+              key={i}
               className="h-3 w-3 rounded-sm"
               style={{ backgroundColor: c }}
             />
           ))}
-          <span className="text-[10px] text-[#070707]/40">Más</span>
+          <span className="text-[10px] text-muted-foreground">Más</span>
         </div>
       </div>
 
       {/* Fila inferior: Horas por asignatura + Logros */}
       <div className="grid grid-cols-2 gap-4">
         {/* Horas por asignatura */}
-        <div className="bg-card rounded-xl shadow-sm border border-[#C9E4E7]/40 p-5">
-          <h2 className="text-sm font-semibold text-[#011936] mb-4">
+        <div className="bg-card rounded-xl shadow-sm border border-border p-5">
+          <h2 className="text-sm font-semibold text-foreground mb-4">
             Horas por asignatura
           </h2>
           <div className="flex flex-col gap-3">
@@ -147,13 +144,13 @@ export function ProfileContent({
               const pct = Math.round((asig.horas / totalHorasAsig) * 100)
               return (
                 <div key={asig.nombre}>
-                  <div className="flex justify-between text-xs text-[#070707]/70 mb-1">
+                  <div className="flex justify-between text-xs text-muted-foreground mb-1">
                     <span className="truncate pr-2">{asig.nombre}</span>
-                    <span className="shrink-0 font-medium text-[#011936]">
+                    <span className="shrink-0 font-medium text-foreground">
                       {asig.horas}h
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-[#eeeaf8] overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all"
                       style={{
@@ -169,12 +166,12 @@ export function ProfileContent({
         </div>
 
         {/* Logros */}
-        <div className="bg-card rounded-xl shadow-sm border border-[#C9E4E7]/40 p-5">
+        <div className="bg-card rounded-xl shadow-sm border border-border p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold text-[#011936]">
+            <h2 className="text-sm font-semibold text-foreground">
               Logros destacados
             </h2>
-            <span className="text-xs text-[#824C71] font-medium">
+            <span className="text-xs text-[var(--primary)] font-medium">
               {logrosDesbloqueados} de {logros.length}
             </span>
           </div>
@@ -184,17 +181,17 @@ export function ProfileContent({
               .slice(0, 3)
               .map((logro) => (
                 <div key={logro.id} className="flex items-start gap-3">
-                  <div className="h-9 w-9 rounded-lg bg-[#824C71]/10 flex items-center justify-center shrink-0">
-                    <logro.IconoComponent className="w-5 h-5 text-[#824C71]" />
+                  <div className="h-9 w-9 rounded-lg bg-[var(--primary)]/10 flex items-center justify-center shrink-0">
+                    <logro.IconoComponent className="w-5 h-5 text-[var(--primary)]" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#011936] truncate">
+                    <p className="text-sm font-medium text-foreground truncate">
                       {logro.nombre}
                     </p>
-                    <p className="text-xs text-[#070707]/50 truncate">
+                    <p className="text-xs text-muted-foreground truncate">
                       {logro.descripcion}
                     </p>
-                    <p className="text-[10px] text-[#824C71] mt-0.5">{logro.fecha}</p>
+                    <p className="text-[10px] text-[var(--primary)] mt-0.5">{logro.fecha}</p>
                   </div>
                 </div>
               ))}
@@ -209,10 +206,10 @@ export function ProfileContent({
 function HeatStat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[10px] text-[#070707]/40 uppercase tracking-wider leading-none mb-0.5">
+      <p className="text-[10px] text-muted-foreground uppercase tracking-wider leading-none mb-0.5">
         {label}
       </p>
-      <p className="text-sm font-semibold text-[#011936]">{value}</p>
+      <p className="text-sm font-semibold text-foreground">{value}</p>
     </div>
   )
 }

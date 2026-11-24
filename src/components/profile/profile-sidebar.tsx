@@ -71,8 +71,8 @@ export function ProfileSidebar({ profile }: ProfileSidebarProps) {
   return (
     <>
       <aside className="w-80 shrink-0 flex flex-col gap-4">
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden border border-[#C9E4E7]/40">
-          {/* Banner */}
+        <div className="bg-card rounded-xl shadow-sm overflow-hidden border border-border">
+          {/* Banner — el gradiente es decorativo, se mantiene igual en ambos temas */}
           <div className="relative h-28 bg-gradient-to-br from-[#9b7ec8] to-[#824C71]">
             {!editing && (
               <Button
@@ -90,9 +90,12 @@ export function ProfileSidebar({ profile }: ProfileSidebarProps) {
           <div className="px-5 pb-5">
             {/* Avatar */}
             <div className="-mt-12 mb-3">
-              <Avatar className="h-20 w-20 ring-4 ring-white shadow-sm">
+              <Avatar className="h-20 w-20 ring-4 ring-card shadow-sm">
                 <AvatarImage src={profile.avatar_url ?? undefined} alt={nombre} />
-                <AvatarFallback className="bg-[#824C71] text-[#FFFCF2] text-xl font-semibold">
+                <AvatarFallback
+                  className="text-xl font-semibold"
+                  style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' }}
+                >
                   {initials}
                 </AvatarFallback>
               </Avatar>
@@ -101,30 +104,31 @@ export function ProfileSidebar({ profile }: ProfileSidebarProps) {
             {/* Nombre */}
             {editing ? (
               <div className="mb-1">
-                <Label className="text-xs text-[#011936]/50 mb-1 block">Nombre</Label>
+                <Label className="text-xs text-muted-foreground mb-1 block">Nombre</Label>
                 <Input
                   value={nombre}
                   onChange={(e) => setNombre(e.target.value)}
-                  className="text-base font-semibold border-[#C9E4E7] focus-visible:ring-[#824C71] h-8"
+                  className="text-base font-semibold border-border focus-visible:ring-[var(--primary)] h-8"
                 />
               </div>
             ) : (
-              <h1 className="text-xl font-bold text-[#011936] leading-tight">{nombre}</h1>
+              <h1 className="text-xl font-bold text-foreground leading-tight">{nombre}</h1>
             )}
-            <p className="text-sm text-[#824C71] font-medium mb-4">@{profile.handle}</p>
+            <p className="text-sm text-[var(--primary)] font-medium mb-4">@{profile.handle}</p>
 
             {/* Botones edición */}
             {editing && (
               <div className="flex gap-2 mb-4">
                 <Button
                   variant="outline" size="sm" onClick={handleCancel} disabled={saving}
-                  className="flex-1 border-[#C9E4E7] text-[#011936] hover:bg-[#C9E4E7]/20 h-8"
+                  className="flex-1 border-border text-foreground hover:bg-muted/50 h-8"
                 >
                   <X className="h-3.5 w-3.5 mr-1" /> Cancelar
                 </Button>
                 <Button
                   size="sm" onClick={handleSave} disabled={saving}
-                  className="flex-1 bg-[#824C71] hover:bg-[#824C71]/90 text-[#FFFCF2] h-8"
+                  className="flex-1 h-8"
+                  style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' }}
                 >
                   <Check className="h-3.5 w-3.5 mr-1" />
                   {saving ? 'Guardando…' : 'Guardar'}
@@ -134,15 +138,15 @@ export function ProfileSidebar({ profile }: ProfileSidebarProps) {
 
             {/* Metadatos */}
             <div className="flex flex-col gap-2 mb-5">
-              <div className="flex items-center gap-2 text-sm text-[#070707]/60">
-                <GraduationCap className="h-4 w-4 text-[#824C71] shrink-0" />
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <GraduationCap className="h-4 w-4 text-[var(--primary)] shrink-0" />
                 <span>
                   {profile.grados?.nombre ?? 'Sin grado asignado'}
                   {profile.curso ? ` · ${profile.curso}º curso` : ''}
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-sm text-[#070707]/60">
-                <Calendar className="h-4 w-4 text-[#824C71] shrink-0" />
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Calendar className="h-4 w-4 text-[var(--primary)] shrink-0" />
                 <span>En StudySync desde {profile.miembro_desde}</span>
               </div>
             </div>
@@ -157,12 +161,12 @@ export function ProfileSidebar({ profile }: ProfileSidebarProps) {
             {/* Sección amigos */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm font-semibold text-[#011936]">
+                <span className="text-sm font-semibold text-foreground">
                   Amigos · {profile.stats.amigos}
                 </span>
                 <button
                   onClick={() => setModalAmigos(true)}
-                  className="text-xs text-[#824C71] hover:underline font-medium"
+                  className="text-xs text-[var(--primary)] hover:underline font-medium"
                 >
                   Ver todos →
                 </button>
@@ -171,7 +175,7 @@ export function ProfileSidebar({ profile }: ProfileSidebarProps) {
                 {profile.amigos_preview.map((amigo) => {
                   const ini = amigo.nombre.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
                   return (
-                    <Avatar key={amigo.id} className="h-9 w-9 ring-2 ring-white">
+                    <Avatar key={amigo.id} className="h-9 w-9 ring-2 ring-card">
                       <AvatarImage src={amigo.avatar_url ?? undefined} alt={amigo.nombre} />
                       <AvatarFallback
                         className="text-xs font-semibold text-white"
@@ -185,9 +189,9 @@ export function ProfileSidebar({ profile }: ProfileSidebarProps) {
                 {amigosExtra > 0 && (
                   <button
                     onClick={() => setModalAmigos(true)}
-                    className="h-9 w-9 rounded-full bg-[#C9E4E7]/60 flex items-center justify-center ring-2 ring-white hover:bg-[#C9E4E7] transition-colors"
+                    className="h-9 w-9 rounded-full bg-muted flex items-center justify-center ring-2 ring-card hover:bg-muted/80 transition-colors"
                   >
-                    <span className="text-xs font-semibold text-[#011936]">+{amigosExtra}</span>
+                    <span className="text-xs font-semibold text-foreground">+{amigosExtra}</span>
                   </button>
                 )}
               </div>
@@ -212,9 +216,9 @@ export function ProfileSidebar({ profile }: ProfileSidebarProps) {
 
 function StatTile({ value, label }: { value: string; label: string }) {
   return (
-    <div className="flex flex-col items-center bg-background rounded-lg py-2.5 px-1 border border-[#C9E4E7]/60">
-      <span className="text-base font-bold text-[#011936]">{value}</span>
-      <span className="text-[10px] text-[#070707]/50 mt-0.5 text-center leading-tight">{label}</span>
+    <div className="flex flex-col items-center bg-background rounded-lg py-2.5 px-1 border border-border">
+      <span className="text-base font-bold text-foreground">{value}</span>
+      <span className="text-[10px] text-muted-foreground mt-0.5 text-center leading-tight">{label}</span>
     </div>
   );
 }

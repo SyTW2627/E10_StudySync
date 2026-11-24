@@ -462,7 +462,7 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
         {/* SECCIÓN 3: FOOTER */}
         <div className="p-2 flex items-center gap-2 bg-muted/20">
           <Link
-            href="/ajustes"
+            href="/settings"
             onClick={onClose}
             className="flex-1 flex items-center justify-center gap-2 p-2 rounded-md hover:bg-muted text-sm font-medium text-foreground transition-colors"
           >

@@ -1,8 +1,51 @@
 -- ===========================================================================
--- 1. Añadir columna xp_recompensa a logros y rellenarla con la fórmula actual
+-- 1. Alinear esquema de public.logros (horas_requeridas -> cantidad_requerida
+--    + tipo_metrica) y añadir xp_recompensa con la fórmula actual
 -- ===========================================================================
+do $$
+begin
+  if exists (
+    select 1
+      from information_schema.columns
+     where table_schema = 'public'
+       and table_name = 'logros'
+       and column_name = 'horas_requeridas'
+  ) and not exists (
+    select 1
+      from information_schema.columns
+     where table_schema = 'public'
+       and table_name = 'logros'
+       and column_name = 'cantidad_requerida'
+  ) then
+    alter table public.logros
+      rename column horas_requeridas to cantidad_requerida;
+  end if;
+end
+$$;
+
 alter table public.logros
+  add column if not exists tipo_metrica text not null default 'horas',
   add column if not exists xp_recompensa int4 not null default 50;
+
+update public.logros
+   set tipo_metrica = case codigo
+         when 'primera_sesion' then 'sesiones'
+         when 'madrugador'     then 'madrugadas'
+         when 'racha_5'        then 'racha_dias'
+         when 'maratonista'    then 'horas'
+         when 'anfitrion'      then 'salas_creadas'
+         when 'centenario'     then 'horas'
+         else tipo_metrica
+       end,
+       cantidad_requerida = case codigo
+         when 'primera_sesion' then 1
+         when 'madrugador'     then 1
+         when 'racha_5'        then 5
+         when 'maratonista'    then 10
+         when 'anfitrion'      then 5
+         when 'centenario'     then 100
+         else cantidad_requerida
+       end;
 
 update public.logros
    set xp_recompensa = 50 + (

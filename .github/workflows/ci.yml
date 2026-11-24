@@ -1,0 +1,148 @@
+name: CI
+
+# Se ejecuta en cada PR hacia develop/main y en cada push a esas ramas.
+# - tests:   Vitest con cobertura. BLOQUEA: falla si algún test falla o la cobertura baja del 90 %.
+# - calidad: lint, tsc y build. INFORMATIVO (continue-on-error) hasta que estén en verde.
+# - e2e:     Playwright contra un Supabase local levantado en el propio runner.
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+# Si llega un push nuevo a la misma rama, se cancela la ejecución anterior
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  tests:
+    name: Tests y cobertura
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      # Los umbrales (90 %) están en vitest.config.mts: si no se cumplen, este paso falla
+      - name: Tests con cobertura
+        run: npm run test:coverage
+
+      # lcov.info es lo que leerán después Sonar y Codecov (sprint 5)
+      - name: Subir informe de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: coverage/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  calidad:
+    name: Lint, tipos y build (informativo)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      # continue-on-error: el paso se marca en rojo en el resumen pero NO falla el job.
+      # Quitarlo de cada paso cuando esté en verde para que pase a ser bloqueante.
+      - name: Lint
+        continue-on-error: true
+        run: npm run lint
+
+      - name: Tipos (tsc)
+        continue-on-error: true
+        run: npx tsc --noEmit
+
+      - name: Build
+        continue-on-error: true
+        run: npm run build
+        env:
+          # El build solo necesita que existan; no se conecta a ningún Supabase
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: clave-falsa-para-el-build
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Usuario de pruebas: se crea en el Supabase local del runner, que se destruye al acabar.
+      # No son credenciales reales.
+      TEST_EMAIL: e2e@ull.edu.es
+      TEST_PASSWORD: E2e-password-123!
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      # En CI playwright.config.ts usa el Chromium de Playwright (en local usa Google Chrome)
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+
+      # Aplica las migraciones y el seed (grados y asignaturas de la ULL) al arrancar.
+      # Se omiten los servicios que la app no usa para que arranque antes.
+      - name: Arrancar Supabase local
+        run: npx supabase start -x studio,imgproxy,vector,logflare,edge-runtime,supavisor,postgres-meta,mailpit
+
+      - name: Exportar la URL y la clave del Supabase local
+        run: |
+          npx supabase status -o json > "$RUNNER_TEMP/supabase-status.json"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$(jq -r '.API_URL' "$RUNNER_TEMP/supabase-status.json")" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$(jq -r '.PUBLISHABLE_KEY // .ANON_KEY' "$RUNNER_TEMP/supabase-status.json")" >> "$GITHUB_ENV"
+
+      # El trigger crear_perfil crea el perfil al insertar en auth.users.
+      # Las confirmaciones de correo están desactivadas en supabase/config.toml.
+      - name: Crear el usuario de pruebas
+        run: |
+          curl -sS --fail-with-body -X POST "$NEXT_PUBLIC_SUPABASE_URL/auth/v1/signup" \
+            -H "apikey: $NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"email\":\"$TEST_EMAIL\",\"password\":\"$TEST_PASSWORD\",\"data\":{\"nombre\":\"Usuario E2E\"}}"
+
+      # playwright.config.ts arranca `npm run dev` y hace el login (global-setup) con TEST_EMAIL
+      - name: Tests E2E
+        run: npm run test:e2e
+
+      - name: Subir informe de Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Diagnóstico de Supabase si algo falla
+        if: failure()
+        run: |
+          npx supabase status || true
+          docker ps -a || true

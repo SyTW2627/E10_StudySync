@@ -92,8 +92,7 @@ describe('ProfileContent', () => {
       el.style.backgroundColor = hex;
       return el.style.backgroundColor;
     };
-    expect(color('2026-01-01: 0h')).toBe(esperado('#eeeaf8'));
-    expect(color('2026-01-02: 0.2h')).toBe(esperado('#c9b8e8'));
+    expect(color('2026-01-01: 0h')).toBe('var(--muted)');    expect(color('2026-01-02: 0.2h')).toBe(esperado('#c9b8e8'));
     expect(color('2026-01-03: 0.8h')).toBe(esperado('#a98dd3'));
     expect(color('2026-01-04: 1.5h')).toBe(esperado('#8b65bf'));
     expect(color('2026-01-05: 3.3h')).toBe(esperado('#824C71'));

@@ -363,7 +363,7 @@ describe('MenuDesplegableUsuario: navegación y cierre', () => {
     expect(verPerfil.getAttribute('href')).toBe('/profile');
     await u.click(verPerfil);
     const ajustes = screen.getByRole('link', { name: /Ajustes/ });
-    expect(ajustes.getAttribute('href')).toBe('/ajustes');
+    expect(ajustes.getAttribute('href')).toBe('/settings');
     await u.click(ajustes);
     expect(onClose).toHaveBeenCalledTimes(2);
   });

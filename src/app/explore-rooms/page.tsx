@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Search, BookOpen, Loader2 } from "lucide-react";
 import Header from "@/components/dashboard/Header";
-import { TarjetaSala, getPom, getCount } from "@/components/salas/RoomCard";
+import { RoomCard, getPom, getCount } from "@/components/salas/RoomCard";
 import type { SalaExplorar } from "@/components/salas/RoomCard";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createClient } from "@/lib/supabase/client";
@@ -96,7 +96,6 @@ export default function ExplorarSalasPage() {
     fetchData();
   }, []);
 
-  // Timer para re-renderizar los contadores del Pomodoro cada segundo
   useEffect(() => {
     const id = setInterval(() => setTick((t) => t + 1), 1000);
     return () => clearInterval(id);
@@ -255,7 +254,7 @@ export default function ExplorarSalasPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {salasFiltradas.map((sala) => (
-              <TarjetaSala key={sala.id} sala={sala} />
+              <RoomCard key={sala.id} sala={sala} />
             ))}
           </div>
         )}

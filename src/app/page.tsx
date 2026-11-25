@@ -1,8 +1,8 @@
 import Header from '@/components/dashboard/Header';
-import StatsBar from '@/components/dashboard/StatsBar';
+import { StatsBar } from '@/components/dashboard/StatsBar';
 import { Suspense } from 'react';
 import { Star } from 'lucide-react';
-import RoomsList from '@/components/dashboard/RoomList';
+import { RoomsList } from '@/components/dashboard/RoomList';
 import { CreateRoomButton } from '@/components/salas/CreateRoomButton';
 
 export default function DashboardPage() {

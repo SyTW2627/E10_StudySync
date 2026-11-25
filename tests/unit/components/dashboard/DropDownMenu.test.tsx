@@ -44,7 +44,7 @@ vi.mock('@/lib/supabase/client', () => ({
   }),
 }));
 
-import MenuDesplegableUsuario from '@/components/dashboard/menuDesplegable';
+import MenuDesplegableUsuario from '@/components/dashboard/DropDownMenu';
 
 const onClose = vi.fn();
 const abrir = () => render(<MenuDesplegableUsuario onClose={onClose} />);

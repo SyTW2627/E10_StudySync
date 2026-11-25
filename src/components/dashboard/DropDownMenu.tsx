@@ -86,9 +86,7 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
       } = await supabase.auth.getUser();
       if (!user || cancelado) return;
 
-      // ==========================================
-      // 1. PERFIL (con grado real y puntos_experiencia) + LOGROS
-      // ==========================================
+      // 1. Perfil + logros
       const [{ data: perfilBd }, { data: misLogrosBd }, { data: amistades }] =
         await Promise.all([
           supabase
@@ -134,9 +132,7 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
         totalLogros: misLogrosBd?.length ?? 0,
       });
 
-      // ==========================================
-      // 2. AMIGOS Y ACTIVIDAD REAL EN `participantes`
-      // ==========================================
+      // 2. Amigos y actividad real
       if (amistades && amistades.length > 0) {
         const idsAmigos = amistades.map((a) =>
           a.solicitante_id === user.id ? a.receptor_id : a.solicitante_id

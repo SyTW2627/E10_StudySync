@@ -33,6 +33,19 @@ export type SalaExplorar = {
   pomodoro: PomodoroData | PomodoroData[] | null;
 };
 
+export interface Room {
+  id: string;
+  subject: string;
+  is_public: boolean;
+  time_remaining: string;
+  room_name: string;
+  description: string;
+  status: 'Estudiando' | 'Descansando';
+  current_users: number;
+  max_users: number;
+  theme: 'primary' | 'accent';
+}
+
 export function getPom(sala: SalaExplorar): PomodoroData | null {
   if (!sala.pomodoro) return null;
   return Array.isArray(sala.pomodoro) ? sala.pomodoro[0] ?? null : sala.pomodoro;
@@ -57,7 +70,29 @@ function gradiente(asignaturaId: number): string {
   return GRADIENTS[asignaturaId % GRADIENTS.length];
 }
 
-export function TarjetaSala({ sala }: { sala: SalaExplorar }) {
+function calcularRestante(pom: PomodoroData): string {
+  const totalSeg =
+    (pom.fase === "estudio"
+      ? pom.minutos_estudio
+      : pom.fase === "descanso_corto"
+      ? pom.minutos_descanso_corto
+      : pom.minutos_descanso_largo) * 60;
+
+  let transcurridos = pom.segundos_transcurridos;
+  if (pom.en_marcha && pom.inicio_ts) {
+    const extra = Math.floor(
+      (Date.now() - new Date(pom.inicio_ts).getTime()) / 1000
+    );
+    transcurridos += extra;
+  }
+
+  const restante = Math.max(0, totalSeg - transcurridos);
+  const min = Math.floor(restante / 60).toString().padStart(2, "0");
+  const seg = (restante % 60).toString().padStart(2, "0");
+  return `${min}:${seg}`;
+}
+
+export function RoomCard({ sala, indice }: { sala: SalaExplorar; indice?: number }) {
   const router = useRouter();
   const pom = getPom(sala);
   const numParticipantes = getCount(sala);
@@ -69,16 +104,23 @@ export function TarjetaSala({ sala }: { sala: SalaExplorar }) {
     ? "estudiando"
     : "descanso";
 
+  const headerClass =
+    indice !== undefined
+      ? indice % 2 === 0
+        ? "bg-primary text-primary-foreground"
+        : "bg-accent text-accent-foreground"
+      : `bg-gradient-to-br ${gradiente(sala.asignatura_id)}`;
+
   return (
     <div
       onClick={() => router.push(`/sala/${sala.id}`)}
       className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer"
     >
-      {/* Header con gradiente */}
-      <div className={`bg-gradient-to-br ${gradiente(sala.asignatura_id)} px-4 py-3`}>
-        <div className="flex items-center justify-between">
-          <span className="bg-white/25 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
-            {sala.asignaturas.codigo}
+      {/* Header con color */}
+      <div className={`${headerClass} px-5 py-4`}>
+        <div className="flex items-center justify-between mb-4">
+          <span className="bg-white/20 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
+            {sala.asignaturas.nombre}
           </span>
           <span className="flex items-center gap-1 bg-black/20 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
             {sala.tipo === "publica" ? (
@@ -88,6 +130,20 @@ export function TarjetaSala({ sala }: { sala: SalaExplorar }) {
             )}
           </span>
         </div>
+
+        {/* Temporizador */}
+        {pom && !llena ? (
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-extrabold text-white">
+              {calcularRestante(pom)}
+            </span>
+            <span className="text-sm font-medium text-white/80">
+              {pom.fase === "estudio" ? "para el descanso" : "para volver al estudio"}
+            </span>
+          </div>
+        ) : (
+          <div className="h-9" />
+        )}
       </div>
 
       {/* Info de la sala */}

@@ -8,7 +8,7 @@ import { Bell, Search, Menu } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { createClient } from '@/lib/supabase/client';
-import MenuDesplegableUsuario from '@/components/dashboard/menuDesplegable';
+import MenuDesplegableUsuario from '@/components/dashboard/DropDownMenu';
 
 type InfoHeader = {
   nombre: string;
@@ -49,7 +49,7 @@ export default function Header() {
       const nombreUsuario = perfilBd?.nombre || user.email?.split('@')[0] || 'Usuario';
       const iniciales = nombreUsuario.substring(0, 2).toUpperCase();
 
-      // 2. Calcular Nivel (igual que en el menú)
+      // 2. Calcular Nivel
       const { data: misLogrosBd } = await supabase
         .from('usuario_logros')
         .select('logro_id')

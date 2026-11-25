@@ -1,9 +1,70 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import RoomsList from '@/components/dashboard/RoomList';
+import { describe, expect, it, vi } from 'vitest';
+import { RoomsList } from '@/components/dashboard/RoomList';
+import { createClient } from '@/lib/supabase/server';
 
-// RoomsList es un Server Component asíncrono: se resuelve la promesa y se pinta su resultado
+const SALAS: any[] = [
+  {
+    id: '1', nombre: 'Aula #234', descripcion: 'Sala de estudio',
+    tipo: 'publica', limite_usuarios: 8, verificada: false, activa: true,
+    asignatura_id: 'a1',
+    asignaturas: { id: 'a1', nombre: 'MATEMÁTICA DISCRETA', codigo: 'MD101',
+      grado_id: 'g1', grados: { id: 'g1', nombre: 'Ingeniería' } },
+    participantes: [{ count: 3 }],
+    pomodoro: [{ fase: 'estudio', en_marcha: true,
+      inicio_ts: new Date().toISOString(), segundos_transcurridos: 0,
+      minutos_estudio: 25, minutos_descanso_corto: 5, minutos_descanso_largo: 15 }],
+  },
+  {
+    id: '2', nombre: 'Aula #898', descripcion: 'Sala de descanso',
+    tipo: 'publica', limite_usuarios: 8, verificada: false, activa: true,
+    asignatura_id: 'a2',
+    asignaturas: { id: 'a2', nombre: 'CÁLCULO I', codigo: 'CAL101',
+      grado_id: 'g1', grados: { id: 'g1', nombre: 'Ingeniería' } },
+    participantes: [{ count: 2 }],
+    pomodoro: [{ fase: 'descanso_corto', en_marcha: true,
+      inicio_ts: new Date().toISOString(), segundos_transcurridos: 0,
+      minutos_estudio: 25, minutos_descanso_corto: 5, minutos_descanso_largo: 15 }],
+  },
+  {
+    id: '3', nombre: 'Aula #512', descripcion: 'Sala privada',
+    tipo: 'privada', limite_usuarios: 10, verificada: false, activa: true,
+    asignatura_id: 'a3',
+    asignaturas: { id: 'a3', nombre: 'ÁLGEBRA', codigo: 'ALG101',
+      grado_id: 'g1', grados: { id: 'g1', nombre: 'Ingeniería' } },
+    participantes: [{ count: 6 }],
+    pomodoro: [{ fase: 'estudio', en_marcha: true,
+      inicio_ts: new Date().toISOString(), segundos_transcurridos: 0,
+      minutos_estudio: 25, minutos_descanso_corto: 5, minutos_descanso_largo: 15 }],
+  },
+];
+
+vi.mock('@/lib/supabase/server', () => ({
+  createClient: vi.fn(async () => {
+    const q: any = {
+      select: () => q,
+      eq:     () => q,
+      order:  () => q,
+      limit:  () => Promise.resolve({ data: SALAS, error: null }),
+    };
+    return { from: () => q };
+  }),
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    prefetch: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    refresh: vi.fn(),
+  }),
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+}));
+
 async function pintar() {
   return render(await RoomsList());
 }
@@ -33,8 +94,43 @@ describe('RoomList', () => {
 
   it('termina con la tarjeta para crear una sala nueva', async () => {
     await pintar();
-    expect(screen.getByRole('heading', { name: 'Crear una sala nueva' })).toBeTruthy();
-    expect(screen.getByText(/Elige asignatura, límite de participantes/)).toBeTruthy();
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
+    expect(screen.getByText('Crear una sala nueva')).toBeTruthy();
+    expect(screen.getByText('Empieza una sesión de estudio')).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(3);
+  });
+
+  it('muestra un aviso si Supabase devuelve error', async () => {
+    vi.mocked(createClient).mockResolvedValueOnce({
+      from: () => {
+        const q: any = {
+          select: () => q,
+          eq:     () => q,
+          order:  () => q,
+          limit:  () => Promise.resolve({ data: null, error: { message: 'DB error' } }),
+        };
+        return q;
+      },
+    } as any);
+    render(await RoomsList());
+    expect(screen.getByText('No se pudieron cargar las salas.')).toBeTruthy();
+  });
+
+  it('muestra solo la tarjeta de nueva sala cuando no hay datos', async () => {
+    vi.mocked(createClient).mockResolvedValueOnce({
+      from: () => {
+        const q: any = {
+          select: () => q,
+          eq: () => q,
+          order: () => q,
+          limit: () => Promise.resolve({ data: null, error: null }),
+        };
+        return q;
+      },
+    } as any);
+
+    render(await RoomsList());
+
+    expect(screen.getByText('Crear una sala nueva')).toBeTruthy();
+    expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
   });
 });

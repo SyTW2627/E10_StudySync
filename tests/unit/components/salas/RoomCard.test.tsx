@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const push = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 
-import { TarjetaSala, getCount, getPom, type PomodoroData, type SalaExplorar } from '@/components/salas/RoomCard';
+import { RoomCard, getCount, getPom, type PomodoroData, type SalaExplorar } from '@/components/salas/RoomCard';
 
 const pomEstudio: PomodoroData = {
   fase: 'estudio',
@@ -68,69 +68,69 @@ describe('getCount', () => {
   });
 });
 
-describe('TarjetaSala', () => {
+describe('RoomCard', () => {
   it('muestra código de asignatura, nombre, descripción y ocupación', () => {
-    render(<TarjetaSala sala={crearSala()} />);
-    expect(screen.getByText('CAL101')).toBeInTheDocument();
+    render(<RoomCard sala={crearSala()} />);
+    expect(screen.getByText('Cálculo')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Repaso de cálculo' })).toBeInTheDocument();
     expect(screen.getByText('Límites y derivadas')).toBeInTheDocument();
     expect(screen.getByText('4/10')).toBeInTheDocument();
   });
 
   it('una sala pública se marca como «Pública»', () => {
-    render(<TarjetaSala sala={crearSala({ tipo: 'publica' })} />);
+    render(<RoomCard sala={crearSala({ tipo: 'publica' })} />);
     expect(screen.getByText('Pública')).toBeInTheDocument();
     expect(screen.queryByText('Privada')).toBeNull();
   });
 
   it('una sala privada se marca como «Privada»', () => {
-    render(<TarjetaSala sala={crearSala({ tipo: 'privada' })} />);
+    render(<RoomCard sala={crearSala({ tipo: 'privada' })} />);
     expect(screen.getByText('Privada')).toBeInTheDocument();
     expect(screen.queryByText('Pública')).toBeNull();
   });
 
   it('sin descripción no se muestra ningún párrafo de descripción', () => {
-    const { container } = render(<TarjetaSala sala={crearSala({ descripcion: null })} />);
+    const { container } = render(<RoomCard sala={crearSala({ descripcion: null })} />);
     expect(screen.queryByText('Límites y derivadas')).toBeNull();
     expect(container.querySelector('p')).toBeNull();
   });
 
   it('en fase de estudio aparece «Estudiando»', () => {
-    render(<TarjetaSala sala={crearSala({ pomodoro: pomEstudio })} />);
+    render(<RoomCard sala={crearSala({ pomodoro: pomEstudio })} />);
     expect(screen.getByText('Estudiando')).toBeInTheDocument();
   });
 
   it('sin pomodoro también aparece «Estudiando»', () => {
-    render(<TarjetaSala sala={crearSala({ pomodoro: null })} />);
+    render(<RoomCard sala={crearSala({ pomodoro: null })} />);
     expect(screen.getByText('Estudiando')).toBeInTheDocument();
   });
 
   it('en fase de descanso aparece «Descansando» (pomodoro recibido como lista)', () => {
-    render(<TarjetaSala sala={crearSala({ pomodoro: [pomDescanso] })} />);
+    render(<RoomCard sala={crearSala({ pomodoro: [pomDescanso] })} />);
     expect(screen.getByText('Descansando')).toBeInTheDocument();
     expect(screen.queryByText('Estudiando')).toBeNull();
   });
 
   it('si está llena aparece «Llena», aunque el pomodoro esté en descanso', () => {
-    render(<TarjetaSala sala={crearSala({ participantes: [{ count: 10 }], pomodoro: pomDescanso })} />);
+    render(<RoomCard sala={crearSala({ participantes: [{ count: 10 }], pomodoro: pomDescanso })} />);
     expect(screen.getByText('Llena')).toBeInTheDocument();
     expect(screen.getByText('10/10')).toBeInTheDocument();
     expect(screen.queryByText('Descansando')).toBeNull();
   });
 
   it('el color de cabecera depende de la asignatura (cíclico con 8 colores)', () => {
-    const { container, rerender } = render(<TarjetaSala sala={crearSala({ asignatura_id: 1 })} />);
+    const { container, rerender } = render(<RoomCard sala={crearSala({ asignatura_id: 1 })} />);
     const cabecera = () => container.querySelector('div.bg-gradient-to-br') as HTMLElement;
     expect(cabecera().className).toContain('from-blue-600');
-    rerender(<TarjetaSala sala={crearSala({ asignatura_id: 9 })} />);
+    rerender(<RoomCard sala={crearSala({ asignatura_id: 9 })} />);
     expect(cabecera().className).toContain('from-blue-600'); // 9 % 8 = 1
-    rerender(<TarjetaSala sala={crearSala({ asignatura_id: 0 })} />);
+    rerender(<RoomCard sala={crearSala({ asignatura_id: 0 })} />);
     expect(cabecera().className).toContain('from-violet-600');
   });
 
   it('al hacer clic navega a la página de la sala', async () => {
     const u = userEvent.setup();
-    render(<TarjetaSala sala={crearSala({ id: 'abc' })} />);
+    render(<RoomCard sala={crearSala({ id: 'abc' })} />);
     await u.click(screen.getByRole('heading', { name: 'Repaso de cálculo' }));
     expect(push).toHaveBeenCalledWith('/sala/abc');
   });

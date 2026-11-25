@@ -17,7 +17,7 @@ vi.mock('next/image', () => ({
 }));
 
 // El menú desplegable tiene sus propios tests: aquí es un doble con un botón para cerrarlo
-vi.mock('@/components/dashboard/menuDesplegable', () => ({
+vi.mock('@/components/dashboard/DropDownMenu', () => ({
   default: ({ onClose }: { onClose: () => void }) => (
     <div role="dialog" aria-label="Menú de usuario">
       <button onClick={onClose}>Cerrar menú</button>

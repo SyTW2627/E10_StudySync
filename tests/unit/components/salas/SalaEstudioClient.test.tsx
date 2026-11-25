@@ -18,6 +18,10 @@ vi.mock('@/components/salas/PomodoroTimer', () => ({
   ),
 }));
 
+vi.mock('@/components/salas/ChatSala', () => ({
+  default: ({ salaId }: { salaId: string }) => <div data-testid="chat-mock">{salaId}</div>,
+}));
+
 vi.mock('@/components/salas/ModalSalidaSala', () => ({
   default: ({
     nombreUsuario,
@@ -96,6 +100,7 @@ describe('SalaEstudioClient', () => {
     expect(screen.getByText('Cálculo II')).toBeTruthy();
     expect(screen.getByText('Matemáticas')).toBeTruthy();
     expect(screen.getByTestId('pomodoro-mock').textContent).toBe('sala-1-admin');
+    expect(screen.getByTestId('chat-mock').textContent).toBe('sala-1');
     await waitFor(() => expect(iniciarSesionSala).toHaveBeenCalledWith('sala-1'));
 
     await u.click(screen.getByRole('button', { name: 'Salir' }));

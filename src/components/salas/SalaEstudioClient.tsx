@@ -11,11 +11,8 @@ import {
   Pause,
   SkipBack,
   SkipForward,
-  Send,
   Upload,
   FileText,
-  Users,
-  MessageSquare,
 } from 'lucide-react';
 import {
   iniciarSesionSala,
@@ -25,6 +22,7 @@ import {
 import ModalSalidaSala from './ModalSalidaSala';
 import { PomodoroEstado } from '@/lib/salas/pomodoro-actions';
 import PomodoroTimer from './PomodoroTimer';
+import ChatSala from './ChatSala';
 import FavoritoAsignaturaButton from './FavoriteButton';
 
 const Whiteboard = dynamic(
@@ -294,64 +292,7 @@ export default function SalaEstudioClient({
           </div>
         </div>
 
-        {/* Chat de la sala (maquetado) */}
-        <div className="flex-1 bg-[#152036] rounded-2xl border border-slate-700/70 flex flex-col overflow-hidden min-h-0">
-          <div className="px-4 py-3 border-b border-slate-700/70 flex justify-between items-center shrink-0">
-            <h3 className="text-xs font-bold text-white flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-purple-300" />
-              Chat de la sala
-            </h3>
-            <span className="text-xs text-slate-400 flex items-center gap-1">
-              <Users className="w-3.5 h-3.5" /> 6
-            </span>
-          </div>
-
-          <div className="flex-1 p-4 overflow-y-auto flex flex-col gap-3.5">
-            <div className="flex flex-col gap-1 items-start">
-              <span className="text-[11px] text-slate-400">
-                <strong className="text-slate-200 font-semibold">Rebeca</strong>{' '}
-                16:42
-              </span>
-              <div className="bg-slate-800/90 text-slate-200 text-xs leading-relaxed py-2 px-3 rounded-2xl rounded-tl-sm max-w-[92%]">
-                ¿Alguien me explica la diferencia simétrica?
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1 items-start">
-              <span className="text-[11px] text-slate-400">
-                <strong className="text-slate-200 font-semibold">Gilberto</strong>{' '}
-                16:43
-              </span>
-              <div className="bg-slate-800/90 text-slate-200 text-xs leading-relaxed py-2 px-3 rounded-2xl rounded-tl-sm max-w-[92%]">
-                Lo que está en A o en B, pero no en ambos. Lo dibujo en la
-                pizarra.
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1 items-start">
-              <span className="text-[11px] text-slate-400">
-                <strong className="text-slate-200 font-semibold">Alma</strong>{' '}
-                16:45
-              </span>
-              <div className="bg-slate-800/90 text-slate-200 text-xs leading-relaxed py-2 px-3 rounded-2xl rounded-tl-sm max-w-[92%]">
-                ¡Gracias! Subo mis ejercicios resueltos a archivos.
-              </div>
-            </div>
-          </div>
-
-          <div className="p-3 border-t border-slate-700/70 shrink-0">
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                placeholder="Escribe un mensaje..."
-                className="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl py-2 px-3 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-400"
-              />
-              <button className="w-9 h-9 bg-purple-300 hover:bg-purple-200 rounded-xl flex items-center justify-center text-slate-950 transition-colors shrink-0 cursor-pointer">
-                <Send className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
+        <ChatSala salaId={sala.id} userId={userId} nombreUsuario={nombreUsuario} />
       </aside>
 
       {/* Modal de resumen al salir */}

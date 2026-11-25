@@ -18,6 +18,10 @@ vi.mock('@/components/salas/PomodoroTimer', () => ({
   ),
 }));
 
+vi.mock('@/components/salas/ReproductorMusica', () => ({
+  default: () => <div data-testid="musica-mock" />,
+}));
+
 vi.mock('@/components/salas/ChatSala', () => ({
   default: ({ salaId }: { salaId: string }) => <div data-testid="chat-mock">{salaId}</div>,
 }));
@@ -52,6 +56,7 @@ const salaMock = {
   tipo: 'publica',
   limiteUsuarios: 10,
   asignatura: 'Matemáticas',
+  asignaturaId: 1,
   creador: 'ana',
 };
 
@@ -92,6 +97,8 @@ describe('SalaEstudioClient', () => {
       <SalaEstudioClient
         sala={salaMock}
         nombreUsuario="Pablo"
+        userId="usuario-1"
+        esFavorita={false}
         esAdmin={true}
         pomodoroInicial={pomodoroMock}
       />
@@ -101,6 +108,7 @@ describe('SalaEstudioClient', () => {
     expect(screen.getByText('Matemáticas')).toBeTruthy();
     expect(screen.getByTestId('pomodoro-mock').textContent).toBe('sala-1-admin');
     expect(screen.getByTestId('chat-mock').textContent).toBe('sala-1');
+    expect(screen.getByTestId('musica-mock')).toBeTruthy();
     await waitFor(() => expect(iniciarSesionSala).toHaveBeenCalledWith('sala-1'));
 
     await u.click(screen.getByRole('button', { name: 'Salir' }));
@@ -120,6 +128,8 @@ describe('SalaEstudioClient', () => {
       <SalaEstudioClient
         sala={salaMock}
         nombreUsuario="Pablo"
+        userId="usuario-1"
+        esFavorita={false}
         esAdmin={false}
         pomodoroInicial={pomodoroMock}
       />
@@ -144,6 +154,8 @@ describe('SalaEstudioClient', () => {
       <SalaEstudioClient
         sala={salaMock}
         nombreUsuario="Pablo"
+        userId="usuario-1"
+        esFavorita={false}
         esAdmin={true}
         pomodoroInicial={pomodoroMock}
       />
@@ -166,6 +178,8 @@ describe('SalaEstudioClient', () => {
       <SalaEstudioClient
         sala={salaMock}
         nombreUsuario="Pablo"
+        userId="usuario-1"
+        esFavorita={false}
         esAdmin={true}
         pomodoroInicial={pomodoroMock}
       />
@@ -182,6 +196,8 @@ describe('SalaEstudioClient', () => {
       <SalaEstudioClient
         sala={salaMock}
         nombreUsuario="Pablo"
+        userId="usuario-1"
+        esFavorita={false}
         esAdmin={true}
         pomodoroInicial={pomodoroMock}
       />

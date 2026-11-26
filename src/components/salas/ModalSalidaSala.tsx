@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertCircle,
@@ -9,7 +10,10 @@ import {
   CheckCircle2,
   Clock,
   Crown,
+  Download,
   Flame,
+  FolderArchive,
+  Loader2,
   Moon,
   Star,
   Sunrise,
@@ -19,6 +23,12 @@ import {
   Zap,
 } from 'lucide-react';
 import type { ResumenSesion } from '@/lib/salas/sesiones-actions';
+import {
+  descargarTodosLosFicheros,
+  type FicheroSala,
+} from '@/lib/ficheros/ficheros-service';
+import { formatearTamano } from '@/lib/ficheros/validaciones';
+import { createClient } from '@/lib/supabase/client';
 
 const XP_POR_NIVEL = 500;
 
@@ -42,6 +52,8 @@ type ModalSalidaSalaProps = {
   nombreSala: string;
   resumen: ResumenSesion | null;
   errorGuardado?: string | null;
+  ficheros?: FicheroSala[];
+  onConfirmarSalida?: (destino: string) => Promise<void> | void;
 };
 
 function formatearDuracion(minutosTotales: number) {
@@ -56,7 +68,19 @@ export default function ModalSalidaSala({
   nombreSala,
   resumen,
   errorGuardado,
+  ficheros = [],
+  onConfirmarSalida,
 }: ModalSalidaSalaProps) {
+  const [descargandoTodo, setDescargandoTodo] = useState(false);
+  const [descargaCompletada, setDescargaCompletada] = useState(false);
+  const [errorDescarga, setErrorDescarga] = useState<string | null>(null);
+  const [navegando, setNavegando] = useState(false);
+
+  const tamanoTotal = useMemo(
+    () => ficheros.reduce((acc, f) => acc + (f.tamano || 0), 0),
+    [ficheros]
+  );
+
   const minutos = resumen?.minutos ?? 0;
   const pomodoros = resumen?.pomodoros ?? 0;
   const companeros = resumen?.companeros ?? 0;
@@ -65,7 +89,6 @@ export default function ModalSalidaSala({
   const xpTotal = resumen?.xp_total ?? 0;
   const nuevosLogros = resumen?.nuevos_logros ?? [];
 
-  // Cálculo de nivel (500 XP por nivel, igual que en /logros)
   const nivelActual = Math.floor(xpTotal / XP_POR_NIVEL) + 1;
   const nivelAnterior = Math.floor(xpAnterior / XP_POR_NIVEL) + 1;
   const subioDeNivel = nivelActual > nivelAnterior;
@@ -73,7 +96,6 @@ export default function ModalSalidaSala({
   const xpEnNivelActual = xpTotal % XP_POR_NIVEL;
   const xpFaltante = XP_POR_NIVEL - xpEnNivelActual;
 
-  // Segmentos de la barra: oscuro = XP previa en este nivel, morado = XP ganada en esta sesión
   const xpPreviaEnNivel = subioDeNivel
     ? 0
     : Math.max(0, xpEnNivelActual - xpGanada);
@@ -82,6 +104,41 @@ export default function ModalSalidaSala({
     100 - pctPrevio,
     ((xpEnNivelActual - xpPreviaEnNivel) / XP_POR_NIVEL) * 100
   );
+
+  const manejarDescargarTodo = async () => {
+    if (descargandoTodo || ficheros.length === 0) return;
+    setDescargandoTodo(true);
+    setErrorDescarga(null);
+    setDescargaCompletada(false);
+
+    try {
+      const supabase = createClient();
+      const res = await descargarTodosLosFicheros(supabase, ficheros, nombreSala);
+      if (res.error) {
+        setErrorDescarga(res.error);
+        return;
+      }
+      setDescargaCompletada(true);
+    } finally {
+      setDescargandoTodo(false);
+    }
+  };
+
+  const manejarNavegacion = async (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    destino: string
+  ) => {
+    if (!onConfirmarSalida) return;
+    e.preventDefault();
+    if (navegando || descargandoTodo) return;
+
+    setNavegando(true);
+    try {
+      await onConfirmarSalida(destino);
+    } finally {
+      setNavegando(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
@@ -153,9 +210,9 @@ export default function ModalSalidaSala({
             </p>
           </div>
 
-          {/* Logros desbloqueados en esta sesión (solo se muestran si hay) */}
+          {/* Logros desbloqueados en esta sesión */}
           {nuevosLogros.length > 0 && (
-            <div className="space-y-2.5 mb-6">
+            <div className="space-y-2.5 mb-5">
               {nuevosLogros.map((logro) => {
                 const Icono = ICONOS_LOGRO[logro.icono ?? ''] || Star;
                 return (
@@ -184,19 +241,93 @@ export default function ModalSalidaSala({
             </div>
           )}
 
+          {/* Descarga de ficheros de la sesión */}
+          {ficheros.length > 0 && (
+            <div className="mb-6 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 text-left">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                    <FolderArchive className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-900">
+                      Archivos de la sesión
+                    </p>
+                    <p className="text-[11px] text-slate-500 truncate">
+                      {ficheros.length}{' '}
+                      {ficheros.length === 1 ? 'archivo' : 'archivos'} ·{' '}
+                      {formatearTamano(tamanoTotal)}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={manejarDescargarTodo}
+                  disabled={descargandoTodo || navegando}
+                  className="px-3 py-2 rounded-xl bg-white border border-purple-200 hover:bg-purple-50 text-purple-700 text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer shrink-0"
+                >
+                  {descargandoTodo ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      Preparando...
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-3.5 h-3.5" />
+                      Descargar todo
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <p className="text-[11px] text-slate-400 mt-2">
+                Los archivos se eliminarán automáticamente cuando la sala quede vacía.
+              </p>
+
+              {descargaCompletada && (
+                <p className="text-[11px] text-emerald-700 mt-1.5 flex items-center gap-1 font-medium">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  Descarga iniciada correctamente
+                </p>
+              )}
+
+              {errorDescarga && (
+                <p
+                  role="alert"
+                  className="text-[11px] text-red-600 mt-1.5 flex items-center gap-1 font-medium"
+                >
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  {errorDescarga}
+                </p>
+              )}
+            </div>
+          )}
+
           <div className="flex gap-3">
             <Link
               href="/history"
+              onClick={(e) => manejarNavegacion(e, '/history')}
               className="flex-1 py-2.5 text-sm font-bold text-slate-800 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors text-center"
             >
               Ver historial
             </Link>
             <Link
               href="/"
+              onClick={(e) => manejarNavegacion(e, '/')}
               className="flex-1 py-2.5 text-sm font-bold text-white bg-[#7a4b73] rounded-xl hover:bg-[#653d5f] transition-colors flex items-center justify-center gap-1.5"
             >
-              Volver al inicio
-              <ArrowRight className="w-4 h-4" />
+              {navegando ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Saliendo...
+                </>
+              ) : (
+                <>
+                  Volver al inicio
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
             </Link>
           </div>
 

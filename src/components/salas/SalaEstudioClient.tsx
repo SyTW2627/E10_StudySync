@@ -210,7 +210,7 @@ export default function SalaEstudioClient({
             </span>
           </div>
 
-          <div className="flex-1 rounded-xl overflow-hidden border border-slate-100 min-h-0">
+          <div className="relative isolate flex-1 rounded-xl overflow-hidden border border-slate-100 min-h-0">
             <Whiteboard
               salaId={sala.id}
               userId={userId}

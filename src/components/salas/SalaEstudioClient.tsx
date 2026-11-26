@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import {
   ArrowLeft,
@@ -11,6 +12,7 @@ import {
 import {
   iniciarSesionSala,
   finalizarSesionSala,
+  abandonarSala,
   type ResumenSesion,
 } from '@/lib/salas/sesiones-actions';
 import type { FicheroSala } from '@/lib/ficheros/ficheros-service';
@@ -54,7 +56,9 @@ export default function SalaEstudioClient({
   userId,
   ficherosIniciales = [],
 }: Props) {
+  const router = useRouter();
   const [sesionId, setSesionId] = useState<string | null>(null);
+  const [ficherosSala, setFicherosSala] = useState<FicheroSala[]>(ficherosIniciales);
   const [mostrarModalSalida, setMostrarModalSalida] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
@@ -90,7 +94,7 @@ export default function SalaEstudioClient({
     setErrorGuardado(null);
 
     if (sesionId) {
-      const res = await finalizarSesionSala(sesionId, sala.id);
+      const res = await finalizarSesionSala(sesionId);
       if (res?.error) {
         console.error('Error en finalizarSesionSala:', res.error);
         setErrorGuardado(res.error);
@@ -103,6 +107,17 @@ export default function SalaEstudioClient({
 
     setSaliendo(false);
     setMostrarModalSalida(true);
+  };
+
+  const manejarConfirmarSalida = async (destino: string) => {
+    try {
+      const res = await abandonarSala(sala.id);
+      if (res?.error) {
+        console.error('Error en abandonarSala:', res.error);
+      }
+    } finally {
+      router.push(destino);
+    }
   };
 
   return (
@@ -211,6 +226,7 @@ export default function SalaEstudioClient({
           usuarioActualId={userId}
           esAdmin={esAdmin}
           ficherosIniciales={ficherosIniciales}
+          onFicherosChange={setFicherosSala}
         />
       </div>
 
@@ -235,6 +251,8 @@ export default function SalaEstudioClient({
           nombreSala={sala.nombre}
           resumen={resumenSalida}
           errorGuardado={errorGuardado}
+          ficheros={ficherosSala}
+          onConfirmarSalida={manejarConfirmarSalida}
         />
       )}
     </div>

@@ -7,20 +7,20 @@ import {
   Phone,
   MonitorUp,
   LogOut,
-  Upload,
-  FileText,
 } from 'lucide-react';
 import {
   iniciarSesionSala,
   finalizarSesionSala,
   type ResumenSesion,
 } from '@/lib/salas/sesiones-actions';
+import type { FicheroSala } from '@/lib/ficheros/ficheros-service';
 import ModalSalidaSala from './ModalSalidaSala';
 import { PomodoroEstado } from '@/lib/salas/pomodoro-actions';
 import PomodoroTimer from './PomodoroTimer';
 import ChatSala from './ChatSala';
 import ReproductorMusica from './ReproductorMusica';
 import FavoritoAsignaturaButton from './FavoriteButton';
+import PanelFicheros from './PanelFicheros';
 
 const Whiteboard = dynamic(
   () => import('./Whiteboard'),
@@ -42,15 +42,8 @@ type Props = {
   pomodoroInicial: PomodoroEstado;
   esFavorita: boolean;
   userId: string;
+  ficherosIniciales?: FicheroSala[];
 };
-
-const ARCHIVOS_MOCK = [
-  { nombre: 'TeoríaDeConjuntos.pdf', meta: 'PDF · 2,4 MB' },
-  { nombre: 'Examen2024Enero.pdf', meta: 'PDF · 860 KB' },
-  { nombre: 'AlgebraRelacional.docx', meta: 'DOCX · 1,1 MB' },
-  { nombre: 'EjerciciosResueltos.pdf', meta: 'PDF · 3,2 MB' },
-  { nombre: 'Pruebaspararertre.pdf', meta: 'PDF · 2,0 MB' },
-];
 
 export default function SalaEstudioClient({
   sala,
@@ -59,6 +52,7 @@ export default function SalaEstudioClient({
   pomodoroInicial,
   esFavorita,
   userId,
+  ficherosIniciales = [],
 }: Props) {
   const [sesionId, setSesionId] = useState<string | null>(null);
   const [mostrarModalSalida, setMostrarModalSalida] = useState(false);
@@ -114,7 +108,7 @@ export default function SalaEstudioClient({
   return (
     <div className="h-screen w-full flex overflow-hidden bg-slate-50">
       {/* COLUMNA IZQUIERDA (Principal) */}
-      <div className="flex-1 flex flex-col p-4 gap-4 overflow-hidden">
+      <div className="flex-1 flex flex-col p-4 gap-4 overflow-hidden min-w-0">
         {/* Cabecera de la sala */}
         <header className="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm shrink-0">
           <div className="flex items-center gap-3 min-w-0">
@@ -211,47 +205,13 @@ export default function SalaEstudioClient({
         </section>
 
         {/* Archivos de la sesión */}
-        <section className="shrink-0">
-          <div className="flex items-center justify-between mb-2.5 px-1">
-            <div className="flex items-baseline gap-2">
-              <h2 className="text-sm font-bold text-slate-800">
-                Archivos de la sesión
-              </h2>
-              <span className="text-xs text-slate-400">
-                5 archivos · 9,6 MB
-              </span>
-            </div>
-            <button className="text-xs text-purple-700 font-semibold hover:underline cursor-pointer">
-              Ver todo
-            </button>
-          </div>
-
-          <div className="flex gap-3 overflow-x-auto pb-1">
-            {ARCHIVOS_MOCK.map((archivo) => (
-              <div
-                key={archivo.nombre}
-                className="min-w-[148px] max-w-[148px] border border-slate-200 rounded-2xl p-3 bg-white hover:border-purple-300 cursor-pointer transition-colors shrink-0"
-              >
-                <div className="w-8 h-8 bg-purple-50 rounded-lg flex items-center justify-center text-purple-600 mb-2.5">
-                  <FileText className="w-4 h-4" />
-                </div>
-                <p className="text-xs font-bold text-slate-800 truncate">
-                  {archivo.nombre}
-                </p>
-                <p className="text-[10px] text-slate-400 mt-1">
-                  {archivo.meta}
-                </p>
-              </div>
-            ))}
-
-            <button className="min-w-[148px] border-2 border-purple-200 border-dashed rounded-2xl p-3 bg-purple-50/70 flex flex-col items-center justify-center cursor-pointer hover:bg-purple-100/70 transition-colors text-purple-700 shrink-0">
-              <div className="w-8 h-8 bg-purple-200 rounded-full flex items-center justify-center mb-2">
-                <Upload className="w-4 h-4" />
-              </div>
-              <span className="text-xs font-bold">Subir archivo</span>
-            </button>
-          </div>
-        </section>
+        <PanelFicheros
+          key={sesionId ?? 'inicial'}
+          salaId={sala.id}
+          usuarioActualId={userId}
+          esAdmin={esAdmin}
+          ficherosIniciales={ficherosIniciales}
+        />
       </div>
 
       {/* COLUMNA DERECHA */}

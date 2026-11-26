@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import SalaEstudioClient from '../../../components/salas/SalaEstudioClient';
+import { listarFicherosSala } from '@/lib/ficheros/ficheros-service';
 
 export default async function SalaPage({
   params,
@@ -30,6 +31,8 @@ export default async function SalaPage({
     console.error('Error cargando sala:', error);
     notFound();
   }
+
+  const resFicheros = await listarFicherosSala(supabase, sala.id);
 
   // 2. Traemos el perfil del creador y el tuyo en paralelo
   const [{ data: creadorPerfil }, { data: miPerfil }, {data: pomodoro}] = await Promise.all([
@@ -94,6 +97,7 @@ export default async function SalaPage({
       pomodoroInicial={pomodoroInicial}
       esFavorita={esFavorita}
       userId={user.id}
+      ficherosIniciales={resFicheros.data ?? []}
     />
   );
 }

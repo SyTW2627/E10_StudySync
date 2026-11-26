@@ -1,7 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import JSZip from 'jszip';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  descargarTodosLosFicheros,
   eliminarFicheroSala,
+  eliminarTodosLosFicherosSala,
   listarFicherosSala,
   obtenerUrlDescargaFichero,
   subirFicheroSala,
@@ -41,10 +44,15 @@ function crearSupabaseMock(opciones?: {
   storageRemove?: { error: { message: string } | null };
   storageSignedUrl?: { data: { signedUrl?: string } | null; error: { message: string } | null };
 }) {
-  const order = vi.fn().mockResolvedValue(
-    opciones?.ficherosSelect ?? { data: [], error: null }
-  );
-  const eqSelect = vi.fn(() => ({ order }));
+  const resultadoSelect = opciones?.ficherosSelect ?? { data: [], error: null };
+  const order = vi.fn().mockResolvedValue(resultadoSelect);
+  const eqSelect = vi.fn(() => ({
+    order,
+    then: (
+      resolve: (v: typeof resultadoSelect) => unknown,
+      reject?: (e: unknown) => unknown
+    ) => Promise.resolve(resultadoSelect).then(resolve, reject),
+  }));
 
   const single = vi.fn().mockResolvedValue(
     opciones?.ficherosInsert ?? { data: filaBase, error: null }
@@ -347,5 +355,191 @@ describe('eliminarFicheroSala', () => {
       { message: 'Error de red' }
     );
     consola.mockRestore();
+  });
+});
+
+describe('descargarTodosLosFicheros', () => {
+  const crearMocksNavegador = () => {
+    const click = vi.fn();
+    const remove = vi.fn();
+    const appendChild = vi.fn();
+    const enlaceMock = { href: '', download: '', rel: '', click, remove };
+
+    vi.stubGlobal('document', {
+      createElement: vi.fn(() => enlaceMock),
+      body: { appendChild },
+    });
+
+    const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:zip-test');
+    const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+
+    return { enlaceMock, click, remove, appendChild, createObjectURL, revokeObjectURL };
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('devuelve error si la lista de ficheros está vacía', async () => {
+    const { supabase } = crearSupabaseMock();
+    expect(await descargarTodosLosFicheros(supabase, [], 'Mi Sala')).toEqual({
+      error: 'No hay archivos para descargar.',
+    });
+  });
+
+  it('descarga directamente sin ZIP cuando solo hay un archivo y propaga errores de firma', async () => {
+    const { enlaceMock, click } = crearMocksNavegador();
+    const fichero = { ...filaBase, autor_nombre: 'ana' };
+
+    const okMock = crearSupabaseMock();
+    expect(await descargarTodosLosFicheros(okMock.supabase, [fichero], 'Mi Sala')).toEqual({
+      ok: true,
+    });
+    expect(enlaceMock.href).toBe('https://storage.test/signed/tema1.pdf');
+    expect(enlaceMock.download).toBe('tema1.pdf');
+    expect(click).toHaveBeenCalledTimes(1);
+
+    const errMock = crearSupabaseMock({
+      storageSignedUrl: { data: null, error: { message: 'Firma denegada' } },
+    });
+    expect(await descargarTodosLosFicheros(errMock.supabase, [fichero], 'Mi Sala')).toEqual({
+      error: 'Firma denegada',
+    });
+  });
+
+  it('empaqueta varios archivos en un .zip resolviendo nombres duplicados y revoca la URL', async () => {
+    const { enlaceMock, click, createObjectURL, revokeObjectURL } = crearMocksNavegador();
+
+    const realSetTimeout = globalThis.setTimeout;
+    let callbackRevocar: (() => void) | null = null;
+    vi.spyOn(globalThis, 'setTimeout').mockImplementation(
+      ((fn: TimerHandler, ms?: number, ...args: unknown[]) => {
+        if (ms === 1000 && typeof fn === 'function') {
+          callbackRevocar = fn as () => void;
+          return 0 as unknown as ReturnType<typeof setTimeout>;
+        }
+        return realSetTimeout(fn, ms, ...args);
+      }) as typeof setTimeout
+    );
+
+    const ficheros = [
+      { ...filaBase, id: 'f-1', nombre: 'Tema1.pdf' },
+      { ...filaBase, id: 'f-2', nombre: 'Tema1.pdf' },
+      { ...filaBase, id: 'f-3', nombre: 'Tema1.pdf' },
+      { ...filaBase, id: 'f-4', nombre: 'LEEME' },
+      { ...filaBase, id: 'f-5', nombre: 'LEEME' },
+    ].map((f) => ({ ...f, autor_nombre: 'ana' }));
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        blob: async () => new Blob(['contenido']),
+      })
+    );
+
+    const { supabase } = crearSupabaseMock();
+    const res = await descargarTodosLosFicheros(supabase, ficheros, 'Álgebra Lineal');
+
+    expect(res).toEqual({ ok: true });
+    expect(enlaceMock.href).toBe('blob:zip-test');
+    expect(enlaceMock.download).toBe('Algebra_Lineal-archivos.zip');
+    expect(click).toHaveBeenCalledTimes(1);
+
+    const blobGenerado = createObjectURL.mock.calls[0][0] as Blob;
+    const zipLeido = await JSZip.loadAsync(await blobGenerado.arrayBuffer());
+    expect(Object.keys(zipLeido.files).sort()).toEqual([
+      'LEEME',
+      'LEEME (2)',
+      'Tema1 (2).pdf',
+      'Tema1 (3).pdf',
+      'Tema1.pdf',
+    ]);
+
+    expect(callbackRevocar).toBeTruthy();
+    callbackRevocar!();
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:zip-test');
+  });
+
+  it('devuelve error si falla la firma o la descarga HTTP de todos los archivos', async () => {
+    const ficheros = [
+      { ...filaBase, id: 'f-1', nombre: 'a.pdf', autor_nombre: 'ana' },
+      { ...filaBase, id: 'f-2', nombre: 'b.pdf', autor_nombre: 'ana' },
+    ];
+
+    const { supabase, spies } = crearSupabaseMock();
+    spies.createSignedUrl
+      .mockResolvedValueOnce({ data: null, error: { message: 'Error firma' } })
+      .mockResolvedValueOnce({ data: { signedUrl: 'https://storage.test/b.pdf' }, error: null });
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    const res = await descargarTodosLosFicheros(supabase, ficheros, 'Sala');
+    expect(res).toEqual({
+      error: 'No se pudo descargar ninguno de los archivos de la sala.',
+    });
+  });
+});
+
+describe('eliminarTodosLosFicherosSala', () => {
+  it('devuelve error si falla el select inicial', async () => {
+    const { supabase } = crearSupabaseMock({
+      ficherosSelect: { data: null, error: { message: 'Error lectura' } },
+    });
+    expect(await eliminarTodosLosFicherosSala(supabase, SALA_ID)).toEqual({
+      eliminados: 0,
+      error: 'Error lectura',
+    });
+  });
+
+  it('devuelve 0 sin tocar Storage ni delete cuando la sala no tiene ficheros o data es null', async () => {
+    const vacio = crearSupabaseMock({
+      ficherosSelect: { data: [], error: null },
+    });
+    expect(await eliminarTodosLosFicherosSala(vacio.supabase, SALA_ID)).toEqual({ eliminados: 0 });
+    expect(vacio.spies.remove).not.toHaveBeenCalled();
+    expect(vacio.spies.del).not.toHaveBeenCalled();
+
+    const nulo = crearSupabaseMock({
+      ficherosSelect: { data: null, error: null },
+    });
+    expect(await eliminarTodosLosFicherosSala(nulo.supabase, SALA_ID)).toEqual({ eliminados: 0 });
+    expect(nulo.spies.remove).not.toHaveBeenCalled();
+  });
+
+  it('borra objetos en Storage y filas en BD devolviendo el total eliminado', async () => {
+    const filas = [filaBase, { ...filaBase, id: 'f-2', url: `${SALA_ID}/2-esquema.png` }];
+    const { supabase, spies } = crearSupabaseMock({
+      ficherosSelect: { data: filas, error: null },
+    });
+
+    const res = await eliminarTodosLosFicherosSala(supabase, SALA_ID);
+
+    expect(res).toEqual({ eliminados: 2 });
+    expect(spies.remove).toHaveBeenCalledWith([filaBase.url, `${SALA_ID}/2-esquema.png`]);
+    expect(spies.eqDelete).toHaveBeenCalledWith('sala_id', SALA_ID);
+  });
+
+  it('corta si falla Storage, propaga error de BD y omite Storage si las rutas vienen vacías', async () => {
+    const errStorage = crearSupabaseMock({
+      ficherosSelect: { data: [filaBase], error: null },
+      storageRemove: { error: { message: 'Storage caído' } },
+    });
+    expect(await eliminarTodosLosFicherosSala(errStorage.supabase, SALA_ID)).toEqual({
+      eliminados: 0,
+      error: 'Storage caído',
+    });
+    expect(errStorage.spies.del).not.toHaveBeenCalled();
+
+    const errBD = crearSupabaseMock({
+      ficherosSelect: { data: [{ ...filaBase, url: '' }], error: null },
+      ficherosDelete: { error: { message: 'Error borrado BD' } },
+    });
+    expect(await eliminarTodosLosFicherosSala(errBD.supabase, SALA_ID)).toEqual({
+      eliminados: 0,
+      error: 'Error borrado BD',
+    });
+    expect(errBD.spies.remove).not.toHaveBeenCalled();
   });
 });

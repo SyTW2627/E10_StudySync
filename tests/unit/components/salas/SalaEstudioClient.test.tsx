@@ -1,14 +1,21 @@
 // @vitest-environment jsdom
+const push = vi.fn();
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push }),
+}));
+
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const iniciarSesionSala = vi.fn();
 const finalizarSesionSala = vi.fn();
+const abandonarSala = vi.fn();
 
 vi.mock('@/lib/salas/sesiones-actions', () => ({
   iniciarSesionSala: (...a: unknown[]) => iniciarSesionSala(...a),
   finalizarSesionSala: (...a: unknown[]) => finalizarSesionSala(...a),
+  abandonarSala: (...a: unknown[]) => abandonarSala(...a),
 }));
 
 // Aislamos los hijos ya cubiertos en sus propios tests
@@ -117,7 +124,7 @@ describe('SalaEstudioClient', () => {
 
     await u.click(screen.getByRole('button', { name: 'Salir' }));
 
-    await waitFor(() => expect(finalizarSesionSala).toHaveBeenCalledWith('ses-99', 'sala-1'));
+    await waitFor(() => expect(finalizarSesionSala).toHaveBeenCalledWith('ses-99'));
     const modal = await screen.findByTestId('modal-salida');
     expect(modal.textContent).toContain('Pablo');
     expect(modal.textContent).toContain('min:30');

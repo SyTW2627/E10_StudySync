@@ -7,10 +7,6 @@ import {
   Phone,
   MonitorUp,
   LogOut,
-  Music,
-  Pause,
-  SkipBack,
-  SkipForward,
   Upload,
   FileText,
 } from 'lucide-react';
@@ -23,6 +19,7 @@ import ModalSalidaSala from './ModalSalidaSala';
 import { PomodoroEstado } from '@/lib/salas/pomodoro-actions';
 import PomodoroTimer from './PomodoroTimer';
 import ChatSala from './ChatSala';
+import ReproductorMusica from './ReproductorMusica';
 import FavoritoAsignaturaButton from './FavoriteButton';
 
 const Whiteboard = dynamic(
@@ -266,31 +263,7 @@ export default function SalaEstudioClient({
           nombreAdmin={sala.creador}
         />
 
-        {/* Reproductor de Música (maquetado) */}
-        <div className="bg-[#152036] rounded-2xl p-3 flex items-center gap-3 border border-slate-700/70 shrink-0">
-          <div className="w-10 h-10 bg-indigo-400/90 rounded-xl flex items-center justify-center text-slate-950 shrink-0">
-            <Music className="w-5 h-5" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold text-white truncate">
-              Querido tiempo
-            </p>
-            <p className="text-[11px] text-slate-400 truncate">
-              Lucho RK · Lo-fi
-            </p>
-          </div>
-          <div className="flex items-center gap-2 text-slate-300">
-            <button className="hover:text-white cursor-pointer">
-              <SkipBack className="w-3.5 h-3.5" />
-            </button>
-            <button className="w-7 h-7 rounded-full bg-slate-200 text-slate-900 flex items-center justify-center hover:bg-white cursor-pointer">
-              <Pause className="w-3.5 h-3.5 fill-current" />
-            </button>
-            <button className="hover:text-white cursor-pointer">
-              <SkipForward className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
+        <ReproductorMusica />
 
         <ChatSala salaId={sala.id} userId={userId} nombreUsuario={nombreUsuario} />
       </aside>

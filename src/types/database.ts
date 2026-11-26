@@ -180,22 +180,31 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          nombre: string
           sala_id: string
           subido_por: string
+          tamano: number
+          tipo_mime: string
           url: string
         }
         Insert: {
           created_at?: string
           id?: string
+          nombre?: string
           sala_id: string
           subido_por: string
+          tamano?: number
+          tipo_mime?: string
           url: string
         }
         Update: {
           created_at?: string
           id?: string
+          nombre?: string
           sala_id?: string
           subido_por?: string
+          tamano?: number
+          tipo_mime?: string
           url?: string
         }
         Relationships: [
@@ -242,6 +251,7 @@ export type Database = {
           id: number
           nombre: string
           tipo_metrica: string
+          xp_recompensa: number
         }
         Insert: {
           cantidad_requerida: number
@@ -251,6 +261,7 @@ export type Database = {
           id?: never
           nombre: string
           tipo_metrica?: string
+          xp_recompensa?: number
         }
         Update: {
           cantidad_requerida?: number
@@ -260,6 +271,7 @@ export type Database = {
           id?: never
           nombre?: string
           tipo_metrica?: string
+          xp_recompensa?: number
         }
         Relationships: []
       }
@@ -681,6 +693,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      configurar_pomodoro: {
+        Args: {
+          p_minutos_descanso_corto: number
+          p_minutos_descanso_largo: number
+          p_minutos_estudio: number
+          p_sala_id: string
+        }
+        Returns: undefined
+      }
       crear_sala: {
         Args: {
           p_asignatura_id: number
@@ -697,7 +718,18 @@ export type Database = {
       }
       es_admin_sala: { Args: { p_sala_id: string }; Returns: boolean }
       es_participante: { Args: { p_sala_id: string }; Returns: boolean }
+      finalizar_sesion_sala: { Args: { p_sesion_id: string }; Returns: Json }
+      iniciar_pomodoro: { Args: { p_sala_id: string }; Returns: undefined }
+      iniciar_sesion_sala: {
+        Args: { p_sala_id: string }
+        Returns: {
+          entrada: string
+          id: string
+        }[]
+      }
+      pausar_pomodoro: { Args: { p_sala_id: string }; Returns: undefined }
       salir_sala: { Args: { p_sala_id: string }; Returns: string }
+      saltar_fase_pomodoro: { Args: { p_sala_id: string }; Returns: undefined }
       unirse_sala: {
         Args: { p_password?: string; p_sala_id: string }
         Returns: undefined

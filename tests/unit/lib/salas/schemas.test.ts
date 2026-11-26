@@ -61,11 +61,11 @@ describe('leerFormularioCrearSala', () => {
 });
 
 describe('validarFormularioSala (lo que usa el formulario)', () => {
-  const valores = { asignaturaId: '3', nombre: 'Álgebra', descripcion: '', tipo: 'publica', password: '', limiteUsuarios: '10' };
+  const valores = { asignaturaId: '3', nombre: 'Álgebra', descripcion: '', tipo: 'publica', password: '', limiteUsuarios: '10', minutosEstudio: '25', minutosDescansoCorto: '5', minutosDescansoLargo: '15' };
 
   it('acepta unos valores correctos', () => expect(validarFormularioSala(valores)).toEqual({ ok: true }));
   it('con el formulario vacío da un error por campo, en español', () => {
-    const r = validarFormularioSala({ asignaturaId: '', nombre: '', descripcion: '', tipo: 'publica', password: '', limiteUsuarios: '' });
+    const r = validarFormularioSala({ ...valores, asignaturaId: '', nombre: '', limiteUsuarios: '' });
     expect(r.ok).toBe(false);
     if (!r.ok) {
       expect(r.errores.asignaturaId).toMatch(/asignatura/);

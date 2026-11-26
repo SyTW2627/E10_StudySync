@@ -2,8 +2,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   BUCKET_FICHEROS,
   construirRutaStorage,
+  sanitizarNombreFichero,
   validarFichero
 } from '@/lib/ficheros/validaciones';
+import JSZip from 'jszip';
 
 export type FicheroSala = {
   id: string;
@@ -147,4 +149,137 @@ export async function eliminarFicheroSala(
   }
 
   return { ok: true };
+}
+
+function nombreUnicoEnZip(nombre: string, usados: Set<string>): string {
+  if (!usados.has(nombre)) {
+    usados.add(nombre);
+    return nombre;
+  }
+
+  const ultimoPunto = nombre.lastIndexOf('.');
+  const base = ultimoPunto > 0 ? nombre.slice(0, ultimoPunto) : nombre;
+  const ext = ultimoPunto > 0 ? nombre.slice(ultimoPunto) : '';
+
+  let contador = 2;
+  let candidato = `${base} (${contador})${ext}`;
+  while (usados.has(candidato)) {
+    contador += 1;
+    candidato = `${base} (${contador})${ext}`;
+  }
+  usados.add(candidato);
+  return candidato;
+}
+
+function dispararDescargaNavegador(href: string, nombre: string) {
+  const enlace = document.createElement('a');
+  enlace.href = href;
+  enlace.download = nombre;
+  enlace.rel = 'noopener noreferrer';
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+}
+
+/**
+ * Descarga todos los ficheros de la sala:
+ * - Si hay 1 archivo, descarga directa.
+ * - Si hay 2 o más, los empaqueta en un único .zip evitando colisiones de nombre.
+ */
+export async function descargarTodosLosFicheros(
+  supabase: SupabaseClient,
+  ficheros: FicheroSala[],
+  nombreSala: string
+): Promise<{ ok?: true; error?: string }> {
+  if (ficheros.length === 0) {
+    return { error: 'No hay archivos para descargar.' };
+  }
+
+  if (ficheros.length === 1) {
+    const unico = ficheros[0];
+    const res = await obtenerUrlDescargaFichero(supabase, unico.url, unico.nombre);
+    if (res.error || !res.url) {
+      return { error: res.error ?? 'No se pudo descargar el archivo.' };
+    }
+    dispararDescargaNavegador(res.url, unico.nombre);
+    return { ok: true };
+  }
+
+  const zip = new JSZip();
+  const nombresUsados = new Set<string>();
+  let descargados = 0;
+
+  for (const fichero of ficheros) {
+    const res = await obtenerUrlDescargaFichero(supabase, fichero.url, fichero.nombre, 120);
+    if (res.error || !res.url) continue;
+
+    const respuesta = await fetch(res.url);
+    if (!respuesta.ok) continue;
+
+    const blob = await respuesta.blob();
+    zip.file(nombreUnicoEnZip(fichero.nombre, nombresUsados), blob);
+    descargados += 1;
+  }
+
+  if (descargados === 0) {
+    return { error: 'No se pudo descargar ninguno de los archivos de la sala.' };
+  }
+
+  const contenidoZip = await zip.generateAsync({ type: 'blob' });
+  const objectUrl = URL.createObjectURL(contenidoZip);
+  const nombreZip = `${sanitizarNombreFichero(nombreSala) || 'sala'}-archivos.zip`;
+
+  try {
+    dispararDescargaNavegador(objectUrl, nombreZip);
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }
+
+  return { ok: true };
+}
+
+/**
+ * Elimina todos los ficheros de la sala en Storage y en public.ficheros.
+ * Debe llamarse únicamente cuando el usuario que sale es el último participante
+ * (con rol admin vigente antes de abandonar participantes).
+ */
+export async function eliminarTodosLosFicherosSala(
+  supabase: SupabaseClient,
+  salaId: string
+): Promise<{ eliminados: number; error?: string }> {
+  const { data: filas, error: errorSelect } = await supabase
+    .from('ficheros')
+    .select('id, url')
+    .eq('sala_id', salaId);
+
+  if (errorSelect) {
+    return { eliminados: 0, error: errorSelect.message };
+  }
+
+  if (!filas || filas.length === 0) {
+    return { eliminados: 0 };
+  }
+
+  const rutas = filas.map((f) => f.url).filter(Boolean);
+
+  if (rutas.length > 0) {
+    const { error: errorStorage } = await supabase.storage
+      .from(BUCKET_FICHEROS)
+      .remove(rutas);
+
+    if (errorStorage) {
+      return { eliminados: 0, error: errorStorage.message };
+    }
+  }
+
+  const { error: errorBD } = await supabase
+    .from('ficheros')
+    .delete()
+    .eq('sala_id', salaId);
+
+  if (errorBD) {
+    return { eliminados: 0, error: errorBD.message };
+  }
+
+  return { eliminados: filas.length };
 }

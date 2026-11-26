@@ -26,6 +26,10 @@ vi.mock('@/components/salas/ChatSala', () => ({
   default: ({ salaId }: { salaId: string }) => <div data-testid="chat-mock">{salaId}</div>,
 }));
 
+vi.mock('@/components/salas/PanelFicheros', () => ({
+  default: () => <div data-testid="panel-ficheros" />,
+}));
+
 vi.mock('@/components/salas/ModalSalidaSala', () => ({
   default: ({
     nombreUsuario,

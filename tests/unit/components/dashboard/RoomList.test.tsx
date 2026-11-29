@@ -45,6 +45,7 @@ vi.mock('@/lib/supabase/server', () => ({
     const q: any = {
       select: () => q,
       eq:     () => q,
+      in:     () => q,
       order:  () => q,
       limit:  () => Promise.resolve({ data: SALAS, error: null }),
     };
@@ -66,7 +67,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 async function pintar() {
-  return render(await RoomsList());
+  return render(await RoomsList({}));
 }
 
 describe('RoomList', () => {
@@ -111,7 +112,7 @@ describe('RoomList', () => {
         return q;
       },
     } as any);
-    render(await RoomsList());
+    render(await RoomsList({}));
     expect(screen.getByText('No se pudieron cargar las salas.')).toBeTruthy();
   });
 
@@ -128,9 +129,37 @@ describe('RoomList', () => {
       },
     } as any);
 
-    render(await RoomsList());
+    render(await RoomsList({}));
 
     expect(screen.getByText('Crear una sala nueva')).toBeTruthy();
     expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
+  });
+
+    it('en modo favoritos llama a .in() con los ids de asignatura', async () => {
+    const inSpy = vi.fn();
+    vi.mocked(createClient).mockResolvedValueOnce({
+      from: () => {
+        const q: any = {
+          select: () => q,
+          eq:     () => q,
+          in:     (...args: any[]) => { inSpy(...args); return q; },
+          order:  () => q,
+          limit:  () => Promise.resolve({ data: SALAS, error: null }),
+        };
+        return q;
+      },
+    } as any);
+
+    render(await RoomsList({ asignaturaIds: [1, 2], modo: 'favoritos' }));
+
+    expect(inSpy).toHaveBeenCalledWith('asignatura_id', [1, 2]);
+  });
+
+  it('en modo recomendadas ordena las salas por número de participantes descendente', async () => {
+    await pintar();
+    const headings = screen.getAllByRole('heading', { level: 3 });
+    expect(headings[0]).toHaveTextContent('Aula #512');
+    expect(headings[1]).toHaveTextContent('Aula #234');
+    expect(headings[2]).toHaveTextContent('Aula #898');
   });
 });

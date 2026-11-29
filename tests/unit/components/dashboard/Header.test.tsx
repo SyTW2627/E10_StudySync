@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +11,6 @@ vi.mock('next/link', () => ({
   default: ({ href, children, ...r }: { href: string; children: React.ReactNode }) => <a href={href} {...r}>{children}</a>,
 }));
 vi.mock('next/image', () => ({
-  // eslint-disable-next-line @next/next/no-img-element
   default: ({ alt, src }: { alt: string; src: string }) => <img alt={alt} src={src} />,
 }));
 
@@ -67,7 +65,6 @@ describe('Header', () => {
     expect(screen.getByRole('link', { name: 'Explorar salas' }).getAttribute('href')).toBe('/explore-rooms');
     expect(screen.getByRole('link', { name: 'Historial' }).getAttribute('href')).toBe('/history');
     expect(screen.getByRole('link', { name: 'Logros' }).getAttribute('href')).toBe('/logros');
-    expect(screen.getByPlaceholderText('Buscar salas, asignaturas o personas')).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();
   });
 

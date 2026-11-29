@@ -3,10 +3,15 @@ import { RoomCard } from '@/components/salas/RoomCard';
 import type { SalaExplorar } from '@/components/salas/RoomCard';
 import NewRoomCard from './NewRoomCard';
 
-export async function RoomsList() {
+interface Props {
+  asignaturaIds?: number[];
+  modo?: 'favoritos' | 'recomendadas';
+}
+
+export async function RoomsList({ asignaturaIds = [], modo = 'recomendadas' }: Props) {
   const supabase = await createClient();
 
-  const { data: salasData, error } = await supabase
+  let query = supabase
     .from('salas')
     .select(`
       id,
@@ -27,7 +32,13 @@ export async function RoomsList() {
         minutos_estudio, minutos_descanso_corto, minutos_descanso_largo
       )
     `)
-    .eq('activa', true)
+    .eq('activa', true);
+
+  if (modo === 'favoritos' && asignaturaIds.length > 0) {
+    query = query.in('asignatura_id', asignaturaIds.map(Number));
+  }
+
+  const { data: salasData, error } = await query
     .order('created_at', { ascending: false })
     .limit(20);
 
@@ -40,7 +51,15 @@ export async function RoomsList() {
     );
   }
 
-  const salas = (salasData ?? []) as unknown as SalaExplorar[];
+  let salas = (salasData ?? []) as unknown as SalaExplorar[];
+
+  if (modo === 'recomendadas') {
+    salas = [...salas].sort((a, b) => {
+      const ca = (a.participantes?.[0] as any)?.count ?? 0;
+      const cb = (b.participantes?.[0] as any)?.count ?? 0;
+      return cb - ca;
+    });
+  }
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

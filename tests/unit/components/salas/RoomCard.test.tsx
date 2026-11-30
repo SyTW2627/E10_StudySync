@@ -134,4 +134,14 @@ describe('RoomCard', () => {
     await u.click(screen.getByRole('heading', { name: 'Repaso de cálculo' }));
     expect(push).toHaveBeenCalledWith('/sala/abc');
   });
+
+  it('muestra el icono de verificada cuando la sala está verificada', () => {
+    render(<RoomCard sala={crearSala({ verificada: true })} />);
+    expect(screen.getByTitle('Sala verificada')).toBeInTheDocument();
+  });
+
+  it('no muestra el icono de verificada cuando la sala no lo está', () => {
+    render(<RoomCard sala={crearSala({ verificada: false })} />);
+    expect(screen.queryByTitle('Sala verificada')).toBeNull();
+  });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Users, Lock, Unlock } from "lucide-react";
+import { Users, Lock, Unlock, BadgeCheck } from "lucide-react";
 import type { FasePomodoro, TipoSala } from "@/types/domain";
 
 export type PomodoroData = {
@@ -148,9 +148,16 @@ export function RoomCard({ sala, indice }: { sala: SalaExplorar; indice?: number
 
       {/* Info de la sala */}
       <div className="p-4">
-        <h3 className="font-bold text-card-foreground text-sm truncate mb-0.5">
-          {sala.nombre}
-        </h3>
+        <div className="flex items-center gap-1 mb-0.5">
+          <h3 className="font-bold text-card-foreground text-sm truncate">
+            {sala.nombre}
+          </h3>
+          {sala.verificada && (
+            <span title="Sala verificada" className="shrink-0 inline-flex">
+              <BadgeCheck className="w-4 h-4 text-blue-500" strokeWidth={2.5} />
+            </span>
+          )}
+        </div>
         {sala.descripcion ? (
           <p className="text-xs text-muted-foreground line-clamp-2 mb-3">
             {sala.descripcion}

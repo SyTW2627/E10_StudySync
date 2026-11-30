@@ -23,6 +23,7 @@ import ChatSala from './ChatSala';
 import ReproductorMusica from './ReproductorMusica';
 import FavoritoAsignaturaButton from './FavoriteButton';
 import PanelFicheros from './PanelFicheros';
+import { createClient } from '@/lib/supabase/client';
 
 const Whiteboard = dynamic(
   () => import('./Whiteboard'),
@@ -47,6 +48,23 @@ type Props = {
   ficherosIniciales?: FicheroSala[];
 };
 
+function getInitiales(nombre: string): string {
+  return nombre
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(n => n[0]?.toUpperCase() ?? '')
+    .join('');
+}
+
+const COLORES_AVATAR = [
+  'bg-purple-500/20 text-purple-400',
+  'bg-emerald-500/20 text-emerald-400',
+  'bg-amber-500/20 text-amber-400',
+  'bg-blue-500/20 text-blue-400',
+  'bg-rose-500/20 text-rose-400',
+];
+
 export default function SalaEstudioClient({
   sala,
   nombreUsuario,
@@ -63,6 +81,7 @@ export default function SalaEstudioClient({
   const [saliendo, setSaliendo] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
   const [resumenSalida, setResumenSalida] = useState<ResumenSesion | null>(null);
+  const [participantes, setParticipantes] = useState<{ userId: string; nombre: string }[]>([]);
 
   useEffect(() => {
     let cancelado = false;
@@ -87,6 +106,32 @@ export default function SalaEstudioClient({
       cancelado = true;
     };
   }, [sala.id]);
+
+  useEffect(() => {
+    const supabase = createClient();
+    const canal = supabase.channel(`presencia:sala:${sala.id}`, {
+      config: { presence: { key: userId } },
+    });
+
+    canal
+      .on('presence', { event: 'sync' }, () => {
+        const estado = canal.presenceState<{ nombre: string }>();
+        const lista = Object.entries(estado).map(([key, presencias]) => ({
+          userId: key,
+          nombre: (presencias[0] as any).nombre ?? key,
+        }));
+        setParticipantes(lista);
+      })
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          await canal.track({ nombre: nombreUsuario });
+        }
+      });
+
+    return () => {
+      supabase.removeChannel(canal);
+    };
+  }, [sala.id, userId, nombreUsuario]);
 
   const manejarSalida = async () => {
     if (saliendo) return;
@@ -120,26 +165,30 @@ export default function SalaEstudioClient({
     }
   };
 
+  const MAX_AVATARES = 3;
+  const avataresVisibles = participantes.slice(0, MAX_AVATARES);
+  const avataresRestantes = participantes.length - MAX_AVATARES;
+
   return (
-    <div className="h-screen w-full flex overflow-hidden bg-slate-50">
+    <div className="h-screen w-full flex overflow-hidden bg-background">
       {/* COLUMNA IZQUIERDA (Principal) */}
       <div className="flex-1 flex flex-col p-4 gap-4 overflow-hidden min-w-0">
         {/* Cabecera de la sala */}
-        <header className="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm shrink-0">
+        <header className="flex items-center justify-between bg-card px-4 py-3 rounded-2xl border border-border shadow-sm shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={manejarSalida}
               disabled={saliendo}
               title="Salir de la sala"
-              className="p-2 hover:bg-slate-100 rounded-xl transition-colors border border-slate-200 shrink-0 disabled:opacity-50 cursor-pointer"
+              className="p-2 hover:bg-muted rounded-xl transition-colors border border-border shrink-0 disabled:opacity-50 cursor-pointer"
             >
-              <ArrowLeft className="w-4 h-4 text-slate-700" />
+              <ArrowLeft className="w-4 h-4 text-foreground" />
             </button>
             <div className="min-w-0">
-              <h1 className="font-bold text-slate-900 text-base md:text-lg leading-tight truncate">
+              <h1 className="font-bold text-foreground text-base md:text-lg leading-tight truncate">
                 {sala.nombre}
               </h1>
-              <div className="flex items-center gap-2 text-xs text-slate-500 mt-1 flex-wrap">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1 flex-wrap">
                 <span className="font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full tracking-wider text-[10px] uppercase">
                   {sala.asignatura}
                 </span>
@@ -159,29 +208,39 @@ export default function SalaEstudioClient({
           <div className="flex items-center gap-3 shrink-0">
             <div className="hidden sm:flex items-center gap-2">
               <div className="flex -space-x-2">
-                <div className="w-8 h-8 rounded-full bg-blue-200 border-2 border-white" />
-                <div className="w-8 h-8 rounded-full bg-emerald-200 border-2 border-white" />
-                <div className="w-8 h-8 rounded-full bg-amber-200 border-2 border-white" />
-                <div className="w-8 h-8 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center border-2 border-white">
-                  +2
-                </div>
+                {avataresVisibles.map((p, i) => (
+                  <div
+                    key={p.userId}
+                    title={p.nombre}
+                    className={`w-8 h-8 rounded-full border-2 border-background flex items-center justify-center ${COLORES_AVATAR[i % COLORES_AVATAR.length]}`}
+                  >
+                    <span className="text-[10px] font-bold">
+                      {getInitiales(p.nombre)}
+                    </span>
+                  </div>
+                ))}
+                {avataresRestantes > 0 && (
+                  <div className="w-8 h-8 rounded-full bg-foreground text-background text-[11px] font-bold flex items-center justify-center border-2 border-background">
+                    +{avataresRestantes}
+                  </div>
+                )}
               </div>
-              <span className="text-xs font-medium text-slate-500">
-                1/{sala.limiteUsuarios}
+              <span className="text-xs font-medium text-muted-foreground">
+                {participantes.length}/{sala.limiteUsuarios}
               </span>
             </div>
 
-            <div className="hidden sm:block w-px h-6 bg-slate-200" />
+            <div className="hidden sm:block w-px h-6 bg-border" />
 
             <button
               title="Llamada de voz (próximamente)"
-              className="p-2 border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer"
+              className="p-2 border border-border rounded-xl hover:bg-muted text-muted-foreground transition-colors cursor-pointer"
             >
               <Phone className="w-4 h-4" />
             </button>
             <button
               title="Compartir pantalla (próximamente)"
-              className="p-2 border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer"
+              className="p-2 border border-border rounded-xl hover:bg-muted text-muted-foreground transition-colors cursor-pointer"
             >
               <MonitorUp className="w-4 h-4" />
             </button>
@@ -199,18 +258,18 @@ export default function SalaEstudioClient({
           </div>
         </header>
 
-        {/* Pizarra Colaborativa */}
-        <section className="flex-1 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-sm p-4 min-h-0">
+        {/* Pizarra Colaborativa — card en dark mode, canvas siempre claro */}
+        <section className="flex-1 flex flex-col bg-card rounded-2xl border border-border shadow-sm p-4 min-h-0">
           <div className="flex items-center gap-3 mb-3 shrink-0">
-            <h2 className="text-sm font-bold text-slate-800">
+            <h2 className="text-sm font-bold text-foreground">
               Pizarra colaborativa
             </h2>
-            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+            <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-500/20 px-2.5 py-0.5 rounded-full">
               En vivo
             </span>
           </div>
 
-          <div className="relative isolate flex-1 rounded-xl overflow-hidden border border-slate-100 min-h-0">
+          <div className="relative isolate flex-1 rounded-xl overflow-hidden border border-border min-h-0">
             <Whiteboard
               salaId={sala.id}
               userId={userId}

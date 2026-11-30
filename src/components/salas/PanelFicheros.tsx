@@ -233,11 +233,11 @@ export default function PanelFicheros({
       }}
       className="shrink-0 flex flex-col gap-2.5"
     >
-      {/* Cabecera de la franja inferior */}
+      {/* Cabecera */}
       <div className="flex items-center justify-between gap-2 px-1">
         <div className="flex items-baseline gap-2.5 min-w-0">
-          <h2 className="text-sm font-bold text-slate-900">Archivos de la sesión</h2>
-          <span className="text-xs font-medium text-slate-400 truncate">
+          <h2 className="text-sm font-bold text-foreground">Archivos de la sesión</h2>
+          <span className="text-xs font-medium text-muted-foreground truncate">
             {textoContador}
           </span>
         </div>
@@ -246,7 +246,7 @@ export default function PanelFicheros({
           <button
             type="button"
             onClick={() => setMostrarTodos(true)}
-            className="text-xs font-bold text-purple-600 hover:text-purple-800 transition-colors cursor-pointer shrink-0"
+            className="text-xs font-bold text-purple-500 hover:text-purple-400 transition-colors cursor-pointer shrink-0"
           >
             Ver todo
           </button>
@@ -256,21 +256,21 @@ export default function PanelFicheros({
       {error && (
         <div
           role="alert"
-          className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium flex items-center justify-between gap-2"
+          className="px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400 font-medium flex items-center justify-between gap-2"
         >
           <span>{error}</span>
           <button
             type="button"
             onClick={() => setError(null)}
             aria-label="Cerrar aviso"
-            className="text-red-500 hover:text-red-700 cursor-pointer shrink-0"
+            className="text-red-400 hover:text-red-300 cursor-pointer shrink-0"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {/* Tira horizontal de tarjetas + tarjeta "Subir archivo" */}
+      {/* Tira horizontal de tarjetas */}
       <div className="flex items-stretch gap-3 overflow-x-auto pb-1">
         {ficheros.map((fichero) => {
           const { Icono, etiqueta } = metaVisual(fichero.nombre, fichero.tipo_mime);
@@ -281,7 +281,7 @@ export default function PanelFicheros({
           return (
             <div
               key={fichero.id}
-              className="group relative w-40 shrink-0 rounded-2xl bg-white border border-slate-200/80 hover:border-purple-300 hover:shadow-sm transition-all"
+              className="group relative w-40 shrink-0 rounded-2xl bg-card border border-border hover:border-purple-500/50 hover:shadow-sm transition-all"
             >
               <button
                 type="button"
@@ -290,7 +290,7 @@ export default function PanelFicheros({
                 title={`Descargar ${fichero.nombre} (subido por @${fichero.autor_nombre})`}
                 className="w-full h-full p-3.5 flex flex-col justify-between text-left gap-3 cursor-pointer disabled:opacity-60"
               >
-                <div className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">
                   {descargando ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
@@ -299,10 +299,10 @@ export default function PanelFicheros({
                 </div>
 
                 <div className="min-w-0 w-full">
-                  <p className="text-xs font-bold text-slate-900 truncate group-hover:text-purple-700">
+                  <p className="text-xs font-bold text-foreground truncate group-hover:text-purple-400">
                     {fichero.nombre}
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                  <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
                     {etiqueta} · {formatearTamano(fichero.tamano)}
                   </p>
                 </div>
@@ -315,7 +315,7 @@ export default function PanelFicheros({
                   disabled={eliminando || descargando}
                   aria-label={`Eliminar ${fichero.nombre}`}
                   title="Eliminar archivo"
-                  className="absolute top-2.5 right-2.5 p-1 rounded-lg text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-red-600 hover:bg-red-50 transition-all disabled:opacity-50 cursor-pointer"
+                  className="absolute top-2.5 right-2.5 p-1 rounded-lg text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-red-400 hover:bg-red-500/20 transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {eliminando ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -328,7 +328,7 @@ export default function PanelFicheros({
           );
         })}
 
-        {/* Tarjeta discontinua "Subir archivo" */}
+        {/* Tarjeta "Subir archivo" */}
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
@@ -336,18 +336,18 @@ export default function PanelFicheros({
           title={`Formatos: PDF, PNG, DOCX, PPTX · Máx. ${MAX_TAMANO_MB} MB`}
           className={`w-40 min-h-[104px] shrink-0 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center gap-2 p-3 transition-colors cursor-pointer disabled:opacity-60 ${
             arrastrando
-              ? 'border-purple-500 bg-purple-100/70'
-              : 'border-purple-200 bg-purple-50/30 hover:bg-purple-50 hover:border-purple-400'
+              ? 'border-purple-500 bg-purple-500/20'
+              : 'border-purple-500/40 bg-purple-500/5 hover:bg-purple-500/10 hover:border-purple-500/70'
           }`}
         >
-          <div className="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center">
             {subiendo ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <Upload className="w-4 h-4" />
             )}
           </div>
-          <span className="text-xs font-bold text-purple-600">
+          <span className="text-xs font-bold text-purple-400">
             {subiendo ? 'Subiendo...' : 'Subir archivo'}
           </span>
         </button>
@@ -362,24 +362,22 @@ export default function PanelFicheros({
         />
       </div>
 
-      {/* Modal "Ver todo" con autor y acciones de descarga/borrado */}
+      {/* Modal "Ver todo" */}
       {mostrarTodos && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Todos los archivos de la sesión"
-          className="fixed inset-0 z-[9999] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">Archivos de la sesión</h3>
-              </div>
+          <div className="bg-card rounded-2xl shadow-xl border border-border w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden">
+            <div className="px-5 py-4 border-b border-border flex items-center justify-between gap-2">
+              <h3 className="text-base font-bold text-foreground">Archivos de la sesión</h3>
               <button
                 type="button"
                 onClick={() => setMostrarTodos(false)}
                 aria-label="Cerrar listado completo"
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -395,7 +393,7 @@ export default function PanelFicheros({
                 return (
                   <div
                     key={fichero.id}
-                    className="flex items-center gap-2 p-2.5 rounded-xl border border-slate-100 hover:border-purple-200 hover:bg-purple-50/30 transition-colors"
+                    className="flex items-center gap-2 p-2.5 rounded-xl border border-border hover:border-purple-500/40 hover:bg-purple-500/5 transition-colors"
                   >
                     <button
                       type="button"
@@ -403,7 +401,7 @@ export default function PanelFicheros({
                       disabled={descargando || eliminando}
                       className="flex-1 flex items-center gap-3 min-w-0 text-left cursor-pointer disabled:opacity-60"
                     >
-                      <div className="w-9 h-9 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
                         {descargando ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
                         ) : (
@@ -411,14 +409,14 @@ export default function PanelFicheros({
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold text-slate-900 truncate">
+                        <p className="text-xs font-bold text-foreground truncate">
                           {fichero.nombre}
                         </p>
-                        <p className="text-[11px] text-slate-400 truncate">
+                        <p className="text-[11px] text-muted-foreground truncate">
                           {etiqueta} · {formatearTamano(fichero.tamano)} · @{fichero.autor_nombre}
                         </p>
                       </div>
-                      <Download className="w-4 h-4 text-slate-400 shrink-0" />
+                      <Download className="w-4 h-4 text-muted-foreground shrink-0" />
                     </button>
 
                     {puedeEliminar && (
@@ -427,7 +425,7 @@ export default function PanelFicheros({
                         onClick={() => manejarEliminacion(fichero)}
                         disabled={eliminando || descargando}
                         aria-label={`Eliminar ${fichero.nombre} del listado`}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50 cursor-pointer shrink-0"
+                        className="p-1.5 rounded-lg text-muted-foreground hover:text-red-400 hover:bg-red-500/20 transition-colors disabled:opacity-50 cursor-pointer shrink-0"
                       >
                         {eliminando ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />

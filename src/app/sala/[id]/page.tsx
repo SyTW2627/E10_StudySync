@@ -89,15 +89,18 @@ export default async function SalaPage({
     minutos_descanso_largo: 15,
   };
 
-  return (
-    <SalaEstudioClient
-      sala={datosSala}
-      nombreUsuario={miPerfil?.nombre || user.email?.split('@')[0] || 'Estudiante'}
-      esAdmin={sala.creator_id === user.id}
-      pomodoroInicial={pomodoroInicial}
-      esFavorita={esFavorita}
-      userId={user.id}
-      ficherosIniciales={resFicheros.data ?? []}
-    />
+    return (
+    <div className="min-h-screen bg-background">
+      <SalaEstudioClient
+        sala={datosSala}
+        nombreUsuario={miPerfil?.nombre || user.email?.split('@')[0] || 'Estudiante'}
+        esAdmin={sala.creator_id === user.id}
+        pomodoroInicial={pomodoroInicial}
+        esFavorita={esFavorita}
+        userId={user.id}
+        ficherosIniciales={resFicheros.data ?? []}
+      />
+    </div>
   );
+  
 }

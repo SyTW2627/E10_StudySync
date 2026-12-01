@@ -60,6 +60,7 @@ vi.mock('@/components/salas/ModalSalidaSala', () => ({
 
 let onPresenceSync: (() => void) | null = null;
 const presenceStateMock = vi.fn();
+const rpcMock = vi.fn();
 
 vi.mock('@/lib/supabase/client', () => {
   const canal = {
@@ -78,6 +79,7 @@ vi.mock('@/lib/supabase/client', () => {
     createClient: vi.fn(() => ({
       channel: vi.fn(() => canal),
       removeChannel: vi.fn(),
+      rpc: (...args: unknown[]) => rpcMock(...args),
     })),
   };
 });
@@ -111,8 +113,14 @@ beforeEach(() => {
   vi.clearAllMocks();
   onPresenceSync = null;
   presenceStateMock.mockReturnValue({});
+  rpcMock.mockResolvedValue({ data: true, error: null });
 });
-afterEach(cleanup);
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  cleanup();
+});
 
 describe('SalaEstudioClient', () => {
   it('registra la entrada al montar, muestra la información de la sala y cierra la sesión al salir', async () => {
@@ -254,6 +262,7 @@ describe('SalaEstudioClient', () => {
   });
 
   it('renderiza iniciales y desbordamiento al recibir sincronización de presencia', async () => {
+    iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-presencia' } });
     presenceStateMock.mockReturnValue({
       'u-1': [{ nombre: 'Ana García' }],
       'u-2': [{ nombre: 'Carlos López' }],
@@ -286,5 +295,110 @@ describe('SalaEstudioClient', () => {
     expect(screen.getByText('+1')).toBeTruthy();
     // Contador total de participantes
     expect(screen.getByText('4/10')).toBeTruthy();
+  });
+
+  it('envía latido_sesion cada 60 s y al volver la pestaña a visible', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-latido' } });
+
+    render(
+      <SalaEstudioClient
+        sala={salaMock}
+        nombreUsuario="Pablo"
+        userId="usuario-1"
+        esFavorita={false}
+        esAdmin={true}
+        pomodoroInicial={pomodoroMock}
+      />
+    );
+
+    await waitFor(() => expect(iniciarSesionSala).toHaveBeenCalledWith('sala-1'));
+    // Limpiamos cualquier latido inicial para comprobar explícitamente el intervalo y visibilitychange
+    rpcMock.mockClear();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000);
+    });
+    expect(rpcMock).toHaveBeenCalledWith('latido_sesion', { p_sesion_id: 'ses-latido' });
+
+    rpcMock.mockClear();
+    Object.defineProperty(document, 'visibilityState', {
+      value: 'visible',
+      configurable: true,
+    });
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    await waitFor(() =>
+      expect(rpcMock).toHaveBeenCalledWith('latido_sesion', { p_sesion_id: 'ses-latido' })
+    );
+  });
+
+  it('registra en consola si latido_sesion devuelve error', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const consola = vi.spyOn(console, 'error').mockImplementation(() => {});
+    iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-err' } });
+    rpcMock.mockResolvedValue({ data: null, error: { message: 'RPC caída' } });
+
+    render(
+      <SalaEstudioClient
+        sala={salaMock}
+        nombreUsuario="Pablo"
+        userId="usuario-1"
+        esFavorita={false}
+        esAdmin={true}
+        pomodoroInicial={pomodoroMock}
+      />
+    );
+
+    await waitFor(() => expect(iniciarSesionSala).toHaveBeenCalledWith('sala-1'));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000);
+    });
+
+    await waitFor(() =>
+      expect(consola).toHaveBeenCalledWith('Error en latido_sesion:', { message: 'RPC caída' })
+    );
+  });
+
+  it('dispara POST keepalive al cerrar pestaña solo con ModalSalidaSala abierto y evita doble envío', async () => {
+    const u = userEvent.setup();
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+    iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-modal' } });
+    finalizarSesionSala.mockResolvedValue({ data: { minutos: 10 } });
+
+    render(
+      <SalaEstudioClient
+        sala={salaMock}
+        nombreUsuario="Pablo"
+        userId="usuario-1"
+        esFavorita={false}
+        esAdmin={true}
+        pomodoroInicial={pomodoroMock}
+      />
+    );
+
+    await waitFor(() => expect(iniciarSesionSala).toHaveBeenCalledWith('sala-1'));
+
+    // Sin el modal abierto, pagehide no debe abandonar la sala
+    window.dispatchEvent(new Event('pagehide'));
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // Abrimos ModalSalidaSala
+    await u.click(screen.getByRole('button', { name: 'Salir' }));
+    expect(await screen.findByTestId('modal-salida')).toBeTruthy();
+
+    // Con el modal abierto, pagehide llama una única vez con keepalive
+    window.dispatchEvent(new Event('pagehide'));
+    window.dispatchEvent(new Event('pagehide'));
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy).toHaveBeenCalledWith('/api/salas/sala-1/abandonar', {
+      method: 'POST',
+      keepalive: true,
+    });
   });
 });

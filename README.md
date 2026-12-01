@@ -26,7 +26,6 @@ Proyecto de la asignatura **Sistemas y Tecnologías Web** (grupo E10), curso 202
 - [Flujo de trabajo](#flujo-de-trabajo)
 - [Planificación](#planificación)
 - [Seguridad](#seguridad)
-- [Equipo](#equipo)
 
 ## Funcionalidades
 

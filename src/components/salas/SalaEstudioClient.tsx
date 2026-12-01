@@ -113,13 +113,13 @@ export default function SalaEstudioClient({
 
     const supabase = createClient();
     const enviarLatido = async () => {
-      const { data, error } = await supabase.rpc('latido_sesion', {
+      const { error } = await supabase.rpc('latido_sesion', {
         p_sesion_id: sesionId,
       });
+      if (error) {
+        console.error('Error en latido_sesion:', error);
+      }
     };
-
-    // Dispara uno inmediato para comprobarlo sin esperar 60 s
-    void enviarLatido();
 
     const intervalo = setInterval(enviarLatido, 60_000);
     const alCambiarVisibilidad = () => {

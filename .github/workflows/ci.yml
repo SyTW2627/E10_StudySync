@@ -41,6 +41,22 @@ jobs:
       - name: Tests con cobertura
         run: npm run test:coverage
 
+      # Envía lcov.info a Coveralls. Se ejecuta aunque la cobertura no llegue al 90 %, porque justo
+      # entonces interesa verla. Solo si el informe existe (si los tests ni arrancaron, no hay nada
+      # que enviar). continue-on-error: no debe poner en rojo el CI si Coveralls falla; quitarlo
+      # cuando se compruebe que funciona.
+      # El token es el «repo token» del repositorio en coveralls.io, guardado como secreto de GitHub
+      # (Settings > Secrets and variables > Actions > COVERALLS_REPO_TOKEN). La acción lo recibe por
+      # github-token y lo convierte en la variable COVERALLS_REPO_TOKEN del programa que sube el
+      # informe: una variable de entorno suelta no serviría, porque la acción la sobrescribe.
+      - name: Subir cobertura a Coveralls
+        if: always() && hashFiles('coverage/lcov.info') != ''
+        continue-on-error: true
+        uses: coverallsapp/github-action@v2
+        with:
+          file: coverage/lcov.info
+          github-token: ${{ secrets.COVERALLS_REPO_TOKEN }}
+
       # lcov.info es lo que leerán después Sonar y Codecov (sprint 5)
       - name: Subir informe de cobertura
         if: always()

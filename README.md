@@ -1,71 +1,128 @@
 # StudySync
 
-Aplicación web de **salas virtuales de estudio** para alumnos de la Universidad de La Laguna (ULL). Se entra a una sala, se estudia en silencio y todos siguen el mismo temporizador Pomodoro, como si «quedaran en la biblioteca».
+[![CI](https://github.com/SyTW2627/E10_StudySync/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/SyTW2627/E10_StudySync/actions/workflows/ci.yml)
+[![Coverage Status](https://coveralls.io/repos/github/SyTW2627/E10_StudySync/badge.svg?branch=develop)](https://coveralls.io/github/SyTW2627/E10_StudySync?branch=develop)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%C2%B7%20Auth%20%C2%B7%20Realtime-3FCF8E?logo=supabase&logoColor=white)
 
-Proyecto de la asignatura **Sistemas y Tecnologías Web** (grupo E10).
+Aplicación web de **salas virtuales de estudio** para el alumnado de la Universidad de La Laguna (ULL). Entras en una sala de tu asignatura, estudias con tus compañeros y todos seguís el mismo temporizador Pomodoro, como si quedarais en la biblioteca: con chat, pizarra compartida, ficheros y música para concentrarte.
 
-> Estado: en desarrollo. Ahora mismo el proyecto está en la fase de configuración inicial y de modelado de datos.
+Proyecto de la asignatura **Sistemas y Tecnologías Web** (grupo E10), curso 2026-2027.
 
-## Equipo
+## Índice
 
-| Nombre | Rol principal |
-| --- | --- |
-| Gabriel Martín Broock | Configuración, Supabase y lógica de cliente |
-| Saray Liseth González Hernández | Interfaz y experiencia de usuario |
-| Pablo Pérez Hernández | Base de datos y servicios de servidor |
+- [Funcionalidades](#funcionalidades)
+- [Stack](#stack)
+- [Arquitectura](#arquitectura)
+- [Puesta en marcha](#puesta-en-marcha)
+- [Scripts](#scripts)
+- [Tests](#tests)
+- [Integración continua](#integración-continua)
+- [Base de datos y Supabase CLI](#base-de-datos-y-supabase-cli)
+- [Despliegue](#despliegue)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Flujo de trabajo](#flujo-de-trabajo)
+- [Planificación](#planificación)
+- [Seguridad](#seguridad)
+- [Equipo](#equipo)
 
-## Qué hace
+## Funcionalidades
 
-- Registro e inicio de sesión con correo institucional y selección de grado.
-- Salas de estudio con asignatura, límite de participantes y privacidad (pública o con contraseña).
-- Pomodoro sincronizado en tiempo real: lo controla quien creó la sala y todos lo ven a la vez.
-- Chat en directo dentro de la sala.
+**Cuenta y perfil**
+- Registro en tres pasos con correo institucional, grado y asignaturas, e inicio de sesión y recuperación de contraseña con Supabase Auth.
+- Perfil con estadísticas de estudio, amigos y ajustes: cuenta, apariencia (modo claro u oscuro), notificaciones, privacidad y preferencias de estudio.
+- Solicitud para verificarse como profesor y panel de administración para aprobar las solicitudes.
 
-Previstas después del núcleo: ficheros compartidos, historial de sesiones y logros, favoritos, profesores verificados y panel de administración, música individual, pizarra colaborativa, amigos y notificaciones, y llamada con pantalla compartida.
+**Salas de estudio**
+- Crear, editar, eliminar y explorar salas por asignatura, con límite de participantes y privacidad (pública o con contraseña).
+- Asignaturas favoritas.
+- **Pomodoro sincronizado** en tiempo real: lo controla quien administra la sala y todos ven el mismo tiempo. La duración de cada fase es configurable.
+- **Chat en directo** (Supabase Realtime Broadcast) con contador de personas conectadas (Presence).
+- **Pizarra colaborativa** con tldraw, que muestra los cursores de los demás participantes.
+- **Ficheros compartidos** de la sesión (Supabase Storage).
+- **Música para estudiar**: reproductor personal con buscador de canciones con licencia Creative Commons de [Jamendo](https://www.jamendo.com).
+
+**Progreso**
+- Registro de las sesiones de estudio, historial con gráfica de horas, experiencia (XP) y logros.
+- Resumen de la sesión al salir de una sala.
 
 ## Stack
 
 | Capa | Herramienta |
 | --- | --- |
-| Frontend y rutas | Next.js 16 (App Router) con React 19 y TypeScript |
-| Estilos y componentes | Tailwind CSS 4 y shadcn/ui (Base UI, preset Maia) |
-| Base de datos, autenticación y tiempo real | Supabase (Postgres, Auth, Storage y Realtime) |
-| Calidad de código | ESLint, Prettier, Husky y lint-staged |
-| Despliegue | Vercel y Supabase Cloud (previsto) |
+| Frontend y rutas | Next.js 16 (App Router, Turbopack) con React 19 y TypeScript |
+| Estilos y componentes | Tailwind CSS 4, shadcn/ui (Base UI) y lucide-react |
+| Base de datos, autenticación y tiempo real | Supabase: Postgres con RLS, Auth, Storage y Realtime |
+| Validación | Zod |
+| Pizarra | tldraw |
+| Música | API de Jamendo (v3.0) |
+| Tests | Vitest y Testing Library (unitarios y de componentes) y Playwright (extremo a extremo) |
+| CI y cobertura | GitHub Actions y Coveralls |
+| Calidad de código | ESLint y Prettier |
+| Despliegue | Vercel y Supabase Cloud |
 
-## Requisitos
+## Arquitectura
 
-- **Node.js 24** (la versión está fijada en `.nvmrc`).
-- **Git**.
-- Acceso al proyecto de Supabase del equipo (se pide a un miembro del grupo).
+```
+Navegador ──► Next.js (Vercel)
+               ├─ proxy.ts ............ refresca y verifica la sesión en cada petición
+               ├─ Server Components ... leen datos de Supabase en el servidor
+               ├─ Server Actions ...... escrituras (crear sala, Pomodoro, sesiones...)
+               └─ /api/musica/buscar .. route handler que consulta Jamendo
+                                        (la clave no sale del servidor)
+Navegador ◄──► Supabase Realtime ...... Pomodoro (cambios en Postgres), chat y pizarra (Broadcast)
+Supabase Postgres: RLS en todas las tablas y funciones RPC para las operaciones con reglas de negocio
+```
+
+- **Seguridad de datos:** cada tabla tiene políticas de Row Level Security, y las operaciones con varias reglas (unirse a una sala, avanzar el Pomodoro, cerrar una sesión y repartir XP) son funciones de Postgres.
+- **Sesión:** `src/proxy.ts`, el middleware de Next 16, comprueba el JWT con `getClaims()` y redirige a `/login` las rutas privadas. Las rutas `/api/` responden con su propio 401.
+- **Tiempo real:** el Pomodoro escucha los cambios de su tabla (`postgres_changes`). El chat y la pizarra usan canales Broadcast por sala, sin pasar por la base de datos.
 
 ## Puesta en marcha
+
+### Requisitos
+
+- **Node.js 24** y npm.
+- **Git**.
+- Acceso al proyecto de Supabase del equipo (se pide a un miembro del grupo) o Docker para levantar Supabase en local.
+
+### Instalación
 
 ```bash
 git clone https://github.com/SyTW2627/E10_StudySync.git
 cd E10_StudySync
 git checkout develop
-npm install
+npm ci
 ```
+
+Usa `npm ci` y no `npm install`: instala exactamente lo que dice `package-lock.json` y no lo modifica. Si se instala con `npm install` en Windows, npm puede quitar del lock dependencias que hacen falta en Linux y romper el CI.
 
 ### Variables de entorno
 
-Copia la plantilla y rellena los valores reales:
-
 ```bash
-cp .env.example .env.local
+cp .env.example .env.local          # PowerShell: Copy-Item .env.example .env.local
 ```
-
-En PowerShell: `Copy-Item .env.example .env.local`.
 
 | Variable | Qué es | Dónde se consigue |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | URL de la API del proyecto de Supabase | Supabase → Project Settings → API |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clave pública (*publishable*) | Supabase → Project Settings → API |
+| `JAMENDO_CLIENT_ID` | Client ID de la API de Jamendo. Solo se usa en el servidor | Gratis en <https://devportal.jamendo.com> |
 
-`.env.local` no se sube a Git. La clave secreta (`service_role` o *secret key*) no va nunca en el repositorio ni en `.env.example`.
+Sin `JAMENDO_CLIENT_ID` la aplicación funciona, pero el buscador de música responde que no está configurado.
 
-### Arrancar la aplicación
+Para los tests E2E hace falta además un `.env.test.local` con un usuario de pruebas:
+
+| Variable | Qué es |
+| --- | --- |
+| `TEST_EMAIL` | Correo completo de un usuario existente (con `@`) |
+| `TEST_PASSWORD` | Su contraseña |
+
+Ningún fichero `.env*.local` se sube a Git.
+
+### Arrancar
 
 ```bash
 npm run dev
@@ -78,39 +135,63 @@ La aplicación queda en <http://localhost:3000>.
 | Comando | Qué hace |
 | --- | --- |
 | `npm run dev` | Servidor de desarrollo |
-| `npm run build` | Compilación de producción |
+| `npm run build` | Compilación de producción (incluye la comprobación de tipos) |
 | `npm run start` | Sirve la compilación de producción |
-| `npm run lint` | Ejecuta ESLint |
-| `npm run typecheck` | Comprueba los tipos de TypeScript |
+| `npm run lint` | ESLint |
+| `npx tsc --noEmit` | Comprueba los tipos de TypeScript |
+| `npm test` | Tests unitarios y de componentes (Vitest) |
+| `npm run test:watch` | Vitest en modo vigilancia |
+| `npm run test:coverage` | Tests con informe de cobertura |
+| `npm run test:e2e` | Tests extremo a extremo (Playwright) |
+| `npm run test:e2e:ui` | Playwright con su interfaz gráfica |
+| `npm run e2e:codegen` | Graba un test navegando por la aplicación (Playwright codegen) |
 
-## Estructura del proyecto
+## Tests
 
-```
-src/
-  app/               Rutas y páginas (App Router)
-  components/ui/     Componentes de shadcn/ui
-  lib/supabase/      Clientes de Supabase (navegador y servidor)
-  lib/utils.ts       Utilidades compartidas
-supabase/            Configuración de la CLI y migraciones de la base de datos
-public/              Recursos estáticos
-.husky/              Hooks de Git (se ejecutan antes de cada commit)
-```
+### Unitarios y de componentes (Vitest)
 
-## Interfaz
+Viven en `tests/unit/`, con la misma estructura de carpetas que `src/`. Hay dos proyectos de Vitest:
 
-Los componentes de shadcn/ui están en `src/components/ui/`. Los colores y la tipografía se cambian en las variables de `src/app/globals.css`, no editando cada componente. En las pantallas se usan las clases del tema (`bg-primary`, `text-muted-foreground`...) en lugar de colores escritos a mano.
+- **unit** (`*.test.ts`, entorno Node): esquemas de Zod, Server Actions, route handlers, el proxy y la lógica pura.
+- **components** (`*.test.tsx`, entorno jsdom): componentes de React con Testing Library.
 
-Para añadir un componente nuevo:
+Supabase, Next y las APIs externas se sustituyen por mocks, así que los tests no necesitan red ni base de datos.
 
 ```bash
-npx shadcn@latest add <componente>
+npm run test:coverage
 ```
 
-Se añade en la rama de la tarea que lo necesita. Si el comando pregunta si sobrescribir `globals.css`, hay que responder que no o revisar antes los cambios con `git diff`.
+La cobertura se mide con V8 sobre todo `src/` (salvo los componentes de shadcn/ui, los tipos y las páginas de Next, que cubre Playwright). Hay un **mínimo del 90 %** en sentencias, ramas, funciones y líneas: si baja, el comando falla y el CI también. El informe HTML queda en `coverage/index.html`.
+
+### Extremo a extremo (Playwright)
+
+Viven en `e2e/` y prueban la aplicación real en el navegador: inicio de sesión, rutas protegidas, navegación, exploración de salas y cierre de sesión.
+
+```bash
+npx playwright install chromium     # solo la primera vez
+npm run test:e2e
+```
+
+- Playwright arranca `npm run dev` por su cuenta.
+- `e2e/global-setup.ts` inicia sesión una vez con `TEST_EMAIL` y `TEST_PASSWORD` y guarda la sesión en `e2e/.auth/` para los demás tests.
+- El test de cerrar sesión se ejecuta el último: Supabase cierra todas las sesiones del usuario, y si fuera antes invalidaría la sesión guardada que usan los demás.
+- El informe se abre con `npx playwright show-report`.
+
+## Integración continua
+
+El workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en cada pull request y cada push a `develop` y `main`. Tiene tres jobs:
+
+| Job | Qué hace | ¿Bloquea? |
+| --- | --- | --- |
+| **Tests y cobertura** | `npm run test:coverage` (umbral del 90 %), envía `lcov.info` a Coveralls y guarda el informe como artefacto | Sí |
+| **Lint, tipos y build** | ESLint, `tsc --noEmit` y `next build` | Solo informativo, hasta que no quede ningún error de lint |
+| **E2E (Playwright)** | Levanta Supabase local en el runner con las migraciones y el seed, crea un usuario de pruebas y ejecuta Playwright | Sí |
+
+La cobertura de cada build se puede consultar en [Coveralls](https://coveralls.io/github/SyTW2627/E10_StudySync?branch=develop). El token se guarda en el secreto `COVERALLS_REPO_TOKEN` del repositorio. En su valor va solo el token, sin el nombre de la variable.
 
 ## Base de datos y Supabase CLI
 
-El esquema de la base de datos se versiona en el repositorio. Los cambios de estructura (tablas, políticas RLS, triggers y funciones) se hacen con **migraciones** y no a mano desde el panel de Supabase.
+El esquema se versiona en `supabase/migrations/`. Los cambios de estructura (tablas, políticas RLS, triggers, funciones y buckets de Storage) se hacen siempre con **migraciones**, nunca a mano desde el panel de Supabase. `supabase/seed.sql` carga los grados y las asignaturas de la ULL.
 
 Cada miembro enlaza su copia del repositorio con el proyecto una sola vez:
 
@@ -119,41 +200,81 @@ npx supabase login
 npx supabase link --project-ref owwzzhjvvrapcytohsux
 ```
 
-`link` pide la contraseña de la base de datos, que se facilita por un canal privado y nunca se escribe en el repositorio. Para crear una migración:
+`link` pide la contraseña de la base de datos, que se facilita por un canal privado y nunca se escribe en el repositorio. Uso habitual:
 
 ```bash
-npx supabase migration new nombre_de_la_migracion
+npx supabase migration new nombre_de_la_migracion    # crear una migración
+npx supabase db push                                  # aplicarla al proyecto remoto
+npx supabase start                                    # Supabase local (requiere Docker)
 ```
 
-El enlace queda en `supabase/.temp/`, que Git ignora.
+Tras cambiar el esquema hay que regenerar los tipos de TypeScript (en PowerShell, para que el fichero se guarde en UTF-8):
 
-## Flujo de trabajo (Git Flow)
+```bash
+npx supabase gen types typescript --linked > src/types/database.ts
+# PowerShell:
+npx supabase gen types typescript --linked | Out-File -Encoding utf8 src/types/database.ts
+```
+
+## Despliegue
+
+- **Aplicación:** Vercel, conectado al repositorio. Cada push a `main` despliega a producción, y cada pull request genera una *preview*.
+- **Variables en Vercel** (Settings → Environment Variables): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `JAMENDO_CLIENT_ID`.
+- **Base de datos:** Supabase Cloud. Las migraciones se aplican con `npx supabase db push` antes de desplegar el código que las necesita.
+- **Auth:** en Supabase, en Authentication → URL Configuration, hay que añadir el dominio de Vercel a *Site URL* y a *Redirect URLs*.
+
+## Estructura del proyecto
+
+```
+src/
+  app/                 Rutas (App Router)
+    _components/       Formularios de acceso: login, registro y recuperación
+    api/musica/        Route handler de búsqueda de música
+    sala/[id]/         Sala de estudio
+    admin/ explore-rooms/ history/ logros/ profile/ settings/
+  components/
+    salas/             Sala: Pomodoro, chat, pizarra, ficheros, música, formularios
+    dashboard/ history/ profile/ settings/ admin/
+    ui/                Componentes de shadcn/ui
+  lib/                 Lógica: Server Actions, esquemas Zod y clientes de Supabase
+    auth/ salas/ musica/ ficheros/ settings/ admin/ supabase/
+  types/               Tipos de la base de datos (generados) y del dominio
+  proxy.ts             Middleware de sesión
+supabase/              Configuración de la CLI, migraciones y seed
+tests/unit/            Tests de Vitest (misma estructura que src/)
+e2e/                   Tests de Playwright
+.github/workflows/     Integración continua
+```
+
+### Interfaz
+
+Los componentes de shadcn/ui están en `src/components/ui/`. Los colores y la tipografía se cambian en las variables de `src/app/globals.css`, no en cada componente, y en las pantallas se usan las clases del tema (`bg-primary`, `text-muted-foreground`...). Para añadir un componente:
+
+```bash
+npx shadcn@latest add <componente>
+```
+
+Si pregunta si sobrescribir `globals.css`, responde que no o revisa los cambios con `git diff`.
+
+## Flujo de trabajo
+
+Se sigue **Git Flow** con tareas de Jira (`SCRUM-<n>`):
 
 | Rama | Uso |
 | --- | --- |
 | `main` | Entregas. Solo recibe `release/*` y `hotfix/*` |
 | `develop` | Integración del día a día. Es la rama por defecto |
-| `feature/SCRUM-<n>-<descripcion>` | Una por tarea de Jira. Sale de `develop` |
+| `feature/SCRUM-<n>-<descripcion>` | Una por tarea. Sale de `develop` |
 | `release/iteracion-<n>` | Cierre de cada iteración |
 | `hotfix/<descripcion>` | Error urgente sobre `main` |
 
-Reglas:
-
-- Todo entra por **pull request** hacia `develop`, con al menos una revisión.
-- Las ramas `feature/*` se fusionan con *Squash and merge*.
-- Las ramas `release/*` se fusionan en `main` con *Merge commit* y un tag.
-- Antes de abrir un PR se trae `develop` a la rama (`git fetch` y `git merge origin/develop`) para resolver conflictos en local.
+- Todo entra por **pull request** hacia `develop`, con al menos una revisión y el CI en verde.
+- Las ramas `feature/*` se fusionan con *Squash and merge*, y las `release/*` en `main` con *Merge commit* y un tag.
+- Antes de abrir un PR se trae `develop` a la rama (`git fetch` y `git merge origin/develop`) para resolver los conflictos en local.
 - Nadie hace `push` directo a `main` ni a `develop`.
-
-### Commits
-
-Se usa [Conventional Commits](https://www.conventionalcommits.org/es/): `feat:`, `fix:`, `chore:`, `docs:`, `test:`. Por ejemplo: `feat(salas): crear sala`.
-
-Antes de cada commit, Husky ejecuta Prettier y ESLint sobre los ficheros modificados. Si el commit falla, hay que corregir lo que indique el mensaje.
+- Los mensajes de commit siguen [Conventional Commits](https://www.conventionalcommits.org/es/): `feat:`, `fix:`, `chore:`, `docs:` o `test:`. Por ejemplo: `feat(salas): chat en tiempo real`.
 
 ## Planificación
-
-El trabajo se organiza en las iteraciones de la asignatura y en tareas de Jira (`SCRUM-<n>`).
 
 | Iteración | Tema | Cierre |
 | --- | --- | --- |
@@ -166,6 +287,11 @@ El trabajo se organiza en las iteraciones de la asignatura y en tareas de Jira (
 
 ## Seguridad
 
-- No se suben claves secretas, contraseñas ni ficheros `.env.local`.
-- Si una clave llega al repositorio por error, hay que regenerarla en Supabase y avisar al equipo.
-- La seguridad de los datos se apoya en las políticas de Row Level Security (RLS) de Supabase, no en esconder la clave pública.
+- No se suben claves secretas, contraseñas ni ficheros `.env*.local`. La clave `service_role` (*secret key*) de Supabase no se usa en la aplicación.
+- Las claves de servicios externos, como la de Jamendo, solo se leen en el servidor y no llevan el prefijo `NEXT_PUBLIC_`.
+- La protección de los datos se apoya en las políticas de **Row Level Security** de Supabase, no en esconder la clave pública.
+- Si una clave llega al repositorio por error, hay que regenerarla en el servicio correspondiente y avisar al equipo.
+
+---
+
+Proyecto académico de la asignatura Sistemas y Tecnologías Web, Universidad de La Laguna.

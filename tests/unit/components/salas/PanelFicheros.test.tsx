@@ -302,19 +302,19 @@ describe('PanelFicheros: subida y arrastrar/soltar', () => {
     const botonSubir = screen.getByRole('button', { name: /Subir archivo/ });
 
     fireEvent.dragOver(seccion);
-    expect(botonSubir.className).toContain('border-purple-500');
+    expect(botonSubir.className).toContain('bg-purple-500/20');
 
     // Salir hacia un hijo interno mantiene el estado de arrastre
     const dragLeaveInterno = createEvent.dragLeave(seccion);
     Object.defineProperty(dragLeaveInterno, 'relatedTarget', { value: botonSubir });
     fireEvent(seccion, dragLeaveInterno);
-    expect(botonSubir.className).toContain('border-purple-500');
+    expect(botonSubir.className).toContain('bg-purple-500/20');
 
     // Salir fuera de la sección desactiva el estado de arrastre
     const dragLeaveExterno = createEvent.dragLeave(seccion);
     Object.defineProperty(dragLeaveExterno, 'relatedTarget', { value: document.body });
     fireEvent(seccion, dragLeaveExterno);
-    expect(botonSubir.className).not.toContain('border-purple-500');
+    expect(botonSubir.className).not.toContain('bg-purple-500/20');
 
     const archivo = new File(['pdf'], 'Arrastrado.pdf', { type: 'application/pdf' });
     fireEvent.drop(seccion, { dataTransfer: { files: [archivo] } });

@@ -4,7 +4,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
 }));
 
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -58,6 +58,30 @@ vi.mock('@/components/salas/ModalSalidaSala', () => ({
   ),
 }));
 
+let onPresenceSync: (() => void) | null = null;
+const presenceStateMock = vi.fn();
+
+vi.mock('@/lib/supabase/client', () => {
+  const canal = {
+    on: vi.fn().mockImplementation((_ev: string, _cfg: unknown, cb: () => void) => {
+      onPresenceSync = cb;
+      return canal;
+    }),
+    subscribe: vi.fn().mockImplementation((cb: (s: string) => void) => {
+      cb('SUBSCRIBED');
+      return canal;
+    }),
+    track: vi.fn().mockResolvedValue(undefined),
+    presenceState: (...args: unknown[]) => presenceStateMock(...args),
+  };
+  return {
+    createClient: vi.fn(() => ({
+      channel: vi.fn(() => canal),
+      removeChannel: vi.fn(),
+    })),
+  };
+});
+
 import SalaEstudioClient from '@/components/salas/SalaEstudioClient';
 import type { PomodoroEstado } from '@/lib/salas/pomodoro-actions';
 
@@ -83,7 +107,11 @@ const pomodoroMock: PomodoroEstado = {
   minutos_descanso_largo: 15,
 };
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  onPresenceSync = null;
+  presenceStateMock.mockReturnValue({});
+});
 afterEach(cleanup);
 
 describe('SalaEstudioClient', () => {
@@ -223,5 +251,40 @@ describe('SalaEstudioClient', () => {
 
     resolverSalida({ data: { minutos: 5 } });
     expect(await screen.findByTestId('modal-salida')).toBeTruthy();
+  });
+
+  it('renderiza iniciales y desbordamiento al recibir sincronización de presencia', async () => {
+    presenceStateMock.mockReturnValue({
+      'u-1': [{ nombre: 'Ana García' }],
+      'u-2': [{ nombre: 'Carlos López' }],
+      'u-3': [{ nombre: 'Beatriz' }],
+      'u-4': [{ nombre: 'David Martín' }],
+    });
+
+    render(
+      <SalaEstudioClient
+        sala={salaMock}
+        nombreUsuario="Pablo"
+        userId="usuario-1"
+        esFavorita={false}
+        esAdmin={false}
+        pomodoroInicial={pomodoroMock}
+      />
+    );
+
+    await act(async () => {
+      onPresenceSync?.();
+    });
+
+    // Tres avatares visibles con iniciales
+    expect(screen.getByTitle('Ana García').textContent).toBe('AG');
+    expect(screen.getByTitle('Carlos López').textContent).toBe('CL');
+    expect(screen.getByTitle('Beatriz').textContent).toBe('B');
+    // El cuarto no aparece como avatar individual
+    expect(screen.queryByTitle('David Martín')).toBeNull();
+    // Burbuja de desbordamiento
+    expect(screen.getByText('+1')).toBeTruthy();
+    // Contador total de participantes
+    expect(screen.getByText('4/10')).toBeTruthy();
   });
 });

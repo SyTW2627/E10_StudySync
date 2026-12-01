@@ -112,14 +112,19 @@ export default function SalaEstudioClient({
     if (!sesionId || mostrarModalSalida) return;
 
     const supabase = createClient();
-    const enviarLatido = () => {
-      void supabase.rpc('latido_sesion', { p_sesion_id: sesionId });
+    const enviarLatido = async () => {
+      const { data, error } = await supabase.rpc('latido_sesion', {
+        p_sesion_id: sesionId,
+      });
     };
+
+    // Dispara uno inmediato para comprobarlo sin esperar 60 s
+    void enviarLatido();
 
     const intervalo = setInterval(enviarLatido, 60_000);
     const alCambiarVisibilidad = () => {
       if (document.visibilityState === 'visible') {
-        enviarLatido();
+        void enviarLatido();
       }
     };
 

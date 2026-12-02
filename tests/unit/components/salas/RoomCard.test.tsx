@@ -2,9 +2,17 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { waitFor } from '@testing-library/react';
 
 const push = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+
+const rpcMock = vi.fn();
+vi.mock('@/lib/supabase/client', () => ({
+  createClient: () => ({
+    rpc: (...args: unknown[]) => rpcMock(...args),
+  }),
+}));
 
 import { RoomCard, getCount, getPom, type PomodoroData, type SalaExplorar } from '@/components/salas/RoomCard';
 
@@ -41,7 +49,10 @@ function crearSala(extra: Partial<SalaExplorar> = {}): SalaExplorar {
   };
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  rpcMock.mockResolvedValue({ error: null });
+});
 
 describe('getPom', () => {
   it('devuelve null si la sala no tiene pomodoro', () => {
@@ -128,11 +139,59 @@ describe('RoomCard', () => {
     expect(cabecera().className).toContain('from-violet-600');
   });
 
-  it('al hacer clic navega a la página de la sala', async () => {
+  it('al hacer clic registra al participante con unirse_sala y navega a la página de la sala', async () => {
     const u = userEvent.setup();
     render(<RoomCard sala={crearSala({ id: 'abc' })} />);
+
     await u.click(screen.getByRole('heading', { name: 'Repaso de cálculo' }));
-    expect(push).toHaveBeenCalledWith('/sala/abc');
+
+    expect(rpcMock).toHaveBeenCalledWith('unirse_sala', { p_sala_id: 'abc' });
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/sala/abc'));
+  });
+
+  it('si unirse_sala devuelve error, muestra el mensaje y no navega', async () => {
+    const u = userEvent.setup();
+    rpcMock.mockResolvedValueOnce({ error: { message: 'La sala está llena' } });
+
+    render(<RoomCard sala={crearSala({ id: 'abc' })} />);
+    await u.click(screen.getByRole('heading', { name: 'Repaso de cálculo' }));
+
+    expect(await screen.findByText('La sala está llena')).toBeTruthy();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('en salas privadas pide contraseña antes de llamar a unirse_sala', async () => {
+    const u = userEvent.setup();
+    render(<RoomCard sala={crearSala({ id: 'priv-1', tipo: 'privada' })} />);
+
+    await u.click(screen.getByRole('heading', { name: 'Repaso de cálculo' }));
+    expect(rpcMock).not.toHaveBeenCalled();
+
+    await u.type(screen.getByPlaceholderText('Contraseña de la sala'), 'secreto123');
+    await u.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(rpcMock).toHaveBeenCalledWith('unirse_sala', {
+      p_sala_id: 'priv-1',
+      p_password: 'secreto123',
+    });
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/sala/priv-1'));
+  });
+
+  it('no hace nada al pulsar sobre una sala llena', async () => {
+    const u = userEvent.setup();
+    render(
+      <RoomCard
+        sala={crearSala({
+          id: 'llena-1',
+          limite_usuarios: 5,
+          participantes: [{ count: 5 }],
+        })}
+      />
+    );
+
+    await u.click(screen.getByRole('heading', { name: 'Repaso de cálculo' }));
+    expect(rpcMock).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
   });
 
   it('muestra el icono de verificada cuando la sala está verificada', () => {

@@ -6,7 +6,6 @@ import { useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft,
   Phone,
-  MonitorUp,
   LogOut,
 } from 'lucide-react';
 import {
@@ -23,6 +22,7 @@ import ChatSala from './ChatSala';
 import ReproductorMusica from './ReproductorMusica';
 import FavoritoAsignaturaButton from './FavoriteButton';
 import PanelFicheros from './PanelFicheros';
+import VoiceControl from './VoiceControl';
 import { createClient } from '@/lib/supabase/client';
 
 const Whiteboard = dynamic(
@@ -308,18 +308,10 @@ export default function SalaEstudioClient({
 
             <div className="hidden sm:block w-px h-6 bg-border" />
 
-            <button
-              title="Llamada de voz (próximamente)"
-              className="p-2 border border-border rounded-xl hover:bg-muted text-muted-foreground transition-colors cursor-pointer"
-            >
-              <Phone className="w-4 h-4" />
-            </button>
-            <button
-              title="Compartir pantalla (próximamente)"
-              className="p-2 border border-border rounded-xl hover:bg-muted text-muted-foreground transition-colors cursor-pointer"
-            >
-              <MonitorUp className="w-4 h-4" />
-            </button>
+            <VoiceControl
+              salaId={sala.id}
+              desactivar={mostrarModalSalida || saliendo}
+            />
             <button
               onClick={manejarSalida}
               disabled={saliendo}

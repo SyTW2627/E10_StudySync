@@ -22,14 +22,14 @@ export default async function SalaPage({
       tipo,
       limite_usuarios,
       creator_id,
+      codigo_acceso,
       asignaturas ( id, nombre )
     `)
     .eq('id', id)
     .single();
 
   if (error || !sala) {
-    console.error('Error cargando sala:', error);
-    notFound();
+    redirect('/');
   }
 
   const resFicheros = await listarFicherosSala(supabase, sala.id);
@@ -75,6 +75,7 @@ export default async function SalaPage({
     asignatura: (sala.asignaturas as any)?.nombre ?? 'Sin asignatura',
     asignaturaId: asignaturaId,
     creador: creadorPerfil?.nombre ?? 'usuario',
+    codigoAcceso: sala.codigo_acceso ?? undefined,
   };
 
   const pomodoroInicial = pomodoro ?? {

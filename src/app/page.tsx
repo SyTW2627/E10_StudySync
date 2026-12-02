@@ -6,6 +6,7 @@ import { RoomsList } from '@/components/dashboard/RoomList';
 import { CreateRoomButton } from '@/components/salas/CreateRoomButton';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
+import { UnirseConCodigoDialog } from '@/components/salas/JoinWithCodeDialog';
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -38,9 +39,7 @@ export default async function DashboardPage() {
             <span className="text-accent">sincronizar</span> con tus estudios
           </h1>
           <div className="flex items-center gap-3 shrink-0">
-            <button className="px-4 py-2 text-sm font-semibold text-primary border border-border rounded-lg hover:bg-muted/50 transition-colors">
-              Unirse con código
-            </button>
+            <UnirseConCodigoDialog />
             <CreateRoomButton />
           </div>
         </div>

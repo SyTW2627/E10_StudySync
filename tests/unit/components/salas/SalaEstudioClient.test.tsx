@@ -4,7 +4,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
 }));
 
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -286,5 +286,109 @@ describe('SalaEstudioClient', () => {
     expect(screen.getByText('+1')).toBeTruthy();
     // Contador total de participantes
     expect(screen.getByText('4/10')).toBeTruthy();
+  });
+
+  it('muestra el código de acceso y el botón Copiar solo para admin en sala privada', async () => {
+    iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-1' } });
+    const salaPrivada = { ...salaMock, tipo: 'privada', codigoAcceso: 'ABC123' };
+
+    render(
+      <SalaEstudioClient
+        sala={salaPrivada}
+        nombreUsuario="Pablo"
+        userId="usuario-1"
+        esFavorita={false}
+        esAdmin={true}
+        pomodoroInicial={pomodoroMock}
+      />
+    );
+
+    expect(screen.getByText('ABC123')).toBeTruthy();
+    expect(screen.getByTitle('Copiar código')).toBeTruthy();
+    expect(screen.getByText('Copiar')).toBeTruthy();
+
+    cleanup();
+
+    render(
+      <SalaEstudioClient
+        sala={salaPrivada}
+        nombreUsuario="Pablo"
+        userId="usuario-1"
+        esFavorita={false}
+        esAdmin={false}
+        pomodoroInicial={pomodoroMock}
+      />
+    );
+
+    expect(screen.queryByText('ABC123')).toBeNull();
+    expect(screen.queryByTitle('Copiar código')).toBeNull();
+  });  
+
+  it('al hacer clic en Copiar llama a clipboard.writeText y muestra ✓ Copiado, luego revierte', async () => {
+    vi.useFakeTimers();
+    iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-1' } });
+
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+      writable: true,
+    });
+
+    render(
+      <SalaEstudioClient
+        sala={{ ...salaMock, tipo: 'privada', codigoAcceso: 'ABC123' }}
+        nombreUsuario="Pablo"
+        userId="usuario-1"
+        esFavorita={false}
+        esAdmin={true}
+        pomodoroInicial={pomodoroMock}
+      />
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByTitle('Copiar código'));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(writeText).toHaveBeenCalledWith('ABC123');
+    expect(screen.getByText('✓ Copiado')).toBeTruthy();
+
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(screen.getByText('Copiar')).toBeTruthy();
+
+    vi.useRealTimers();
+  });
+
+  it('si clipboard.writeText lanza, el catch silencia el error y el botón no cambia de texto', async () => {
+    iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-1' } });
+
+    const writeText = vi.fn().mockRejectedValue(new Error('Permission denied'));
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+      writable: true,
+    });
+
+    render(
+      <SalaEstudioClient
+        sala={{ ...salaMock, tipo: 'privada', codigoAcceso: 'ABC123' }}
+        nombreUsuario="Pablo"
+        userId="usuario-1"
+        esFavorita={false}
+        esAdmin={true}
+        pomodoroInicial={pomodoroMock}
+      />
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByTitle('Copiar código'));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(screen.getByText('Copiar')).toBeTruthy();
+    expect(screen.queryByText('✓ Copiado')).toBeNull();
   });
 });

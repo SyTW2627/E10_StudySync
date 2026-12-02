@@ -19,7 +19,7 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
-describe('crearSala (SCRUM-52)', () => {
+describe('crearSala', () => {
   it('no llama a la base de datos si el formulario no es válido, y dice qué campo falla', async () => {
     const r = await crearSala(formulario({ ...publica, nombre: 'ab' }));
     expect(r.error).toMatch(/al menos 3/);
@@ -84,5 +84,12 @@ describe('crearSala (SCRUM-52)', () => {
     expect(r.error).toBe('No se pudo crear la sala. Inténtalo de nuevo.');
     expect(r.error).not.toMatch(/interno/);
     expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it('trata el nombre ausente como cadena vacía y lo rechaza por corto', async () => {
+    const r = await crearSala(formulario({ asignaturaId: '3', limiteUsuarios: '10' }));
+    expect(r.error).toMatch(/al menos 3/);
+    expect(r.campo).toBe('nombre');
+    expect(rpc).not.toHaveBeenCalled();
   });
 });

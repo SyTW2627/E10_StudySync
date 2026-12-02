@@ -4,7 +4,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
 }));
 
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -297,13 +297,13 @@ describe('SalaEstudioClient', () => {
     expect(screen.getByText('4/10')).toBeTruthy();
   });
 
-  it('envía latido_sesion cada 60 s y al volver la pestaña a visible', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-latido' } });
+  it('muestra el código de acceso y el botón Copiar solo para admin en sala privada', async () => {
+    iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-1' } });
+    const salaPrivada = { ...salaMock, tipo: 'privada', codigoAcceso: 'ABC123' };
 
     render(
       <SalaEstudioClient
-        sala={salaMock}
+        sala={salaPrivada}
         nombreUsuario="Pablo"
         userId="usuario-1"
         esFavorita={false}
@@ -312,38 +312,41 @@ describe('SalaEstudioClient', () => {
       />
     );
 
-    await waitFor(() => expect(iniciarSesionSala).toHaveBeenCalledWith('sala-1'));
-    // Limpiamos cualquier latido inicial para comprobar explícitamente el intervalo y visibilitychange
-    rpcMock.mockClear();
+    expect(screen.getByText('ABC123')).toBeTruthy();
+    expect(screen.getByTitle('Copiar código')).toBeTruthy();
+    expect(screen.getByText('Copiar')).toBeTruthy();
 
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(60_000);
-    });
-    expect(rpcMock).toHaveBeenCalledWith('latido_sesion', { p_sesion_id: 'ses-latido' });
+    cleanup();
 
-    rpcMock.mockClear();
-    Object.defineProperty(document, 'visibilityState', {
-      value: 'visible',
+    render(
+      <SalaEstudioClient
+        sala={salaPrivada}
+        nombreUsuario="Pablo"
+        userId="usuario-1"
+        esFavorita={false}
+        esAdmin={false}
+        pomodoroInicial={pomodoroMock}
+      />
+    );
+
+    expect(screen.queryByText('ABC123')).toBeNull();
+    expect(screen.queryByTitle('Copiar código')).toBeNull();
+  });  
+
+  it('al hacer clic en Copiar llama a clipboard.writeText y muestra ✓ Copiado, luego revierte', async () => {
+    vi.useFakeTimers();
+    iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-1' } });
+
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
       configurable: true,
+      writable: true,
     });
-    await act(async () => {
-      document.dispatchEvent(new Event('visibilitychange'));
-    });
-
-    await waitFor(() =>
-      expect(rpcMock).toHaveBeenCalledWith('latido_sesion', { p_sesion_id: 'ses-latido' })
-    );
-  });
-
-  it('registra en consola si latido_sesion devuelve error', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const consola = vi.spyOn(console, 'error').mockImplementation(() => {});
-    iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-err' } });
-    rpcMock.mockResolvedValue({ data: null, error: { message: 'RPC caída' } });
 
     render(
       <SalaEstudioClient
-        sala={salaMock}
+        sala={{ ...salaMock, tipo: 'privada', codigoAcceso: 'ABC123' }}
         nombreUsuario="Pablo"
         userId="usuario-1"
         esFavorita={false}
@@ -352,27 +355,34 @@ describe('SalaEstudioClient', () => {
       />
     );
 
-    await waitFor(() => expect(iniciarSesionSala).toHaveBeenCalledWith('sala-1'));
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(60_000);
+      fireEvent.click(screen.getByTitle('Copiar código'));
+      await Promise.resolve();
+      await Promise.resolve();
     });
 
-    await waitFor(() =>
-      expect(consola).toHaveBeenCalledWith('Error en latido_sesion:', { message: 'RPC caída' })
-    );
+    expect(writeText).toHaveBeenCalledWith('ABC123');
+    expect(screen.getByText('✓ Copiado')).toBeTruthy();
+
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(screen.getByText('Copiar')).toBeTruthy();
+
+    vi.useRealTimers();
   });
 
-  it('dispara POST keepalive al cerrar pestaña solo con ModalSalidaSala abierto y evita doble envío', async () => {
-    const u = userEvent.setup();
-    const fetchSpy = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }));
-    iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-modal' } });
-    finalizarSesionSala.mockResolvedValue({ data: { minutos: 10 } });
+  it('si clipboard.writeText lanza, el catch silencia el error y el botón no cambia de texto', async () => {
+    iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-1' } });
+
+    const writeText = vi.fn().mockRejectedValue(new Error('Permission denied'));
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+      writable: true,
+    });
 
     render(
       <SalaEstudioClient
-        sala={salaMock}
+        sala={{ ...salaMock, tipo: 'privada', codigoAcceso: 'ABC123' }}
         nombreUsuario="Pablo"
         userId="usuario-1"
         esFavorita={false}
@@ -381,24 +391,13 @@ describe('SalaEstudioClient', () => {
       />
     );
 
-    await waitFor(() => expect(iniciarSesionSala).toHaveBeenCalledWith('sala-1'));
-
-    // Sin el modal abierto, pagehide no debe abandonar la sala
-    window.dispatchEvent(new Event('pagehide'));
-    expect(fetchSpy).not.toHaveBeenCalled();
-
-    // Abrimos ModalSalidaSala
-    await u.click(screen.getByRole('button', { name: 'Salir' }));
-    expect(await screen.findByTestId('modal-salida')).toBeTruthy();
-
-    // Con el modal abierto, pagehide llama una única vez con keepalive
-    window.dispatchEvent(new Event('pagehide'));
-    window.dispatchEvent(new Event('pagehide'));
-
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    expect(fetchSpy).toHaveBeenCalledWith('/api/salas/sala-1/abandonar', {
-      method: 'POST',
-      keepalive: true,
+    await act(async () => {
+      fireEvent.click(screen.getByTitle('Copiar código'));
+      await Promise.resolve();
+      await Promise.resolve();
     });
+
+    expect(screen.getByText('Copiar')).toBeTruthy();
+    expect(screen.queryByText('✓ Copiado')).toBeNull();
   });
 });

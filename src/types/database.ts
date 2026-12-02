@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -47,6 +47,7 @@ export type Database = {
           receptor_id: string
           solicitante_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           estado?: Database["public"]["Enums"]["estado_amistad"]
@@ -87,6 +88,7 @@ export type Database = {
           nombre: string
           url_guia: string | null
         }
+        ComputedFields: never
         Insert: {
           codigo: string
           created_at?: string
@@ -118,6 +120,7 @@ export type Database = {
           asignatura_id: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           asignatura_id: number
           user_id: string
@@ -149,6 +152,7 @@ export type Database = {
           perfil_id: string
           sala_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           perfil_id: string
@@ -187,6 +191,7 @@ export type Database = {
           tipo_mime: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -230,6 +235,7 @@ export type Database = {
           id: number
           nombre: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: never
@@ -253,6 +259,7 @@ export type Database = {
           tipo_metrica: string
           xp_recompensa: number
         }
+        ComputedFields: never
         Insert: {
           cantidad_requerida: number
           codigo: string
@@ -283,6 +290,7 @@ export type Database = {
           id: string
           sala_id: string
         }
+        ComputedFields: never
         Insert: {
           autor_id: string
           contenido: string
@@ -319,15 +327,16 @@ export type Database = {
           created_at: string
           id: string
           leida: boolean
-          payload: Json
+          payload: NonNullable<Json>
           tipo: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           leida?: boolean
-          payload?: Json
+          payload?: NonNullable<Json>
           tipo: string
           user_id: string
         }
@@ -335,7 +344,7 @@ export type Database = {
           created_at?: string
           id?: string
           leida?: boolean
-          payload?: Json
+          payload?: NonNullable<Json>
           tipo?: string
           user_id?: string
         }
@@ -356,6 +365,7 @@ export type Database = {
           rol: Database["public"]["Enums"]["rol_sala"]
           sala_id: string
         }
+        ComputedFields: never
         Insert: {
           joined_at?: string
           perfil_id: string
@@ -399,6 +409,7 @@ export type Database = {
           puntos_experiencia: number
           rol: Database["public"]["Enums"]["rol_usuario"]
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -437,19 +448,20 @@ export type Database = {
       }
       pizarras: {
         Row: {
-          estado_dibujo: Json
+          estado_dibujo: NonNullable<Json>
           id: string
           sala_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          estado_dibujo?: Json
+          estado_dibujo?: NonNullable<Json>
           id?: string
           sala_id: string
           updated_at?: string
         }
         Update: {
-          estado_dibujo?: Json
+          estado_dibujo?: NonNullable<Json>
           id?: string
           sala_id?: string
           updated_at?: string
@@ -477,6 +489,7 @@ export type Database = {
           segundos_transcurridos: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ciclo?: number
           en_marcha?: boolean
@@ -515,6 +528,7 @@ export type Database = {
         Row: {
           activa: boolean
           asignatura_id: number
+          codigo_acceso: string | null
           created_at: string
           creator_id: string
           descripcion: string | null
@@ -526,9 +540,11 @@ export type Database = {
           tipo: Database["public"]["Enums"]["tipo_sala"]
           verificada: boolean
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           asignatura_id: number
+          codigo_acceso?: string | null
           created_at?: string
           creator_id: string
           descripcion?: string | null
@@ -543,6 +559,7 @@ export type Database = {
         Update: {
           activa?: boolean
           asignatura_id?: number
+          codigo_acceso?: string | null
           created_at?: string
           creator_id?: string
           descripcion?: string | null
@@ -581,6 +598,7 @@ export type Database = {
           salida: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           entrada?: string
           id?: string
@@ -624,6 +642,7 @@ export type Database = {
           revisado_por: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           estado?: Database["public"]["Enums"]["estado_solicitud"]
@@ -661,6 +680,7 @@ export type Database = {
           obtenido_en: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           logro_id: number
           obtenido_en?: string
@@ -693,6 +713,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _expulsar_participante_interno: {
+        Args: { p_sala_id: string; p_usuario_id: string }
+        Returns: undefined
+      }
       configurar_pomodoro: {
         Args: {
           p_minutos_descanso_corto: number
@@ -727,6 +751,11 @@ export type Database = {
           id: string
         }[]
       }
+      latido_sesion: { Args: { p_sesion_id: string }; Returns: boolean }
+      limpiar_sesiones_inactivas: {
+        Args: { p_timeout_minutos?: number }
+        Returns: Json
+      }
       pausar_pomodoro: { Args: { p_sala_id: string }; Returns: undefined }
       salir_sala: { Args: { p_sala_id: string }; Returns: string }
       saltar_fase_pomodoro: { Args: { p_sala_id: string }; Returns: undefined }
@@ -734,6 +763,7 @@ export type Database = {
         Args: { p_password?: string; p_sala_id: string }
         Returns: undefined
       }
+      unirse_sala_por_codigo: { Args: { p_codigo: string }; Returns: Json }
     }
     Enums: {
       estado_amistad: "pendiente" | "aceptada" | "rechazada"

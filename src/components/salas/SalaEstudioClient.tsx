@@ -39,6 +39,7 @@ type Props = {
     asignatura: string;
     asignaturaId: number | null;
     creador: string;
+    codigoAcceso?: string | null;
   };
   nombreUsuario: string;
   esAdmin: boolean;
@@ -82,6 +83,7 @@ export default function SalaEstudioClient({
   const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
   const [resumenSalida, setResumenSalida] = useState<ResumenSesion | null>(null);
   const [participantes, setParticipantes] = useState<{ userId: string; nombre: string }[]>([]);
+  const [copiado, setCopiado] = useState(false);
   const abandonoEnviadoRef = useRef(false);
 
   useEffect(() => {
@@ -252,6 +254,29 @@ export default function SalaEstudioClient({
                 <span>
                   Sala {sala.tipo} · creada por @{sala.creador}
                 </span>
+
+                {esAdmin && sala.tipo === 'privada' && sala.codigoAcceso && (
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="text-xs text-muted-foreground">Código:</span>
+                  <span className="font-mono font-bold text-xs tracking-widest bg-muted px-2 py-0.5 rounded-lg border border-border text-foreground select-all">
+                    {sala.codigoAcceso}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(sala.codigoAcceso!);
+                        setCopiado(true);
+                        setTimeout(() => setCopiado(false), 2000);
+                      } catch {}
+                    }}
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                    title="Copiar código"
+                  >
+                    {copiado ? '✓ Copiado' : 'Copiar'}
+                  </button>
+                </div>
+              )}
               </div>
             </div>
           </div>

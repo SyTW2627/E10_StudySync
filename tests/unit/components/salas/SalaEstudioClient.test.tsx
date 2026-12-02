@@ -60,6 +60,7 @@ vi.mock('@/components/salas/ModalSalidaSala', () => ({
 
 let onPresenceSync: (() => void) | null = null;
 const presenceStateMock = vi.fn();
+const rpcMock = vi.fn();
 
 vi.mock('@/lib/supabase/client', () => {
   const canal = {
@@ -78,6 +79,7 @@ vi.mock('@/lib/supabase/client', () => {
     createClient: vi.fn(() => ({
       channel: vi.fn(() => canal),
       removeChannel: vi.fn(),
+      rpc: (...args: unknown[]) => rpcMock(...args),
     })),
   };
 });
@@ -111,8 +113,14 @@ beforeEach(() => {
   vi.clearAllMocks();
   onPresenceSync = null;
   presenceStateMock.mockReturnValue({});
+  rpcMock.mockResolvedValue({ data: true, error: null });
 });
-afterEach(cleanup);
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  cleanup();
+});
 
 describe('SalaEstudioClient', () => {
   it('registra la entrada al montar, muestra la información de la sala y cierra la sesión al salir', async () => {
@@ -254,6 +262,7 @@ describe('SalaEstudioClient', () => {
   });
 
   it('renderiza iniciales y desbordamiento al recibir sincronización de presencia', async () => {
+    iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-presencia' } });
     presenceStateMock.mockReturnValue({
       'u-1': [{ nombre: 'Ana García' }],
       'u-2': [{ nombre: 'Carlos López' }],

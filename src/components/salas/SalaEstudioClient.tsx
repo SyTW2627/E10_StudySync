@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft,
   Phone,
@@ -84,6 +84,7 @@ export default function SalaEstudioClient({
   const [resumenSalida, setResumenSalida] = useState<ResumenSesion | null>(null);
   const [participantes, setParticipantes] = useState<{ userId: string; nombre: string }[]>([]);
   const [copiado, setCopiado] = useState(false);
+  const abandonoEnviadoRef = useRef(false);
 
   useEffect(() => {
     let cancelado = false;
@@ -108,6 +109,34 @@ export default function SalaEstudioClient({
       cancelado = true;
     };
   }, [sala.id]);
+
+  useEffect(() => {
+    if (!sesionId || mostrarModalSalida) return;
+
+    const supabase = createClient();
+    const enviarLatido = async () => {
+      const { error } = await supabase.rpc('latido_sesion', {
+        p_sesion_id: sesionId,
+      });
+      if (error) {
+        console.error('Error en latido_sesion:', error);
+      }
+    };
+
+    const intervalo = setInterval(enviarLatido, 60_000);
+    const alCambiarVisibilidad = () => {
+      if (document.visibilityState === 'visible') {
+        void enviarLatido();
+      }
+    };
+
+    document.addEventListener('visibilitychange', alCambiarVisibilidad);
+
+    return () => {
+      clearInterval(intervalo);
+      document.removeEventListener('visibilitychange', alCambiarVisibilidad);
+    };
+  }, [sesionId, mostrarModalSalida]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -135,6 +164,22 @@ export default function SalaEstudioClient({
     };
   }, [sala.id, userId, nombreUsuario]);
 
+  useEffect(() => {
+    if (!mostrarModalSalida) return;
+
+    const alCerrarPestana = () => {
+      if (abandonoEnviadoRef.current) return;
+      abandonoEnviadoRef.current = true;
+      void fetch(`/api/salas/${sala.id}/abandonar`, {
+        method: 'POST',
+        keepalive: true,
+      });
+    };
+
+    window.addEventListener('pagehide', alCerrarPestana);
+    return () => window.removeEventListener('pagehide', alCerrarPestana);
+  }, [mostrarModalSalida, sala.id]);
+
   const manejarSalida = async () => {
     if (saliendo) return;
     setSaliendo(true);
@@ -157,6 +202,12 @@ export default function SalaEstudioClient({
   };
 
   const manejarConfirmarSalida = async (destino: string) => {
+    if (abandonoEnviadoRef.current) {
+      router.push(destino);
+      return;
+    }
+    abandonoEnviadoRef.current = true;
+
     try {
       const res = await abandonarSala(sala.id);
       if (res?.error) {

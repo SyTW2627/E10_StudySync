@@ -92,7 +92,7 @@ function calcularRestante(pom: PomodoroData): string {
   return `${min}:${seg}`;
 }
 
-export function RoomCard({ sala, indice }: { sala: SalaExplorar; indice?: number }) {
+export function RoomCard({ sala }: { sala: SalaExplorar }) {
   const router = useRouter();
   const pom = getPom(sala);
   const numParticipantes = getCount(sala);
@@ -104,12 +104,7 @@ export function RoomCard({ sala, indice }: { sala: SalaExplorar; indice?: number
     ? "estudiando"
     : "descanso";
 
-  const headerClass =
-    indice !== undefined
-      ? indice % 2 === 0
-        ? "bg-primary text-primary-foreground"
-        : "bg-accent text-accent-foreground"
-      : `bg-gradient-to-br ${gradiente(sala.asignatura_id)}`;
+  const headerClass = `bg-gradient-to-br ${gradiente(sala.asignatura_id)}`;
 
   return (
     <div

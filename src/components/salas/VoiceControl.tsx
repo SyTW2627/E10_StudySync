@@ -11,6 +11,7 @@ import {
 } from '@livekit/components-react';
 import { ConnectionState, MediaDeviceFailure } from 'livekit-client';
 import { AlertCircle, Loader2, Mic, MicOff, Phone, PhoneOff, Volume2, X } from 'lucide-react';
+import { reproducirSonidoVoz } from '@/lib/salas/sonidos-voz';
 
 interface SesionVoz {
   token: string;
@@ -72,6 +73,7 @@ function BarraVozActiva({
     if (!microfonoPermitido) {
       if (estado === ConnectionState.Connected && isMicrophoneEnabled) {
         void localParticipant.setMicrophoneEnabled(false).catch(() => {});
+        reproducirSonidoVoz('micro_off');
         onAviso('Fase de estudio: micrófono silenciado hasta el descanso.');
       }
     } else {
@@ -94,8 +96,10 @@ function BarraVozActiva({
 
     setCambiandoMicro(true);
     onAviso(null);
+    const nuevoEstado = !isMicrophoneEnabled;
     try {
-      await localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled);
+      await localParticipant.setMicrophoneEnabled(nuevoEstado);
+      reproducirSonidoVoz(nuevoEstado ? 'micro_on' : 'micro_off');
     } catch (err) {
       const error = err instanceof Error ? err : new Error(String(err));
       if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
@@ -231,6 +235,7 @@ export default function ControlesVoz({
 
       if (!controller.signal.aborted) {
         setSesionVoz({ token: body.token, url: body.url });
+        reproducirSonidoVoz('unirse');
         if (!microfonoPermitido) {
           setAviso('Fase de estudio: estás en modo escucha hasta el descanso.');
         }
@@ -246,6 +251,7 @@ export default function ControlesVoz({
   };
 
   const colgar = () => {
+    reproducirSonidoVoz('salir');
     setSesionVoz(null);
     setAviso(null);
   };

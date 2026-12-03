@@ -329,4 +329,48 @@ describe('ControlesVoz', () => {
         .disabled
     ).toBe(true);
   });
+
+  it('bloquea y silencia automáticamente el micrófono cuando microfonoPermitido es false', async () => {
+    const u = userEvent.setup();
+    micActivoMock = false;
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ token: 'tok-123', url: 'wss://demo.livekit.cloud' }),
+        { status: 200 }
+      )
+    );
+
+    const { rerender } = render(
+      <ControlesVoz salaId="sala-1" microfonoPermitido={false} />
+    );
+
+    await u.click(screen.getByRole('button', { name: 'Unirse a la llamada de voz' }));
+    await screen.findByTestId('livekit-room');
+
+    expect(ultimasPropsRoom).toMatchObject({ audio: false });
+    const btnMicro = screen.getByRole('button', {
+      name: 'Micrófono disponible solo en descansos',
+    }) as HTMLButtonElement;
+    expect(btnMicro.disabled).toBe(true);
+    expect(screen.getByRole('alert').textContent).toContain('modo escucha hasta el descanso');
+
+    // Al pasar a descanso se habilita el botón y desaparece el aviso de estudio
+    rerender(<ControlesVoz salaId="sala-1" microfonoPermitido={true} />);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(
+      (screen.getByRole('button', { name: 'Activar micrófono' }) as HTMLButtonElement).disabled
+    ).toBe(false);
+
+    // Simulamos que el usuario enciende el micro durante el descanso
+    micActivoMock = true;
+    rerender(<ControlesVoz salaId="sala-1" microfonoPermitido={true} />);
+
+    // Al volver a estudio con el micro encendido, lo apaga automáticamente
+    rerender(<ControlesVoz salaId="sala-1" microfonoPermitido={false} />);
+    await waitFor(() =>
+      expect(setMicrophoneEnabledMock).toHaveBeenCalledWith(false)
+    );
+    expect(screen.getByRole('alert').textContent).toContain('micrófono silenciado');
+  });
 });

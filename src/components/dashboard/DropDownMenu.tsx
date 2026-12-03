@@ -4,6 +4,9 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
+import ModalInvitarAmigo, {
+  type SolicitudEnviadaInfo,
+} from '@/components/dashboard/ModalInvitarAmigo';
 import {
   Settings,
   LogOut,
@@ -75,6 +78,7 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
   const [amigos, setAmigos] = useState<Amigo[]>([]);
   const [miPerfil, setMiPerfil] = useState<MiPerfilInfo | null>(null);
   const [cargando, setCargando] = useState(true);
+  const [modalInvitarAbierto, setModalInvitarAbierto] = useState(false);
 
   useEffect(() => {
     let cancelado = false;
@@ -252,6 +256,30 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
         setAmigos(amigosPrevios);
       }
     }
+  };
+
+  const registrarSolicitudEnviada = (receptor: SolicitudEnviadaInfo) => {
+    setAmigos((prev) => {
+      const existe = prev.some((a) => a.id === receptor.id);
+      if (existe) {
+        return prev.map((a) =>
+          a.id === receptor.id
+            ? { ...a, estado_amistad: 'pendiente', es_solicitante: true }
+            : a
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: receptor.id,
+          nombre: receptor.nombre,
+          avatar_url: receptor.avatar_url,
+          estado_amistad: 'pendiente',
+          es_solicitante: true,
+          estudiando_ahora: false,
+        },
+      ];
+    });
   };
 
   const amigosAceptados = amigos.filter((a) => a.estado_amistad === 'aceptada');
@@ -450,7 +478,11 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
             ))}
           </div>
 
-          <button className="w-full mt-5 py-2 bg-accent/10 text-accent font-semibold rounded-lg text-sm hover:bg-accent/20 transition-colors cursor-pointer">
+          <button
+            type="button"
+            onClick={() => setModalInvitarAbierto(true)}
+            className="w-full mt-5 py-2 bg-accent/10 text-accent font-semibold rounded-lg text-sm hover:bg-accent/20 transition-colors cursor-pointer"
+          >
             Invitar a amigos
           </button>
         </div>
@@ -472,6 +504,12 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
           </button>
         </div>
       </div>
+
+      <ModalInvitarAmigo
+        abierto={modalInvitarAbierto}
+        onCerrar={() => setModalInvitarAbierto(false)}
+        onSolicitudEnviada={registrarSolicitudEnviada}
+      />
     </>
   );
 }

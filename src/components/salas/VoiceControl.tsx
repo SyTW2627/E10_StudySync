@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import {
   LiveKitRoom,
   RoomAudioRenderer,
@@ -11,6 +11,7 @@ import {
 } from '@livekit/components-react';
 import { ConnectionState, MediaDeviceFailure } from 'livekit-client';
 import { AlertCircle, Loader2, Mic, MicOff, Phone, PhoneOff, Volume2, X } from 'lucide-react';
+import { reproducirSonidoVoz } from '@/lib/salas/sonidos-voz';
 
 interface SesionVoz {
   token: string;
@@ -21,6 +22,8 @@ interface ControlesVozProps {
   salaId: string;
   /** Cuando pasa a true (ej. al abrir ModalSalidaSala), cuelga y deshabilita la llamada */
   desactivar?: boolean;
+  /** Solo permite activar el micrófono durante fases de descanso */
+  microfonoPermitido?: boolean;
 }
 
 function esErrorDeDispositivo(error: Error): boolean {
@@ -50,15 +53,33 @@ function mensajeFalloMicrofono(failure?: MediaDeviceFailure): string {
 }
 
 interface BarraVozActivaProps {
+  microfonoPermitido: boolean;
   onColgar: () => void;
-  onAviso: (mensaje: string | null) => void;
+  onAviso: Dispatch<SetStateAction<string | null>>;
 }
 
-function BarraVozActiva({ onColgar, onAviso }: BarraVozActivaProps) {
+function BarraVozActiva({
+  microfonoPermitido,
+  onColgar,
+  onAviso,
+}: BarraVozActivaProps) {
   const estado = useConnectionState();
   const participantes = useParticipants();
   const { isMicrophoneEnabled, localParticipant } = useLocalParticipant();
   const [cambiandoMicro, setCambiandoMicro] = useState(false);
+
+  // Silencia automáticamente el micrófono si termina el descanso y empieza el estudio
+  useEffect(() => {
+    if (!microfonoPermitido) {
+      if (estado === ConnectionState.Connected && isMicrophoneEnabled) {
+        void localParticipant.setMicrophoneEnabled(false).catch(() => {});
+        reproducirSonidoVoz('micro_off');
+        onAviso('Fase de estudio: micrófono silenciado hasta el descanso.');
+      }
+    } else {
+      onAviso((prev) => (prev?.startsWith('Fase de estudio:') ? null : prev));
+    }
+  }, [microfonoPermitido, estado, isMicrophoneEnabled, localParticipant, onAviso]);
 
   const conectados = participantes.length;
   const hablando = participantes.filter((p) => p.isSpeaking);
@@ -68,10 +89,17 @@ function BarraVozActiva({ onColgar, onAviso }: BarraVozActivaProps) {
 
   const alternarMicrofono = async () => {
     if (cambiandoMicro) return;
+    if (!microfonoPermitido) {
+      onAviso('Los micrófonos solo están habilitados durante los descansos.');
+      return;
+    }
+
     setCambiandoMicro(true);
     onAviso(null);
+    const nuevoEstado = !isMicrophoneEnabled;
     try {
-      await localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled);
+      await localParticipant.setMicrophoneEnabled(nuevoEstado);
+      reproducirSonidoVoz(nuevoEstado ? 'micro_on' : 'micro_off');
     } catch (err) {
       const error = err instanceof Error ? err : new Error(String(err));
       if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
@@ -88,6 +116,12 @@ function BarraVozActiva({ onColgar, onAviso }: BarraVozActivaProps) {
 
   const estaConectando =
     estado === ConnectionState.Connecting || estado === ConnectionState.Reconnecting;
+
+  const tituloMicro = !microfonoPermitido
+    ? 'Micrófono disponible solo en descansos'
+    : isMicrophoneEnabled
+      ? 'Silenciar micrófono'
+      : 'Activar micrófono';
 
   return (
     <div className="flex items-center gap-1.5 px-2 py-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10">
@@ -120,17 +154,21 @@ function BarraVozActiva({ onColgar, onAviso }: BarraVozActivaProps) {
       <button
         type="button"
         onClick={alternarMicrofono}
-        disabled={cambiandoMicro || estaConectando}
-        className={`p-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50 ${
-          isMicrophoneEnabled
+        disabled={cambiandoMicro || estaConectando || !microfonoPermitido}
+        className={`p-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+          isMicrophoneEnabled && microfonoPermitido
             ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30'
             : 'bg-muted text-muted-foreground hover:text-foreground'
         }`}
-        title={isMicrophoneEnabled ? 'Silenciar micrófono' : 'Activar micrófono'}
-        aria-label={isMicrophoneEnabled ? 'Silenciar micrófono' : 'Activar micrófono'}
-        aria-pressed={isMicrophoneEnabled}
+        title={tituloMicro}
+        aria-label={tituloMicro}
+        aria-pressed={isMicrophoneEnabled && microfonoPermitido}
       >
-        {isMicrophoneEnabled ? <Mic className="w-3.5 h-3.5" /> : <MicOff className="w-3.5 h-3.5" />}
+        {isMicrophoneEnabled && microfonoPermitido ? (
+          <Mic className="w-3.5 h-3.5" />
+        ) : (
+          <MicOff className="w-3.5 h-3.5" />
+        )}
       </button>
 
       <button
@@ -146,7 +184,11 @@ function BarraVozActiva({ onColgar, onAviso }: BarraVozActivaProps) {
   );
 }
 
-export default function ControlesVoz({ salaId, desactivar = false }: ControlesVozProps) {
+export default function ControlesVoz({
+  salaId,
+  desactivar = false,
+  microfonoPermitido = true,
+}: ControlesVozProps) {
   const [sesionVoz, setSesionVoz] = useState<SesionVoz | null>(null);
   const [cargando, setCargando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -193,6 +235,10 @@ export default function ControlesVoz({ salaId, desactivar = false }: ControlesVo
 
       if (!controller.signal.aborted) {
         setSesionVoz({ token: body.token, url: body.url });
+        reproducirSonidoVoz('unirse');
+        if (!microfonoPermitido) {
+          setAviso('Fase de estudio: estás en modo escucha hasta el descanso.');
+        }
       }
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return;
@@ -205,6 +251,7 @@ export default function ControlesVoz({ salaId, desactivar = false }: ControlesVo
   };
 
   const colgar = () => {
+    reproducirSonidoVoz('salir');
     setSesionVoz(null);
     setAviso(null);
   };
@@ -216,7 +263,7 @@ export default function ControlesVoz({ salaId, desactivar = false }: ControlesVo
           token={sesionVoz.token}
           serverUrl={sesionVoz.url}
           connect={true}
-          audio={true}
+          audio={microfonoPermitido}
           video={false}
           className="flex items-center"
           onDisconnected={() => setSesionVoz(null)}
@@ -231,7 +278,11 @@ export default function ControlesVoz({ salaId, desactivar = false }: ControlesVo
           }}
         >
           <RoomAudioRenderer />
-          <BarraVozActiva onColgar={colgar} onAviso={setAviso} />
+          <BarraVozActiva
+            microfonoPermitido={microfonoPermitido}
+            onColgar={colgar}
+            onAviso={setAviso}
+          />
         </LiveKitRoom>
       ) : (
         <button

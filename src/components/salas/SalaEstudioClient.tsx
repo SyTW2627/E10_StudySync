@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft,
-  Phone,
   LogOut,
 } from 'lucide-react';
 import {
@@ -16,7 +15,7 @@ import {
 } from '@/lib/salas/sesiones-actions';
 import type { FicheroSala } from '@/lib/ficheros/ficheros-service';
 import ModalSalidaSala from './ModalSalidaSala';
-import { PomodoroEstado } from '@/lib/salas/pomodoro-actions';
+import { type FasePomodoro, type PomodoroEstado } from '@/lib/salas/pomodoro-actions';
 import PomodoroTimer from './PomodoroTimer';
 import ChatSala from './ChatSala';
 import ReproductorMusica from './ReproductorMusica';
@@ -84,7 +83,11 @@ export default function SalaEstudioClient({
   const [resumenSalida, setResumenSalida] = useState<ResumenSesion | null>(null);
   const [participantes, setParticipantes] = useState<{ userId: string; nombre: string }[]>([]);
   const [copiado, setCopiado] = useState(false);
+  const [fasePomodoro, setFasePomodoro] = useState<FasePomodoro>(pomodoroInicial.fase);
   const abandonoEnviadoRef = useRef(false);
+
+  const microfonoPermitido =
+    fasePomodoro === 'descanso_corto' || fasePomodoro === 'descanso_largo';
 
   useEffect(() => {
     let cancelado = false;
@@ -256,27 +259,27 @@ export default function SalaEstudioClient({
                 </span>
 
                 {esAdmin && sala.tipo === 'privada' && sala.codigoAcceso && (
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-xs text-muted-foreground">Código:</span>
-                  <span className="font-mono font-bold text-xs tracking-widest bg-muted px-2 py-0.5 rounded-lg border border-border text-foreground select-all">
-                    {sala.codigoAcceso}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(sala.codigoAcceso!);
-                        setCopiado(true);
-                        setTimeout(() => setCopiado(false), 2000);
-                      } catch {}
-                    }}
-                    className="text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                    title="Copiar código"
-                  >
-                    {copiado ? '✓ Copiado' : 'Copiar'}
-                  </button>
-                </div>
-              )}
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-xs text-muted-foreground">Código:</span>
+                    <span className="font-mono font-bold text-xs tracking-widest bg-muted px-2 py-0.5 rounded-lg border border-border text-foreground select-all">
+                      {sala.codigoAcceso}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(sala.codigoAcceso!);
+                          setCopiado(true);
+                          setTimeout(() => setCopiado(false), 2000);
+                        } catch {}
+                      }}
+                      className="text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                      title="Copiar código"
+                    >
+                      {copiado ? '✓ Copiado' : 'Copiar'}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -311,6 +314,7 @@ export default function SalaEstudioClient({
             <VoiceControl
               salaId={sala.id}
               desactivar={mostrarModalSalida || saliendo}
+              microfonoPermitido={microfonoPermitido}
             />
             <button
               onClick={manejarSalida}
@@ -326,7 +330,7 @@ export default function SalaEstudioClient({
           </div>
         </header>
 
-        {/* Pizarra Colaborativa — card en dark mode, canvas siempre claro */}
+        {/* Pizarra Colaborativa */}
         <section className="flex-1 flex flex-col bg-card rounded-2xl border border-border shadow-sm p-4 min-h-0">
           <div className="flex items-center gap-3 mb-3 shrink-0">
             <h2 className="text-sm font-bold text-foreground">
@@ -364,6 +368,7 @@ export default function SalaEstudioClient({
           pomodoroInicial={pomodoroInicial}
           esAdmin={esAdmin}
           nombreAdmin={sala.creador}
+          onFaseChange={setFasePomodoro}
         />
 
         <ReproductorMusica />

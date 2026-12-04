@@ -131,7 +131,7 @@ export default function Header() {
             StudySync
           </div>
   
-          <nav className="hidden md:flex items-center gap-2 text-sm font-medium text-muted-foreground">
+          <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-2 text-sm font-medium text-muted-foreground">
             {navLinks.map((link) => {
               const isActive = pathname === link.href;
               return (
@@ -152,16 +152,21 @@ export default function Header() {
         </div>
   
         <div className="flex items-center gap-4">
-          <div className="relative p-2 cursor-pointer text-foreground">
-            <Bell className="w-5 h-5" />
-            <span className="absolute top-0 right-0 w-4 h-4 bg-accent text-accent-foreground text-[10px] font-bold flex items-center justify-center rounded-full border-2 border-background">
-              3
-            </span>
-          </div>
-  
+          <NotificacionesDropdown
+            abierto={isNotificationsOpen}
+            onToggle={() => {
+              setIsNotificationsOpen((prev) => !prev);
+              setIsProfileOpen(false);
+            }}
+            onCerrar={() => setIsNotificationsOpen(false)}
+          />
+
           {/* BOTÓN DEL PERFIL DINÁMICO */}
           <div
-            onClick={() => setIsProfileOpen(!isProfileOpen)}
+            onClick={() => {
+              setIsProfileOpen((prev) => !prev);
+              setIsNotificationsOpen(false);
+            }}
             className="flex items-center gap-3 border border-border rounded-full py-1.5 px-3 cursor-pointer hover:bg-muted/50 transition-colors"
           >
             <Menu className="w-4 h-4 text-muted-foreground" />
@@ -198,7 +203,7 @@ export default function Header() {
       </div>
 
       {/* Navegación móvil: barra con scroll horizontal bajo la cabecera */}
-      <nav className="md:hidden flex items-center gap-1 overflow-x-auto px-4 pb-3 -mt-1 text-sm font-medium text-muted-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <nav aria-label="Navegación móvil" className="md:hidden flex items-center gap-1 overflow-x-auto px-4 pb-3 -mt-1 text-sm font-medium text-muted-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {navLinks.map((link) => {
           const isActive = pathname === link.href;
           return (

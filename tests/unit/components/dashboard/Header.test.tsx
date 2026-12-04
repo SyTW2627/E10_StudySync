@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -82,10 +82,14 @@ describe('Header', () => {
     render(<Header />);
     expect(screen.getByAltText('StudySync Logo').getAttribute('src')).toBe('/brand/logo.svg');
     expect(screen.getByText('StudySync')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Inicio' }).getAttribute('href')).toBe('/');
-    expect(screen.getByRole('link', { name: 'Explorar salas' }).getAttribute('href')).toBe('/explore-rooms');
-    expect(screen.getByRole('link', { name: 'Historial' }).getAttribute('href')).toBe('/history');
-    expect(screen.getByRole('link', { name: 'Logros' }).getAttribute('href')).toBe('/logros');
+    // Los mismos enlaces en la barra de escritorio y en la de móvil
+    for (const nombreNav of ['Navegación principal', 'Navegación móvil']) {
+      const nav = within(screen.getByRole('navigation', { name: nombreNav }));
+      expect(nav.getByRole('link', { name: 'Inicio' }).getAttribute('href')).toBe('/');
+      expect(nav.getByRole('link', { name: 'Explorar salas' }).getAttribute('href')).toBe('/explore-rooms');
+      expect(nav.getByRole('link', { name: 'Historial' }).getAttribute('href')).toBe('/history');
+      expect(nav.getByRole('link', { name: 'Logros' }).getAttribute('href')).toBe('/logros');
+    }
     expect(screen.getByRole('button', { name: 'Notificaciones' })).toBeTruthy();
     expect(screen.queryByText('3')).toBeNull();
   });
@@ -93,8 +97,17 @@ describe('Header', () => {
   it('resalta solo el enlace de la página actual', () => {
     ruta = '/logros';
     render(<Header />);
-    expect(screen.getByRole('link', { name: 'Logros' }).className).toContain('bg-purple-100');
-    expect(screen.getByRole('link', { name: 'Inicio' }).className).not.toContain('bg-purple-100');
+    for (const nombreNav of ['Navegación principal', 'Navegación móvil']) {
+      const nav = within(screen.getByRole('navigation', { name: nombreNav }));
+      expect(nav.getByRole('link', { name: 'Logros' }).className).toContain('bg-purple-100');
+      expect(nav.getByRole('link', { name: 'Inicio' }).className).not.toContain('bg-purple-100');
+    }
+  });
+
+  it('la barra móvil solo se muestra por debajo de md y la de escritorio a partir de md', () => {
+    render(<Header />);
+    expect(screen.getByRole('navigation', { name: 'Navegación móvil' }).className).toContain('md:hidden');
+    expect(screen.getByRole('navigation', { name: 'Navegación principal' }).className).toMatch(/hidden md:flex/);
   });
 
   it('mientras carga muestra el esqueleto y aún no hay nombre de usuario', () => {

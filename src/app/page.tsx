@@ -32,7 +32,7 @@ export default async function DashboardPage() {
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto p-6 lg:px-8 mt-4">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:p-6 lg:px-8 mt-2 sm:mt-4">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-8">
           <h1 className="text-4xl font-extrabold text-primary max-w-2xl leading-tight">
             Encuentra tu sala y empieza a{' '}

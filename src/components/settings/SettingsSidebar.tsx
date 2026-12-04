@@ -43,14 +43,14 @@ export default function SettingsSidebar({ onNavigate }: Props) {
 
   return (
     <>
-      <aside className="w-64 shrink-0 sticky top-24 self-start">
-        <nav className="space-y-0.5">
+      <aside className="contents lg:block lg:w-64 lg:shrink-0 lg:sticky lg:top-24 lg:self-start">
+        <nav className="flex gap-1 overflow-x-auto -mx-4 px-4 sm:-mx-6 sm:px-6 pb-1 lg:block lg:overflow-visible lg:mx-0 lg:px-0 lg:pb-0 lg:space-y-0.5">
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               onClick={() => handleNav(id)}
               className={cn(
-                'flex items-center gap-3 w-full px-4 py-2.5 rounded-lg text-sm font-medium transition-colors text-left',
+                'flex items-center gap-2 lg:gap-3 shrink-0 whitespace-nowrap lg:w-full px-3 lg:px-4 py-2 lg:py-2.5 rounded-lg text-sm font-medium transition-colors text-left',
                 active === id
                   ? 'bg-accent/15 text-accent'
                   : 'text-foreground hover:bg-muted',
@@ -65,7 +65,7 @@ export default function SettingsSidebar({ onNavigate }: Props) {
 
           <button
             onClick={handleSignOut}
-            className="flex items-center gap-3 w-full px-4 py-2.5 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors text-left mt-1"
+            className="flex items-center gap-2 lg:gap-3 shrink-0 whitespace-nowrap lg:w-full px-3 lg:px-4 py-2 lg:py-2.5 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors text-left lg:mt-1"
           >
             <LogOut className="h-4 w-4" />
             Cerrar sesión
@@ -73,7 +73,7 @@ export default function SettingsSidebar({ onNavigate }: Props) {
         </nav>
 
         {/* Eliminar cuenta */}
-        <div className="mt-5 rounded-xl border-2 border-dashed border-destructive/40 p-4">
+        <div className="order-2 lg:order-none lg:mt-5 rounded-xl border-2 border-dashed border-destructive/40 p-4">
           <p className="text-xs font-semibold text-destructive mb-1">Eliminar cuenta</p>
           <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
             Se borrarán tu historial, tus logros y las salas que hayas creado.

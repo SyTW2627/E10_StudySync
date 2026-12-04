@@ -256,8 +256,8 @@ export default async function ProfilePage() {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <div className="max-w-6xl mx-auto px-6 py-6">
-        <div className="flex gap-5 items-start">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+        <div className="flex flex-col lg:flex-row gap-5 lg:items-start">
           <ProfileSidebar profile={profile} />
           <ProfileContent
             actividad={actividad}

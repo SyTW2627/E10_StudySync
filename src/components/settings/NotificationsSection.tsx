@@ -44,7 +44,7 @@ export default function NotificationsSection() {
   }
 
   return (
-    <div className="rounded-2xl bg-card border border-border p-6 h-full">
+    <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 h-full">
       <h2 className="text-lg font-semibold mb-5">Notificaciones</h2>
 
       <div className="space-y-5">

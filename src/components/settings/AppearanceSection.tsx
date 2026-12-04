@@ -47,7 +47,7 @@ export default function AppearanceSection() {
   }
 
   return (
-    <div className="rounded-2xl bg-card border border-border p-6 h-full">
+    <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 h-full">
       <h2 className="text-lg font-semibold mb-5">Apariencia</h2>
 
       <div className="space-y-5">
@@ -64,7 +64,7 @@ export default function AppearanceSection() {
                 key={value}
                 onClick={() => handleTheme(value)}
                 className={cn(
-                  'flex flex-col items-center gap-2 rounded-xl border-2 p-4 text-sm font-medium transition-colors',
+                  'flex flex-col items-center gap-2 rounded-xl border-2 p-3 sm:p-4 text-sm font-medium transition-colors',
                   theme === value
                     ? 'border-accent bg-accent/10 text-accent'
                     : 'border-border bg-background text-muted-foreground hover:border-accent/40 hover:text-foreground',

@@ -59,8 +59,8 @@ export default function AccountSection({ profile, email, grados }: Props) {
   }
 
   return (
-    <div className="rounded-2xl bg-card border border-border p-6">
-      <div className="flex items-center justify-between mb-6">
+    <div className="rounded-2xl bg-card border border-border p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h2 className="text-lg font-semibold">Cuenta</h2>
         <div className="flex gap-2">
           {isDirty && (
@@ -108,7 +108,7 @@ export default function AccountSection({ profile, email, grados }: Props) {
             <SelectTrigger>
               <SelectValue placeholder="Selecciona tu grado" />
             </SelectTrigger>
-            <SelectContent className="min-w-[320px]">
+            <SelectContent className="min-w-[min(320px,calc(100vw-2rem))]">
               {grados.map((g) => (
                 <SelectItem key={g.id} value={g.nombre}>
                   {g.nombre}

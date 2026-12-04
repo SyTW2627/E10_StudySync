@@ -34,7 +34,7 @@ export default function StudySection() {
   }
 
   return (
-    <div className="rounded-2xl bg-card border border-border p-6 h-full">
+    <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 h-full">
       <h2 className="text-lg font-semibold mb-5">Estudio y Pomodoro</h2>
 
       <div className="space-y-5">
@@ -90,7 +90,7 @@ function Row({
 }) {
   return (
     <div className="flex items-start justify-between gap-4">
-      <div>
+      <div className="min-w-0">
         <p className="text-sm font-medium">{label}</p>
         <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
       </div>

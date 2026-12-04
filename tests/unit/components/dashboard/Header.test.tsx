@@ -8,7 +8,11 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 vi.mock('next/link', () => ({
-  default: ({ href, children, ...r }: { href: string; children: React.ReactNode }) => <a href={href} {...r}>{children}</a>,
+  default: ({ href, children, ...r }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...r}>
+      {children}
+    </a>
+  ),
 }));
 vi.mock('next/image', () => ({
   default: ({ alt, src }: { alt: string; src: string }) => <img alt={alt} src={src} />,
@@ -30,11 +34,26 @@ let tablas: Record<string, Resp>;
 
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
-    auth: { getUser: async () => ({ data: { user: usuario } }) },
+    auth: {
+      getUser: async () => ({ data: { user: usuario } }),
+      getSession: async () => ({ data: { session: null } }),
+    },
+    realtime: { setAuth: vi.fn() },
+    channel: () => ({
+      on() {
+        return this;
+      },
+      subscribe() {
+        return this;
+      },
+    }),
+    removeChannel: vi.fn(),
     from: (tabla: string) => {
       const r = tablas[tabla] ?? { data: null };
       const q: Record<string, unknown> = {};
-      for (const m of ['select', 'eq', 'or', 'in', 'is']) q[m] = () => q;
+      for (const m of ['select', 'eq', 'or', 'in', 'is', 'order', 'limit']) {
+        q[m] = () => q;
+      }
       q.maybeSingle = () => Promise.resolve(r);
       q.then = (ok: (v: unknown) => unknown) => Promise.resolve(r).then(ok);
       return q;
@@ -45,6 +64,7 @@ vi.mock('@/lib/supabase/client', () => ({
 import Header from '@/components/dashboard/Header';
 
 beforeEach(() => {
+  localStorage.clear();
   ruta = '/';
   usuario = { id: 'u1', email: 'ana.perez@correo.es' };
   tablas = {
@@ -53,6 +73,7 @@ beforeEach(() => {
     logros: { data: [] },
     amistades: { data: [] },
     participantes: { count: 0 },
+    notificaciones: { data: [] },
   };
 });
 
@@ -65,7 +86,8 @@ describe('Header', () => {
     expect(screen.getByRole('link', { name: 'Explorar salas' }).getAttribute('href')).toBe('/explore-rooms');
     expect(screen.getByRole('link', { name: 'Historial' }).getAttribute('href')).toBe('/history');
     expect(screen.getByRole('link', { name: 'Logros' }).getAttribute('href')).toBe('/logros');
-    expect(screen.getByText('3')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Notificaciones' })).toBeTruthy();
+    expect(screen.queryByText('3')).toBeNull();
   });
 
   it('resalta solo el enlace de la página actual', () => {
@@ -117,10 +139,12 @@ describe('Header', () => {
   });
 
   it('cuenta los amigos en línea y usa el singular con uno solo', async () => {
-    tablas.amistades = { data: [
-      { solicitante_id: 'u1', receptor_id: 'a1' },
-      { solicitante_id: 'a2', receptor_id: 'u1' },
-    ] };
+    tablas.amistades = {
+      data: [
+        { solicitante_id: 'u1', receptor_id: 'a1' },
+        { solicitante_id: 'a2', receptor_id: 'u1' },
+      ],
+    };
     tablas.participantes = { count: 1 };
     render(<Header />);
     expect(await screen.findByText(/1 amigo en línea/)).toBeTruthy();

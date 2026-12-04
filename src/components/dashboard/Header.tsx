@@ -111,82 +111,104 @@ export default function Header() {
   ];
 
   return (
-    <header className="flex items-center justify-between border-b border-border px-6 py-4 bg-background relative z-50">
-      <div className="flex items-center gap-8">
-        <div className="flex items-center gap-2 font-bold text-xl text-primary">
-          <Image
-            src="/brand/logo.svg"
-            alt="StudySync Logo"
-            width={24}
-            height={24}
-          />
-          StudySync
+    <header className="border-b border-border bg-background relative z-50">
+      <div className="flex items-center justify-between px-4 sm:px-6 py-4">
+        <div className="flex items-center gap-8">
+          <div className="flex items-center gap-2 font-bold text-xl text-primary">
+            <Image
+              src="/brand/logo.svg"
+              alt="StudySync Logo"
+              width={24}
+              height={24}
+            />
+            StudySync
+          </div>
+  
+          <nav className="hidden md:flex items-center gap-2 text-sm font-medium text-muted-foreground">
+            {navLinks.map((link) => {
+              const isActive = pathname === link.href;
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className={`px-3 py-1.5 transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'bg-purple-100 text-purple-700 rounded-full font-bold'
+                      : 'hover:text-primary'
+                  }`}
+                >
+                  {link.name}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
-
-        <nav className="hidden md:flex items-center gap-2 text-sm font-medium text-muted-foreground">
-          {navLinks.map((link) => {
-            const isActive = pathname === link.href;
-            return (
-              <Link
-                key={link.name}
-                href={link.href}
-                className={`px-3 py-1.5 transition-colors whitespace-nowrap ${
-                  isActive
-                    ? 'bg-purple-100 text-purple-700 rounded-full font-bold'
-                    : 'hover:text-primary'
-                }`}
-              >
-                {link.name}
-              </Link>
-            );
-          })}
-        </nav>
+  
+        <div className="flex items-center gap-4">
+          <div className="relative p-2 cursor-pointer text-foreground">
+            <Bell className="w-5 h-5" />
+            <span className="absolute top-0 right-0 w-4 h-4 bg-accent text-accent-foreground text-[10px] font-bold flex items-center justify-center rounded-full border-2 border-background">
+              3
+            </span>
+          </div>
+  
+          {/* BOTÓN DEL PERFIL DINÁMICO */}
+          <div
+            onClick={() => setIsProfileOpen(!isProfileOpen)}
+            className="flex items-center gap-3 border border-border rounded-full py-1.5 px-3 cursor-pointer hover:bg-muted/50 transition-colors"
+          >
+            <Menu className="w-4 h-4 text-muted-foreground" />
+            
+            {infoUsuario ? (
+              <>
+                <div className="flex flex-col hidden sm:flex">
+                  <span className="text-sm font-bold text-primary leading-none">
+                    @{infoUsuario.nombre}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground mt-0.5">
+                    Nivel {infoUsuario.nivel} · {infoUsuario.amigosOnline} {infoUsuario.amigosOnline === 1 ? 'amigo' : 'amigos'} en línea
+                  </span>
+                </div>
+                <Avatar className="w-7 h-7">
+                  <AvatarImage src={infoUsuario.avatar_url || ""} alt={`@${infoUsuario.nombre}`} />
+                  <AvatarFallback className="bg-secondary text-secondary-foreground text-xs font-bold">
+                    {infoUsuario.iniciales}
+                  </AvatarFallback>
+                </Avatar>
+              </>
+            ) : (
+              // Placeholder mientras carga
+              <div className="flex items-center gap-3">
+                <div className="flex flex-col hidden sm:flex space-y-1">
+                  <div className="h-3 w-16 bg-muted rounded animate-pulse"></div>
+                  <div className="h-2 w-24 bg-muted rounded animate-pulse"></div>
+                </div>
+                <div className="w-7 h-7 bg-muted rounded-full animate-pulse"></div>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="relative p-2 cursor-pointer text-foreground">
-          <Bell className="w-5 h-5" />
-          <span className="absolute top-0 right-0 w-4 h-4 bg-accent text-accent-foreground text-[10px] font-bold flex items-center justify-center rounded-full border-2 border-background">
-            3
-          </span>
-        </div>
-
-        {/* BOTÓN DEL PERFIL DINÁMICO */}
-        <div
-          onClick={() => setIsProfileOpen(!isProfileOpen)}
-          className="flex items-center gap-3 border border-border rounded-full py-1.5 px-3 cursor-pointer hover:bg-muted/50 transition-colors"
-        >
-          <Menu className="w-4 h-4 text-muted-foreground" />
-          
-          {infoUsuario ? (
-            <>
-              <div className="flex flex-col hidden sm:flex">
-                <span className="text-sm font-bold text-primary leading-none">
-                  @{infoUsuario.nombre}
-                </span>
-                <span className="text-[10px] text-muted-foreground mt-0.5">
-                  Nivel {infoUsuario.nivel} · {infoUsuario.amigosOnline} {infoUsuario.amigosOnline === 1 ? 'amigo' : 'amigos'} en línea
-                </span>
-              </div>
-              <Avatar className="w-7 h-7">
-                <AvatarImage src={infoUsuario.avatar_url || ""} alt={`@${infoUsuario.nombre}`} />
-                <AvatarFallback className="bg-secondary text-secondary-foreground text-xs font-bold">
-                  {infoUsuario.iniciales}
-                </AvatarFallback>
-              </Avatar>
-            </>
-          ) : (
-            // Placeholder mientras carga
-            <div className="flex items-center gap-3">
-              <div className="flex flex-col hidden sm:flex space-y-1">
-                <div className="h-3 w-16 bg-muted rounded animate-pulse"></div>
-                <div className="h-2 w-24 bg-muted rounded animate-pulse"></div>
-              </div>
-              <div className="w-7 h-7 bg-muted rounded-full animate-pulse"></div>
-            </div>
-          )}
-        </div>
-      </div>
+      {/* Navegación móvil: barra con scroll horizontal bajo la cabecera */}
+      <nav className="md:hidden flex items-center gap-1 overflow-x-auto px-4 pb-3 -mt-1 text-sm font-medium text-muted-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {navLinks.map((link) => {
+          const isActive = pathname === link.href;
+          return (
+            <Link
+              key={link.name}
+              href={link.href}
+              className={`shrink-0 px-3 py-1.5 rounded-full transition-colors whitespace-nowrap ${
+                isActive
+                  ? 'bg-purple-100 text-purple-700 font-bold'
+                  : 'hover:text-primary'
+              }`}
+            >
+              {link.name}
+            </Link>
+          );
+        })}
+      </nav>
 
       {isProfileOpen && (
         <MenuDesplegableUsuario onClose={() => setIsProfileOpen(false)} />

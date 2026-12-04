@@ -297,7 +297,7 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
 
-      <div className="absolute right-0 top-14 w-80 bg-background rounded-2xl shadow-xl border border-border z-50 overflow-hidden flex flex-col">
+      <div className="absolute right-2 sm:right-0 top-14 w-80 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-4rem)] overflow-y-auto bg-background rounded-2xl shadow-xl border border-border z-50 overflow-hidden flex flex-col">
         {/* SECCIÓN 1: PERFIL DINÁMICO */}
         {miPerfil && (
           <div className="bg-[#0A192F] p-5 text-white">

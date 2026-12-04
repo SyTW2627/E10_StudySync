@@ -207,7 +207,7 @@ export default function LogrosPage() {
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto p-6 lg:px-8 mt-4">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:p-6 lg:px-8 mt-2 sm:mt-4">
 
         <div className="bg-primary rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg mb-8">
           <div className="flex items-center gap-6 w-full md:w-auto flex-1">

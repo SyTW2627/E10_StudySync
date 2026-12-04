@@ -226,12 +226,12 @@ export default function SalaEstudioClient({
   const avataresRestantes = participantes.length - MAX_AVATARES;
 
   return (
-    <div className="h-screen w-full flex overflow-hidden bg-background">
+    <div className="min-h-dvh lg:h-screen w-full flex flex-col lg:flex-row lg:overflow-hidden bg-background">
       {/* COLUMNA IZQUIERDA (Principal) */}
-      <div className="flex-1 flex flex-col p-4 gap-4 overflow-hidden min-w-0">
+      <div className="lg:flex-1 flex flex-col p-3 sm:p-4 gap-3 sm:gap-4 lg:overflow-hidden min-w-0">
         {/* Cabecera de la sala */}
-        <header className="flex items-center justify-between bg-card px-4 py-3 rounded-2xl border border-border shadow-sm shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="flex items-center justify-between gap-2 bg-card px-3 sm:px-4 py-3 rounded-2xl border border-border shadow-sm shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={manejarSalida}
               disabled={saliendo}
@@ -284,7 +284,7 @@ export default function SalaEstudioClient({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <div className="hidden sm:flex items-center gap-2">
               <div className="flex -space-x-2">
                 {avataresVisibles.map((p, i) => (
@@ -320,7 +320,7 @@ export default function SalaEstudioClient({
               onClick={manejarSalida}
               disabled={saliendo}
               title="Salir de la sala"
-              className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-xl transition-colors flex items-center gap-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
+              className="px-3 sm:px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-xl transition-colors flex items-center gap-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               <span className="hidden md:inline">
@@ -331,7 +331,7 @@ export default function SalaEstudioClient({
         </header>
 
         {/* Pizarra Colaborativa */}
-        <section className="flex-1 flex flex-col bg-card rounded-2xl border border-border shadow-sm p-4 min-h-0">
+        <section className="h-[65vh] min-h-[360px] lg:h-auto lg:min-h-0 lg:flex-1 flex flex-col bg-card rounded-2xl border border-border shadow-sm p-3 sm:p-4">
           <div className="flex items-center gap-3 mb-3 shrink-0">
             <h2 className="text-sm font-bold text-foreground">
               Pizarra colaborativa
@@ -362,7 +362,7 @@ export default function SalaEstudioClient({
       </div>
 
       {/* COLUMNA DERECHA */}
-      <aside className="w-80 xl:w-96 bg-[#0d1629] p-4 flex flex-col gap-3 shrink-0 h-full">
+      <aside className="w-full lg:w-80 xl:w-96 bg-[#0d1629] p-3 sm:p-4 flex flex-col gap-3 shrink-0 lg:h-full">
         <PomodoroTimer
           salaId={sala.id}
           pomodoroInicial={pomodoroInicial}

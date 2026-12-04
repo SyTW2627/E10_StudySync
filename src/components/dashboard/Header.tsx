@@ -4,10 +4,11 @@ import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Bell, Menu } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { createClient } from '@/lib/supabase/client';
 import MenuDesplegableUsuario from '@/components/dashboard/DropDownMenu';
+import NotificacionesDropdown from '@/components/dashboard/NotificacionesDropdown';
 
 type InfoHeader = {
   nombre: string;
@@ -20,6 +21,7 @@ type InfoHeader = {
 export default function Header() {
   const pathname = usePathname();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [infoUsuario, setInfoUsuario] = useState<InfoHeader | null>(null);
 
   const [esAdmin, setEsAdmin] = useState(false);
@@ -31,7 +33,9 @@ export default function Header() {
   useEffect(() => {
     async function cargarInfoCabecera() {
       const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) return;
 
       // 1. Cargar perfil básico
@@ -45,7 +49,8 @@ export default function Header() {
       setEsAdmin(rolObtenido === 'admin');
       localStorage.setItem('studysync-rol', rolObtenido);
 
-      const nombreUsuario = perfilBd?.nombre || user.email?.split('@')[0] || 'Usuario';
+      const nombreUsuario =
+        perfilBd?.nombre || user.email?.split('@')[0] || 'Usuario';
       const iniciales = nombreUsuario.substring(0, 2).toUpperCase();
 
       // 2. Calcular Nivel
@@ -54,15 +59,17 @@ export default function Header() {
         .select('logro_id')
         .eq('user_id', user.id);
 
-      const { data: catalogoLogros } = await supabase.from('logros').select('*') as { data: any[] | null };
-      
+      const { data: catalogoLogros } = (await supabase
+        .from('logros')
+        .select('*')) as { data: any[] | null };
+
       let xpCalculada = 0;
       if (misLogrosBd && catalogoLogros) {
-        misLogrosBd.forEach(ul => {
-          const logro = catalogoLogros.find(l => l.id === ul.logro_id);
+        misLogrosBd.forEach((ul) => {
+          const logro = catalogoLogros.find((l) => l.id === ul.logro_id);
           if (logro) {
             const multiplicador = logro.tipo_metrica === 'horas' ? 10 : 30;
-            xpCalculada += 50 + (logro.cantidad_requerida * multiplicador);
+            xpCalculada += 50 + logro.cantidad_requerida * multiplicador;
           }
         });
       }
@@ -77,7 +84,7 @@ export default function Header() {
 
       let amigosActivosCount = 0;
       if (amistades && amistades.length > 0) {
-        const idsAmigos = amistades.map(a => 
+        const idsAmigos = amistades.map((a) =>
           a.solicitante_id === user.id ? a.receptor_id : a.solicitante_id
         );
 
@@ -107,7 +114,7 @@ export default function Header() {
     { name: 'Explorar salas', href: '/explore-rooms' },
     { name: 'Historial', href: '/history' },
     { name: 'Logros', href: '/logros' },
-    ...(esAdmin ? [{ name: 'Admin', href: '/admin' }] : [])
+    ...(esAdmin ? [{ name: 'Admin', href: '/admin' }] : []),
   ];
 
   return (

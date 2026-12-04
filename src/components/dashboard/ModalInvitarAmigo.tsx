@@ -41,7 +41,10 @@ export default function ModalInvitarAmigo({
     setUsuarioInput('');
     setError(null);
     setExito(null);
+  }, [abierto]);
 
+  useEffect(() => {
+    if (!abierto) return;
     const manejarTecla = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !enviando) {
         onCerrar();

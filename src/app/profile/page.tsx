@@ -8,6 +8,7 @@ import {
   Zap, Moon, Flame, Trophy, Crown, Users, Clock, BookOpen, Timer, Star, Calendar,
 } from 'lucide-react';
 import Header from '@/components/dashboard/Header';
+import { fechaMadrid, horaMadrid, sumarDias } from '@/lib/fechas';
 
 const IconosMap: Record<string, React.ElementType> = {
   zap:      Zap,
@@ -70,66 +71,52 @@ export default async function ProfilePage() {
     };
   });
 
-  const amigosIds = amigos.map((a) => a.id).filter(Boolean);
-  const activasPorUser: Record<string, string | undefined> = {};
-  const ultimoActivoPorUser: Record<string, string> = {};
-
-  if (amigosIds.length > 0) {
-    const { data: activasData } = await supabase
-      .from('sesiones')
-      .select('user_id, sala_id, salas(nombre)')
-      .in('user_id', amigosIds)
-      .is('salida', null);
-
-    for (const s of activasData ?? []) {
-      activasPorUser[s.user_id] = (s.salas as { nombre?: string } | null)?.nombre;
-    }
-
-    const { data: cerradasData } = await supabase
-      .from('sesiones')
-      .select('user_id, salida')
-      .in('user_id', amigosIds)
-      .not('salida', 'is', null)
-      .order('salida', { ascending: false });
-
-    for (const s of cerradasData ?? []) {
-      if (!ultimoActivoPorUser[s.user_id] && s.salida) {
-        ultimoActivoPorUser[s.user_id] = s.salida;
-      }
-    }
+  // El RLS solo deja leer tus propias sesiones: el estado de los amigos lo da estado_amigos(),
+  // que solo devuelve datos de tus amigos (y el nombre de la sala solo si es pública)
+  const estadoPorAmigo = new Map<
+    string,
+    { en_linea: boolean; nombre_sala: string | null; ultima_actividad: string | null }
+  >();
+  if (amigos.length > 0) {
+    const { data: estados } = await supabase.rpc('estado_amigos');
+    for (const e of estados ?? []) estadoPorAmigo.set(e.amigo_id, e);
   }
 
-  const amigosEnriquecidos: AmigoModal[] = amigos.map((a) => ({
-    ...a,
-    online:        a.id in activasPorUser,
-    nombre_sala:   activasPorUser[a.id],
-    ultimo_activo: ultimoActivoPorUser[a.id],
-  }));
+  const amigosEnriquecidos: AmigoModal[] = amigos.map((a) => {
+    const estado = estadoPorAmigo.get(a.id);
+    return {
+      ...a,
+      online:        estado?.en_linea ?? false,
+      nombre_sala:   estado?.en_linea ? (estado.nombre_sala ?? undefined) : undefined,
+      ultimo_activo: estado?.ultima_actividad ?? undefined,
+    };
+  });
 
   const minutosTotales = perfil.minutos_totales ?? 0;
   const horas          = Math.floor(minutosTotales / 60);
   const pomodoros      = Math.floor(minutosTotales / 25);
 
-  const desdeFecha = new Date();
-  desdeFecha.setDate(desdeFecha.getDate() - 112);
+  // Actividad de los últimos 112 días (hoy incluido), con los días en hora de Madrid
+  const DIAS_ACTIVIDAD = 112;
+  const hoyMadrid = fechaMadrid(new Date());
+  const primerDia = sumarDias(hoyMadrid, -(DIAS_ACTIVIDAD - 1));
 
   const { data: sesionesData } = await supabase
     .from('sesiones')
     .select('entrada, minutos')
     .eq('user_id', user.id)
-    .gte('entrada', desdeFecha.toISOString())
+    // Un día de margen: el filtro va en UTC y los días se cuentan en Madrid
+    .gte('entrada', `${sumarDias(primerDia, -1)}T00:00:00Z`)
     .not('minutos', 'is', null);
 
   const minutosPorFecha: Record<string, number> = {};
   for (const s of sesionesData ?? []) {
-    const fecha = s.entrada.slice(0, 10);
+    const fecha = fechaMadrid(s.entrada);
     minutosPorFecha[fecha] = (minutosPorFecha[fecha] ?? 0) + (s.minutos ?? 0);
   }
 
-  const actividad: ActividadDia[] = Array.from({ length: 112 }, (_, i) => {
-    const d = new Date(desdeFecha);
-    d.setDate(d.getDate() + i);
-    const fecha = d.toISOString().slice(0, 10);
+  const actividad: ActividadDia[] = Array.from({ length: DIAS_ACTIVIDAD }, (_, i) => {
+    const fecha = sumarDias(primerDia, i);
     return { fecha, minutos: minutosPorFecha[fecha] ?? 0 };
   });
 
@@ -157,7 +144,7 @@ export default async function ProfilePage() {
   // Franja favorita 
   const franjas: Record<string, number> = { Mañana: 0, Tarde: 0, Noche: 0 };
   for (const s of sesionesData ?? []) {
-    const h = new Date(s.entrada).getHours();
+    const h = horaMadrid(s.entrada);
     if (h < 13)      franjas['Mañana'] += s.minutos ?? 0;
     else if (h < 20) franjas['Tarde']  += s.minutos ?? 0;
     else             franjas['Noche']  += s.minutos ?? 0;

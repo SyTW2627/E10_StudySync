@@ -75,27 +75,10 @@ export default function Header() {
       }
       const nivelCalculado = Math.floor(xpCalculada / 500) + 1;
 
-      // 3. Contar amigos en línea
-      const { data: amistades } = await supabase
-        .from('amistades')
-        .select('solicitante_id, receptor_id')
-        .eq('estado', 'aceptada')
-        .or(`solicitante_id.eq.${user.id},receptor_id.eq.${user.id}`);
-
-      let amigosActivosCount = 0;
-      if (amistades && amistades.length > 0) {
-        const idsAmigos = amistades.map((a) =>
-          a.solicitante_id === user.id ? a.receptor_id : a.solicitante_id
-        );
-
-        const { count } = await supabase
-          .from('participantes')
-          .select('usuario_id', { count: 'exact', head: true })
-          .in('usuario_id', idsAmigos)
-          .is('salida_en', null);
-
-        amigosActivosCount = count || 0;
-      }
+      // 3. Contar amigos en línea (estudiando ahora en alguna sala). El RLS no deja leer las
+      //    sesiones de otros: estado_amigos() lo calcula solo para tus amigos
+      const { data: estadoAmigos } = await supabase.rpc('estado_amigos');
+      const amigosActivosCount = (estadoAmigos ?? []).filter((a) => a.en_linea).length;
 
       setInfoUsuario({
         nombre: nombreUsuario,

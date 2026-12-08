@@ -1,4 +1,4 @@
-import { notFound, redirect } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import SalaEstudioClient from '../../../components/salas/SalaEstudioClient';
 import { listarFicherosSala } from '@/lib/ficheros/ficheros-service';
@@ -20,6 +20,7 @@ export default async function SalaPage({
       id,
       nombre,
       tipo,
+      activa,
       limite_usuarios,
       creator_id,
       codigo_acceso,
@@ -28,8 +29,24 @@ export default async function SalaPage({
     .eq('id', id)
     .single();
 
-  if (error || !sala) {
+  if (error || !sala || !sala.activa) {
     redirect('/');
+  }
+
+  // Solo se entra en la sala siendo participante: así se respeta el aforo y la contraseña.
+  // A una sala pública se entra directamente (unirse_sala comprueba el aforo); a una privada
+  // hay que unirse antes con la contraseña o el código.
+  const { data: participacion } = await supabase
+    .from('participantes')
+    .select('perfil_id')
+    .eq('sala_id', sala.id)
+    .eq('perfil_id', user.id)
+    .maybeSingle();
+
+  if (!participacion) {
+    if (sala.tipo !== 'publica') redirect('/');
+    const { error: errorUnirse } = await supabase.rpc('unirse_sala', { p_sala_id: sala.id });
+    if (errorUnirse) redirect('/');
   }
 
   const resFicheros = await listarFicherosSala(supabase, sala.id);
@@ -60,7 +77,7 @@ export default async function SalaPage({
   const esFavorita = asignaturaId
     ? await supabase
         .from('favoritos_asignaturas')
-        .select('id_de_la_asignatura')
+        .select('asignatura_id')
         .eq('user_id', user.id)
         .eq('asignatura_id', asignaturaId)
         .maybeSingle()

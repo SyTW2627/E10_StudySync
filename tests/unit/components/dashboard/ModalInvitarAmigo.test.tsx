@@ -8,8 +8,8 @@ const ilikePerfilesMock = vi.fn();
 const limitPerfilesMock = vi.fn();
 const maybeSingleAmistadMock = vi.fn();
 const insertAmistadMock = vi.fn();
-const updateAmistadMock = vi.fn();
-const updateEqMock = vi.fn();
+const deleteAmistadMock = vi.fn();
+const deleteEqMock = vi.fn();
 
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
@@ -32,9 +32,9 @@ vi.mock('@/lib/supabase/client', () => ({
           }),
         }),
         insert: insertAmistadMock,
-        update: (...args: unknown[]) => {
-          updateAmistadMock(...args);
-          return { eq: updateEqMock };
+        delete: (...args: unknown[]) => {
+          deleteAmistadMock(...args);
+          return { eq: deleteEqMock };
         },
       };
     },
@@ -52,7 +52,7 @@ beforeEach(() => {
   });
   maybeSingleAmistadMock.mockResolvedValue({ data: null, error: null });
   insertAmistadMock.mockResolvedValue({ error: null });
-  updateEqMock.mockResolvedValue({ error: null });
+  deleteEqMock.mockResolvedValue({ error: null });
 });
 
 afterEach(() => cleanup());
@@ -253,31 +253,33 @@ describe('ModalInvitarAmigo', () => {
       '@gabrieltest ya te envió una solicitud.'
     );
 
-    // 5. Solicitud previamente rechazada -> fallo al reactivar
+    // 5. Solicitud previamente rechazada -> falla el borrado de la antigua
     maybeSingleAmistadMock.mockResolvedValueOnce({
       data: { id: 'a-1', solicitante_id: 'u-2', receptor_id: 'u-1', estado: 'rechazada' },
       error: null,
     });
-    updateEqMock.mockResolvedValueOnce({ error: { message: 'Update failed' } });
+    deleteEqMock.mockResolvedValueOnce({ error: { message: 'Delete failed' } });
     await u.click(submit);
     expect((await screen.findByRole('alert')).textContent).toBe(
       'No se pudo enviar la solicitud de amistad.'
     );
 
-    // 6. Solicitud previamente rechazada -> reactivada con éxito
+    // 6. Solicitud previamente rechazada -> se borra y se crea una nueva
     maybeSingleAmistadMock.mockResolvedValueOnce({
       data: { id: 'a-1', solicitante_id: 'u-2', receptor_id: 'u-1', estado: 'rechazada' },
       error: null,
     });
-    updateEqMock.mockResolvedValueOnce({ error: null });
+    deleteEqMock.mockResolvedValueOnce({ error: null });
+    insertAmistadMock.mockClear();
     await u.click(submit);
 
-    expect(updateAmistadMock).toHaveBeenCalledWith({
+    expect(deleteAmistadMock).toHaveBeenCalled();
+    expect(deleteEqMock).toHaveBeenCalledWith('id', 'a-1');
+    expect(insertAmistadMock).toHaveBeenCalledWith({
       solicitante_id: 'u-1',
       receptor_id: 'u-2',
       estado: 'pendiente',
     });
-    expect(updateEqMock).toHaveBeenCalledWith('id', 'a-1');
     expect(await screen.findByRole('status')).toBeTruthy();
     expect(onSolicitudEnviada).toHaveBeenCalledTimes(1);
   });

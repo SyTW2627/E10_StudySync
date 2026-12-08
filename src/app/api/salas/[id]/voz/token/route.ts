@@ -1,6 +1,11 @@
-import { AccessToken, TrackSource } from 'livekit-server-sdk';
+import { AccessToken } from 'livekit-server-sdk';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import {
+  microfonoPermitidoEnFase,
+  nombreSalaVoz,
+  permisosVoz,
+} from '@/lib/voz/permisos-voz';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -68,7 +73,14 @@ export async function POST(
     user.email?.split('@')[0] ||
     'Estudiante';
 
-  const roomName = `sala-${salaId}`;
+  // El micrófono solo se permite en los descansos: lo aplica LiveKit, no solo el cliente
+  const { data: pomodoro } = await supabase
+    .from('pomodoro')
+    .select('fase')
+    .eq('sala_id', salaId)
+    .maybeSingle();
+
+  const roomName = nombreSalaVoz(salaId);
 
   const accessToken = new AccessToken(apiKey, apiSecret, {
     identity: user.id,
@@ -79,10 +91,7 @@ export async function POST(
   accessToken.addGrant({
     roomJoin: true,
     room: roomName,
-    canPublish: true,
-    canSubscribe: true,
-    canPublishData: false,
-    canPublishSources: [TrackSource.MICROPHONE],
+    ...permisosVoz(microfonoPermitidoEnFase(pomodoro?.fase)),
   });
 
   const token = await accessToken.toJwt();

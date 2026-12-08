@@ -717,6 +717,10 @@ export type Database = {
         Args: { p_sala_id: string; p_usuario_id: string }
         Returns: undefined
       }
+      aprobar_solicitud_profesor: {
+        Args: { p_solicitud_id: string }
+        Returns: undefined
+      }
       configurar_pomodoro: {
         Args: {
           p_minutos_descanso_corto: number
@@ -740,8 +744,18 @@ export type Database = {
         }
         Returns: string
       }
+      es_admin_app: { Args: never; Returns: boolean }
       es_admin_sala: { Args: { p_sala_id: string }; Returns: boolean }
       es_participante: { Args: { p_sala_id: string }; Returns: boolean }
+      estado_amigos: {
+        Args: never
+        Returns: {
+          amigo_id: string
+          en_linea: boolean
+          nombre_sala: string | null
+          ultima_actividad: string | null
+        }[]
+      }
       finalizar_sesion_sala: { Args: { p_sesion_id: string }; Returns: Json }
       iniciar_pomodoro: { Args: { p_sala_id: string }; Returns: undefined }
       iniciar_sesion_sala: {
@@ -757,6 +771,10 @@ export type Database = {
         Returns: Json
       }
       pausar_pomodoro: { Args: { p_sala_id: string }; Returns: undefined }
+      rechazar_solicitud_profesor: {
+        Args: { p_solicitud_id: string }
+        Returns: undefined
+      }
       salir_sala: { Args: { p_sala_id: string }; Returns: string }
       saltar_fase_pomodoro: { Args: { p_sala_id: string }; Returns: undefined }
       unirse_sala: {

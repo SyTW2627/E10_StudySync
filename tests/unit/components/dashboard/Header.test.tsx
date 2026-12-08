@@ -31,6 +31,8 @@ vi.mock('@/components/dashboard/DropDownMenu', () => ({
 type Resp = { data?: unknown; count?: number | null };
 let usuario: { id: string; email?: string } | null;
 let tablas: Record<string, Resp>;
+// Respuesta de la función estado_amigos()
+let estadoAmigos: { data: unknown };
 
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
@@ -48,6 +50,7 @@ vi.mock('@/lib/supabase/client', () => ({
       },
     }),
     removeChannel: vi.fn(),
+    rpc: async (nombre: string) => (nombre === 'estado_amigos' ? estadoAmigos : { data: null }),
     from: (tabla: string) => {
       const r = tablas[tabla] ?? { data: null };
       const q: Record<string, unknown> = {};
@@ -75,6 +78,7 @@ beforeEach(() => {
     participantes: { count: 0 },
     notificaciones: { data: [] },
   };
+  estadoAmigos = { data: [] };
 });
 
 describe('Header', () => {
@@ -151,28 +155,30 @@ describe('Header', () => {
     expect(await screen.findByText(/Nivel 2 ·/)).toBeTruthy();
   });
 
-  it('cuenta los amigos en línea y usa el singular con uno solo', async () => {
-    tablas.amistades = {
+  it('cuenta solo los amigos en línea y usa el singular con uno solo', async () => {
+    estadoAmigos = {
       data: [
-        { solicitante_id: 'u1', receptor_id: 'a1' },
-        { solicitante_id: 'a2', receptor_id: 'u1' },
+        { amigo_id: 'a1', en_linea: true },
+        { amigo_id: 'a2', en_linea: false },
       ],
     };
-    tablas.participantes = { count: 1 };
     render(<Header />);
     expect(await screen.findByText(/1 amigo en línea/)).toBeTruthy();
   });
 
   it('con varios amigos en línea usa el plural', async () => {
-    tablas.amistades = { data: [{ solicitante_id: 'u1', receptor_id: 'a1' }] };
-    tablas.participantes = { count: 2 };
+    estadoAmigos = {
+      data: [
+        { amigo_id: 'a1', en_linea: true },
+        { amigo_id: 'a2', en_linea: true },
+      ],
+    };
     render(<Header />);
     expect(await screen.findByText(/2 amigos en línea/)).toBeTruthy();
   });
 
-  it('si el recuento de amigos llega vacío (null) muestra 0', async () => {
-    tablas.amistades = { data: [{ solicitante_id: 'u1', receptor_id: 'a1' }] };
-    tablas.participantes = { count: null };
+  it('si el estado de los amigos llega vacío (null) muestra 0', async () => {
+    estadoAmigos = { data: null };
     render(<Header />);
     expect(await screen.findByText(/0 amigos en línea/)).toBeTruthy();
   });

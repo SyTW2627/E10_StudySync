@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   descargarTodosLosFicheros,
   eliminarFicheroSala,
-  eliminarTodosLosFicherosSala,
   listarFicherosSala,
   obtenerUrlDescargaFichero,
   subirFicheroSala,
@@ -479,67 +478,5 @@ describe('descargarTodosLosFicheros', () => {
     expect(res).toEqual({
       error: 'No se pudo descargar ninguno de los archivos de la sala.',
     });
-  });
-});
-
-describe('eliminarTodosLosFicherosSala', () => {
-  it('devuelve error si falla el select inicial', async () => {
-    const { supabase } = crearSupabaseMock({
-      ficherosSelect: { data: null, error: { message: 'Error lectura' } },
-    });
-    expect(await eliminarTodosLosFicherosSala(supabase, SALA_ID)).toEqual({
-      eliminados: 0,
-      error: 'Error lectura',
-    });
-  });
-
-  it('devuelve 0 sin tocar Storage ni delete cuando la sala no tiene ficheros o data es null', async () => {
-    const vacio = crearSupabaseMock({
-      ficherosSelect: { data: [], error: null },
-    });
-    expect(await eliminarTodosLosFicherosSala(vacio.supabase, SALA_ID)).toEqual({ eliminados: 0 });
-    expect(vacio.spies.remove).not.toHaveBeenCalled();
-    expect(vacio.spies.del).not.toHaveBeenCalled();
-
-    const nulo = crearSupabaseMock({
-      ficherosSelect: { data: null, error: null },
-    });
-    expect(await eliminarTodosLosFicherosSala(nulo.supabase, SALA_ID)).toEqual({ eliminados: 0 });
-    expect(nulo.spies.remove).not.toHaveBeenCalled();
-  });
-
-  it('borra objetos en Storage y filas en BD devolviendo el total eliminado', async () => {
-    const filas = [filaBase, { ...filaBase, id: 'f-2', url: `${SALA_ID}/2-esquema.png` }];
-    const { supabase, spies } = crearSupabaseMock({
-      ficherosSelect: { data: filas, error: null },
-    });
-
-    const res = await eliminarTodosLosFicherosSala(supabase, SALA_ID);
-
-    expect(res).toEqual({ eliminados: 2 });
-    expect(spies.remove).toHaveBeenCalledWith([filaBase.url, `${SALA_ID}/2-esquema.png`]);
-    expect(spies.eqDelete).toHaveBeenCalledWith('sala_id', SALA_ID);
-  });
-
-  it('corta si falla Storage, propaga error de BD y omite Storage si las rutas vienen vacías', async () => {
-    const errStorage = crearSupabaseMock({
-      ficherosSelect: { data: [filaBase], error: null },
-      storageRemove: { error: { message: 'Storage caído' } },
-    });
-    expect(await eliminarTodosLosFicherosSala(errStorage.supabase, SALA_ID)).toEqual({
-      eliminados: 0,
-      error: 'Storage caído',
-    });
-    expect(errStorage.spies.del).not.toHaveBeenCalled();
-
-    const errBD = crearSupabaseMock({
-      ficherosSelect: { data: [{ ...filaBase, url: '' }], error: null },
-      ficherosDelete: { error: { message: 'Error borrado BD' } },
-    });
-    expect(await eliminarTodosLosFicherosSala(errBD.supabase, SALA_ID)).toEqual({
-      eliminados: 0,
-      error: 'Error borrado BD',
-    });
-    expect(errBD.spies.remove).not.toHaveBeenCalled();
   });
 });

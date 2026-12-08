@@ -7,6 +7,7 @@ import {
   BookOpen, Timer, Star, Calendar, Check, Loader2
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { calcularRachas, horaMadrid } from '@/lib/fechas';
 
 type LogroBD = {
   id: number;
@@ -29,36 +30,6 @@ const IconosMap: Record<string, React.ElementType> = {
   'trophy': Trophy, 'crown': Crown, 'users': Users, 'clock': Clock,
   'book': BookOpen, 'timer': Timer, 'star': Star, 'calendar': Calendar
 };
-
-const fmtFechaMadrid = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Europe/Madrid',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
-
-const fmtHoraMadrid = new Intl.DateTimeFormat('es-ES', {
-  timeZone: 'Europe/Madrid',
-  hour: 'numeric',
-  hourCycle: 'h23',
-});
-
-function calcularRachaDias(fechasSalida: string[]): number {
-  const diasUnicos = new Set(
-    fechasSalida.map((iso) => fmtFechaMadrid.format(new Date(iso)))
-  );
-
-  const hoyStr = fmtFechaMadrid.format(new Date());
-  const [y, m, d] = hoyStr.split('-').map(Number);
-  const cursor = new Date(Date.UTC(y, m - 1, d));
-
-  let racha = 0;
-  while (diasUnicos.has(cursor.toISOString().slice(0, 10))) {
-    racha++;
-    cursor.setUTCDate(cursor.getUTCDate() - 1);
-  }
-  return racha;
-}
 
 export default function LogrosPage() {
   const [filtro, setFiltro] = useState('todos');
@@ -125,10 +96,8 @@ export default function LogrosPage() {
         }
 
         const listaSesiones = sesionesCompletadas ?? [];
-        const madrugadas = listaSesiones.filter(
-          (s) => Number(fmtHoraMadrid.format(new Date(s.entrada))) < 8
-        ).length;
-        const rachaDias = calcularRachaDias(
+        const madrugadas = listaSesiones.filter((s) => horaMadrid(s.entrada) < 8).length;
+        const { actual: rachaDias } = calcularRachas(
           listaSesiones.map((s) => s.salida as string)
         );
 

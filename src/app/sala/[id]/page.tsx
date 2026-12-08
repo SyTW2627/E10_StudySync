@@ -34,8 +34,8 @@ export default async function SalaPage({
   }
 
   // Solo se entra en la sala siendo participante: así se respeta el aforo y la contraseña.
-  // A una sala pública se entra directamente (unirse_sala comprueba el aforo); a una privada
-  // hay que unirse antes con la contraseña o el código.
+  // Unirse se hace antes de navegar (RoomCard, notificaciones, código). Aquí no se une a nadie:
+  // al salir, la acción de servidor vuelve a renderizar esta página y la volvería a meter dentro.
   const { data: participacion } = await supabase
     .from('participantes')
     .select('perfil_id')
@@ -44,9 +44,7 @@ export default async function SalaPage({
     .maybeSingle();
 
   if (!participacion) {
-    if (sala.tipo !== 'publica') redirect('/');
-    const { error: errorUnirse } = await supabase.rpc('unirse_sala', { p_sala_id: sala.id });
-    if (errorUnirse) redirect('/');
+    redirect('/');
   }
 
   const resFicheros = await listarFicherosSala(supabase, sala.id);

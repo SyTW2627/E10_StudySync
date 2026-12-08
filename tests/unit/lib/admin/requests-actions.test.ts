@@ -1,14 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mockGetUser = vi.fn();
-const mockUpdate = vi.fn();
+const mockRpc = vi.fn();
 const mockRevalidatePath = vi.fn();
-
-const mockCfg = {
-  rol: 'admin' as string | null,
-  solicitudError: null as string | null,
-  perfilUpdateError: null as string | null,
-};
 
 vi.mock('next/cache', () => ({
   revalidatePath: (...args: unknown[]) => mockRevalidatePath(...args),
@@ -16,161 +9,68 @@ vi.mock('next/cache', () => ({
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
-    auth: { getUser: () => mockGetUser() },
-    from: (table: string) => ({
-      select: () => ({
-        eq: () => ({
-          single: async () => ({
-            data: mockCfg.rol != null ? { rol: mockCfg.rol } : null,
-          }),
-        }),
-      }),
-      update: (data: Record<string, unknown>) => {
-        mockUpdate(table, data);
-        const err =
-          table === 'solicitudes_profesor' && mockCfg.solicitudError
-            ? { message: mockCfg.solicitudError }
-            : table === 'perfiles' && mockCfg.perfilUpdateError
-            ? { message: mockCfg.perfilUpdateError }
-            : null;
-        return { eq: async () => ({ error: err }) };
-      },
-    }),
+    rpc: (...args: unknown[]) => mockRpc(...args),
   }),
 }));
 
 import { aprobarSolicitud, rechazarSolicitud } from '@/lib/admin/requests-actions';
 
 beforeEach(() => {
-  mockGetUser.mockReset();
-  mockUpdate.mockReset();
+  mockRpc.mockReset();
   mockRevalidatePath.mockReset();
-
-  mockCfg.rol = 'admin';
-  mockCfg.solicitudError = null;
-  mockCfg.perfilUpdateError = null;
-
-  mockGetUser.mockResolvedValue({ data: { user: { id: 'admin-uid' } } });
+  mockRpc.mockResolvedValue({ error: null });
 });
 
 describe('aprobarSolicitud', () => {
-  describe('caso de éxito', () => {
-    it('devuelve { error: null }', async () => {
-      expect(await aprobarSolicitud('sol-1', 'user-1')).toEqual({ error: null });
-    });
-
-    it('actualiza solicitudes_profesor con estado "aprobada" y el id del admin', async () => {
-      await aprobarSolicitud('sol-1', 'user-1');
-      expect(mockUpdate).toHaveBeenCalledWith('solicitudes_profesor', {
-        estado: 'aprobada',
-        revisado_por: 'admin-uid',
-      });
-    });
-
-    it('actualiza el perfil del solicitante con rol "profesor"', async () => {
-      await aprobarSolicitud('sol-1', 'user-99');
-      expect(mockUpdate).toHaveBeenCalledWith('perfiles', { rol: 'profesor' });
-    });
-
-    it('llama a revalidatePath("/admin")', async () => {
-      await aprobarSolicitud('sol-1', 'user-1');
-      expect(mockRevalidatePath).toHaveBeenCalledWith('/admin');
+  it('llama a aprobar_solicitud_profesor solo con el id de la solicitud', async () => {
+    expect(await aprobarSolicitud('sol-1')).toEqual({ error: null });
+    expect(mockRpc).toHaveBeenCalledWith('aprobar_solicitud_profesor', {
+      p_solicitud_id: 'sol-1',
     });
   });
 
-  describe('guards de autenticación', () => {
-    it('devuelve { error: "No autenticado" } si no hay sesión', async () => {
-      mockGetUser.mockResolvedValueOnce({ data: { user: null } });
-      expect(await aprobarSolicitud('sol-1', 'user-1')).toEqual({ error: 'No autenticado' });
-    });
+  it('llama a revalidatePath("/admin") si todo va bien', async () => {
+    await aprobarSolicitud('sol-1');
+    expect(mockRevalidatePath).toHaveBeenCalledWith('/admin');
+  });
 
-    it('devuelve { error: "Sin permisos" } si el usuario no es admin', async () => {
-      mockCfg.rol = 'estudiante';
-      expect(await aprobarSolicitud('sol-1', 'user-1')).toEqual({ error: 'Sin permisos' });
-    });
+  it.each([
+    ['SL000', 'No autenticado'],
+    ['SL007', 'Sin permisos'],
+    ['SL004', 'La solicitud no existe o ya está revisada'],
+  ])('traduce el código %s a un mensaje para el usuario', async (code, mensaje) => {
+    mockRpc.mockResolvedValueOnce({ error: { code, message: 'interno' } });
+    expect(await aprobarSolicitud('sol-1')).toEqual({ error: mensaje });
+    expect(mockRevalidatePath).not.toHaveBeenCalled();
+  });
 
-    it('no llama a revalidatePath si no hay sesión', async () => {
-      mockGetUser.mockResolvedValueOnce({ data: { user: null } });
-      await aprobarSolicitud('sol-1', 'user-1');
-      expect(mockRevalidatePath).not.toHaveBeenCalled();
+  it('no filtra el mensaje interno de la base de datos', async () => {
+    mockRpc.mockResolvedValueOnce({ error: { code: 'XX000', message: 'detalle interno' } });
+    expect(await aprobarSolicitud('sol-1')).toEqual({
+      error: 'No se pudo revisar la solicitud. Inténtalo de nuevo.',
     });
   });
 
-  describe('errores de base de datos', () => {
-    it('devuelve el mensaje si falla el update en solicitudes_profesor', async () => {
-      mockCfg.solicitudError = 'Fallo de BD';
-      expect(await aprobarSolicitud('sol-1', 'user-1')).toEqual({ error: 'Fallo de BD' });
-    });
-
-    it('devuelve el mensaje si falla el update en perfiles', async () => {
-      mockCfg.perfilUpdateError = 'No se pudo actualizar el perfil';
-      expect(await aprobarSolicitud('sol-1', 'user-1')).toEqual({
-        error: 'No se pudo actualizar el perfil',
-      });
-    });
-
-    it('no llama a revalidatePath si falla el update en solicitudes_profesor', async () => {
-      mockCfg.solicitudError = 'Error';
-      await aprobarSolicitud('sol-1', 'user-1');
-      expect(mockRevalidatePath).not.toHaveBeenCalled();
-    });
-
-    it('no llama a revalidatePath si falla el update en perfiles', async () => {
-      mockCfg.perfilUpdateError = 'Error';
-      await aprobarSolicitud('sol-1', 'user-1');
-      expect(mockRevalidatePath).not.toHaveBeenCalled();
-    });
-
-    it('no actualiza perfiles si solicitudes_profesor ya falló', async () => {
-      mockCfg.solicitudError = 'Error';
-      await aprobarSolicitud('sol-1', 'user-1');
-      expect(mockUpdate).not.toHaveBeenCalledWith('perfiles', expect.anything());
-    });
+  it('usa el mensaje genérico si el error no trae código', async () => {
+    mockRpc.mockResolvedValueOnce({ error: { message: 'sin código' } });
+    expect((await aprobarSolicitud('sol-1')).error).toBe(
+      'No se pudo revisar la solicitud. Inténtalo de nuevo.',
+    );
   });
 });
 
 describe('rechazarSolicitud', () => {
-  describe('caso de éxito', () => {
-    it('devuelve { error: null }', async () => {
-      expect(await rechazarSolicitud('sol-2')).toEqual({ error: null });
+  it('llama a rechazar_solicitud_profesor con el id de la solicitud', async () => {
+    expect(await rechazarSolicitud('sol-2')).toEqual({ error: null });
+    expect(mockRpc).toHaveBeenCalledWith('rechazar_solicitud_profesor', {
+      p_solicitud_id: 'sol-2',
     });
-
-    it('actualiza solicitudes_profesor con estado "rechazada" y el id del admin', async () => {
-      await rechazarSolicitud('sol-2');
-      expect(mockUpdate).toHaveBeenCalledWith('solicitudes_profesor', {
-        estado: 'rechazada',
-        revisado_por: 'admin-uid',
-      });
-    });
-
-    it('llama a revalidatePath("/admin")', async () => {
-      await rechazarSolicitud('sol-2');
-      expect(mockRevalidatePath).toHaveBeenCalledWith('/admin');
-    });
+    expect(mockRevalidatePath).toHaveBeenCalledWith('/admin');
   });
 
-  describe('guards de autenticación', () => {
-    it('devuelve { error: "No autenticado" } si no hay sesión', async () => {
-      mockGetUser.mockResolvedValueOnce({ data: { user: null } });
-      expect(await rechazarSolicitud('sol-2')).toEqual({ error: 'No autenticado' });
-    });
-
-    it('devuelve { error: "Sin permisos" } si el usuario no es admin', async () => {
-      mockCfg.rol = 'estudiante';
-      expect(await rechazarSolicitud('sol-2')).toEqual({ error: 'Sin permisos' });
-    });
-  });
-
-  describe('errores de base de datos', () => {
-    it('devuelve el mensaje si falla el update', async () => {
-      mockCfg.solicitudError = 'Error en la consulta';
-      expect(await rechazarSolicitud('sol-2')).toEqual({ error: 'Error en la consulta' });
-    });
-
-    it('no llama a revalidatePath si falla el update', async () => {
-      mockCfg.solicitudError = 'Error';
-      await rechazarSolicitud('sol-2');
-      expect(mockRevalidatePath).not.toHaveBeenCalled();
-    });
+  it('devuelve el error y no revalida si la función falla', async () => {
+    mockRpc.mockResolvedValueOnce({ error: { code: 'SL007', message: 'interno' } });
+    expect(await rechazarSolicitud('sol-2')).toEqual({ error: 'Sin permisos' });
+    expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
 });

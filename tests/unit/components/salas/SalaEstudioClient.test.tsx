@@ -400,4 +400,144 @@ describe('SalaEstudioClient', () => {
     expect(screen.getByText('Copiar')).toBeTruthy();
     expect(screen.queryByText('✓ Copiado')).toBeNull();
   });
+
+  describe('cierre de la sesión fuera del modal de salida', () => {
+    const fetchMock = vi.fn();
+
+    beforeEach(() => {
+      fetchMock.mockReset();
+      fetchMock.mockResolvedValue({ ok: true, json: async () => ({}) });
+      vi.stubGlobal('fetch', fetchMock);
+    });
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    const montar = () =>
+      render(
+        <SalaEstudioClient
+          sala={salaMock}
+          nombreUsuario="Pablo"
+          userId="usuario-1"
+          esFavorita={false}
+          esAdmin={false}
+          pomodoroInicial={pomodoroMock}
+        />
+      );
+
+    const llamadasFinalizar = () =>
+      fetchMock.mock.calls.filter(([url]) => String(url).includes('/finalizar'));
+
+    it('al cerrar la pestaña cierra la sesión con keepalive y solo una vez', async () => {
+      iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-7' } });
+      montar();
+      await waitFor(() => expect(iniciarSesionSala).toHaveBeenCalled());
+      await act(async () => {});
+
+      window.dispatchEvent(new Event('pagehide'));
+      window.dispatchEvent(new Event('pagehide'));
+
+      expect(llamadasFinalizar()).toEqual([
+        ['/api/sesiones/ses-7/finalizar', { method: 'POST', keepalive: true }],
+      ]);
+    });
+
+    it('al desmontar (navegar fuera) también cierra la sesión', async () => {
+      iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-8' } });
+      const { unmount } = montar();
+      await waitFor(() => expect(iniciarSesionSala).toHaveBeenCalled());
+      await act(async () => {});
+
+      unmount();
+
+      expect(llamadasFinalizar()).toHaveLength(1);
+      expect(llamadasFinalizar()[0][0]).toBe('/api/sesiones/ses-8/finalizar');
+    });
+
+    it('si aún no hay sesión no envía nada', () => {
+      iniciarSesionSala.mockReturnValue(new Promise(() => {}));
+      const { unmount } = montar();
+      window.dispatchEvent(new Event('pagehide'));
+      unmount();
+      expect(llamadasFinalizar()).toHaveLength(0);
+    });
+
+    it('tras salir con el botón no vuelve a cerrar la sesión, y al cerrar la pestaña abandona la sala', async () => {
+      const u = userEvent.setup();
+      iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-9' } });
+      finalizarSesionSala.mockResolvedValue({ data: { minutos: 3 } });
+      montar();
+      await waitFor(() => expect(iniciarSesionSala).toHaveBeenCalled());
+
+      await u.click(screen.getByRole('button', { name: 'Salir' }));
+      await screen.findByTestId('modal-salida');
+
+      window.dispatchEvent(new Event('pagehide'));
+
+      expect(llamadasFinalizar()).toHaveLength(0);
+      expect(fetchMock).toHaveBeenCalledWith('/api/salas/sala-1/abandonar', {
+        method: 'POST',
+        keepalive: true,
+      });
+    });
+
+    it('si el latido dice que la sesión ya estaba cerrada, abre otra', async () => {
+      iniciarSesionSala
+        .mockResolvedValueOnce({ data: { id: 'ses-vieja' } })
+        .mockResolvedValueOnce({ data: { id: 'ses-nueva' } });
+      rpcMock.mockResolvedValueOnce({ data: false, error: null });
+      montar();
+      await waitFor(() => expect(iniciarSesionSala).toHaveBeenCalledTimes(1));
+      await act(async () => {});
+
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+
+      await waitFor(() => expect(iniciarSesionSala).toHaveBeenCalledTimes(2));
+      expect(rpcMock).toHaveBeenCalledWith('latido_sesion', { p_sesion_id: 'ses-vieja' });
+      expect(push).not.toHaveBeenCalled();
+
+      window.dispatchEvent(new Event('pagehide'));
+      await waitFor(() =>
+        expect(llamadasFinalizar()[0][0]).toBe('/api/sesiones/ses-nueva/finalizar')
+      );
+    });
+
+    it('si ya no está en la sala, vuelve al inicio', async () => {
+      const consola = vi.spyOn(console, 'error').mockImplementation(() => {});
+      iniciarSesionSala
+        .mockResolvedValueOnce({ data: { id: 'ses-vieja' } })
+        .mockResolvedValueOnce({ error: 'No estás dentro de esta sala' });
+      rpcMock.mockResolvedValueOnce({ data: false, error: null });
+      montar();
+      await waitFor(() => expect(iniciarSesionSala).toHaveBeenCalledTimes(1));
+      await act(async () => {});
+
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+
+      await waitFor(() => expect(push).toHaveBeenCalledWith('/'));
+      consola.mockRestore();
+    });
+
+    it('registra el error si falla el latido', async () => {
+      const consola = vi.spyOn(console, 'error').mockImplementation(() => {});
+      iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-1' } });
+      rpcMock.mockResolvedValueOnce({ data: null, error: { message: 'red' } });
+      montar();
+      await waitFor(() => expect(iniciarSesionSala).toHaveBeenCalled());
+      await act(async () => {});
+
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+
+      await waitFor(() =>
+        expect(consola).toHaveBeenCalledWith('Error en latido_sesion:', { message: 'red' })
+      );
+      expect(iniciarSesionSala).toHaveBeenCalledTimes(1);
+      consola.mockRestore();
+    });
+  });
 });

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { Clock, Flame, CheckCircle2 } from 'lucide-react';
+import { calcularRachas } from '@/lib/fechas';
 
 function inicioSemanaLunes(ref = new Date()): Date {
   const d = new Date(ref);
@@ -7,41 +8,6 @@ function inicioSemanaLunes(ref = new Date()): Date {
   const dow = d.getDay(); // 0 = domingo
   d.setDate(d.getDate() + (dow === 0 ? -6 : 1 - dow));
   return d;
-}
-
-function calcularRacha(entradasISO: string[]): { actual: number; record: number } {
-  if (entradasISO.length === 0) return { actual: 0, record: 0 };
-
-  // Días únicos en formato YYYY-MM-DD, ordenados ascendente
-  const unique = [
-    ...new Set(entradasISO.map((iso) => iso.slice(0, 10))),
-  ].sort();
-
-  if (unique.length === 0) return { actual: 0, record: 0 };
-
-  // Calcular la racha más larga y la racha actual (recorrido lineal)
-  let maxStreak = 1;
-  let run = 1;
-
-  for (let i = 1; i < unique.length; i++) {
-    const prev = new Date(unique[i - 1]).getTime();
-    const curr = new Date(unique[i]).getTime();
-    const diff = Math.round((curr - prev) / 86_400_000);
-    if (diff === 1) {
-      run++;
-      if (run > maxStreak) maxStreak = run;
-    } else if (diff > 1) {
-      run = 1;
-    }
-  }
-
-  // La racha está vigente si el último día es hoy o ayer
-  const hoy = new Date().toISOString().slice(0, 10);
-  const ayer = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
-  const ultimoDia = unique[unique.length - 1];
-  const rachaActual = ultimoDia === hoy || ultimoDia === ayer ? run : 0;
-
-  return { actual: rachaActual, record: maxStreak };
 }
 
 function fmtHoras(h: number): string {
@@ -71,7 +37,7 @@ export async function StatsBar() {
 
   const { data: historial } = await supabase
     .from('sesiones')
-    .select('entrada')
+    .select('salida')
     .not('salida', 'is', null)
     .gte('entrada', unAnoAtras.toISOString());
 
@@ -92,9 +58,9 @@ export async function StatsBar() {
   // Pomodoros = sesiones completadas esta semana
   const pomodoros = semanaActual.length;
 
-  // Racha
-  const { actual: rachaActual, record: rachaRecord } = calcularRacha(
-    (historial ?? []).map((s) => s.entrada),
+  // Racha: días en hora de Madrid según el fin de cada sesión, igual que el logro de racha
+  const { actual: rachaActual, record: rachaRecord } = calcularRachas(
+    (historial ?? []).map((s) => s.salida as string),
   );
 
   return (

@@ -153,35 +153,32 @@ export default function ModalInvitarAmigo({
           return;
         }
 
-        // Si estaba rechazada previamente, se reactiva como pendiente
-        const { error: errorReactivar } = await supabase
+        // Si estaba rechazada se borra y se crea una solicitud nueva: la base de datos solo deja
+        // cambiar el estado, y solo a quien recibe la solicitud
+        const { error: errorBorrar } = await supabase
           .from('amistades')
-          .update({
-            solicitante_id: user.id,
-            receptor_id: receptor.id,
-            estado: 'pendiente',
-          })
+          .delete()
           .eq('id', relacionExistente.id);
 
-        if (errorReactivar) {
-          console.error('[ModalInvitarAmigo] Reactivating friendship request failed:', errorReactivar);
+        if (errorBorrar) {
+          console.error('[ModalInvitarAmigo] Removing rejected friendship request failed:', errorBorrar);
           setError('No se pudo enviar la solicitud de amistad.');
           return;
         }
-      } else {
-        // 3. Insertar nueva solicitud de amistad
-        console.debug('[ModalInvitarAmigo] Creating a new friendship request.');
-        const { error: errorInsert } = await supabase.from('amistades').insert({
-          solicitante_id: user.id,
-          receptor_id: receptor.id,
-          estado: 'pendiente',
-        });
+      }
 
-        if (errorInsert) {
-          console.error('[ModalInvitarAmigo] Creating friendship request failed:', errorInsert);
-          setError('No se pudo enviar la solicitud de amistad.');
-          return;
-        }
+      // 3. Insertar nueva solicitud de amistad
+      console.debug('[ModalInvitarAmigo] Creating a new friendship request.');
+      const { error: errorInsert } = await supabase.from('amistades').insert({
+        solicitante_id: user.id,
+        receptor_id: receptor.id,
+        estado: 'pendiente',
+      });
+
+      if (errorInsert) {
+        console.error('[ModalInvitarAmigo] Creating friendship request failed:', errorInsert);
+        setError('No se pudo enviar la solicitud de amistad.');
+        return;
       }
 
       console.debug('[ModalInvitarAmigo] Friend request sent successfully.');

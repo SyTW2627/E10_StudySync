@@ -11,6 +11,7 @@ const accessTokenCtorMock = vi.fn();
 
 vi.mock('livekit-server-sdk', () => ({
   TrackSource: { MICROPHONE: 2 },
+  RoomServiceClient: class {},
   AccessToken: class {
     constructor(...args: unknown[]) {
       accessTokenCtorMock(...args);
@@ -28,6 +29,7 @@ function crearSupabaseMock(opciones?: {
   participacion?: { perfil_id: string } | null;
   partError?: { message: string } | null;
   perfil?: { nombre: string | null } | null;
+  fase?: string | null;
 }) {
   const maybeSinglePart = vi.fn().mockResolvedValue({
     data: opciones?.participacion !== undefined ? opciones.participacion : { perfil_id: 'u-1' },
@@ -45,8 +47,15 @@ function crearSupabaseMock(opciones?: {
   const eqPerfilId = vi.fn(() => ({ maybeSingle: maybeSinglePerfil }));
   const selectPerfil = vi.fn(() => ({ eq: eqPerfilId }));
 
+  const maybeSinglePomodoro = vi.fn().mockResolvedValue({
+    data: opciones?.fase === null ? null : { fase: opciones?.fase ?? 'descanso_corto' },
+    error: null,
+  });
+  const selectPomodoro = vi.fn(() => ({ eq: vi.fn(() => ({ maybeSingle: maybeSinglePomodoro })) }));
+
   const from = vi.fn((tabla: string) => {
     if (tabla === 'participantes') return { select: selectPart };
+    if (tabla === 'pomodoro') return { select: selectPomodoro };
     return { select: selectPerfil };
   });
 
@@ -141,6 +150,30 @@ describe('POST /api/salas/[id]/voz/token', () => {
       canPublishData: false,
       canPublishSources: [2],
     });
+  });
+
+  it('en fase de estudio el token no deja publicar audio', async () => {
+    createClient.mockResolvedValueOnce(crearSupabaseMock({ fase: 'estudio' }));
+
+    const res = await POST(crearRequest(), { params: Promise.resolve({ id: 'sala-1' }) });
+
+    expect(res.status).toBe(200);
+    expect(addGrantMock).toHaveBeenCalledWith({
+      roomJoin: true,
+      room: 'sala-sala-1',
+      canPublish: false,
+      canSubscribe: true,
+      canPublishData: false,
+      canPublishSources: [],
+    });
+  });
+
+  it('si la sala no tiene Pomodoro el token tampoco deja publicar', async () => {
+    createClient.mockResolvedValueOnce(crearSupabaseMock({ fase: null }));
+
+    await POST(crearRequest(), { params: Promise.resolve({ id: 'sala-1' }) });
+
+    expect(addGrantMock).toHaveBeenCalledWith(expect.objectContaining({ canPublish: false }));
   });
 
   it('usa metadatos o correo como nombre alternativo si el perfil no tiene nombre', async () => {

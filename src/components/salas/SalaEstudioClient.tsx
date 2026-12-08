@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   ArrowLeft,
   LogOut,
@@ -85,44 +85,83 @@ export default function SalaEstudioClient({
   const [copiado, setCopiado] = useState(false);
   const [fasePomodoro, setFasePomodoro] = useState<FasePomodoro>(pomodoroInicial.fase);
   const abandonoEnviadoRef = useRef(false);
+  // La sesión abierta y si ya se cerró, para poder cerrarla al salir de la página sin repetir
+  const sesionIdRef = useRef<string | null>(null);
+  const sesionCerradaRef = useRef(false);
 
   const microfonoPermitido =
     fasePomodoro === 'descanso_corto' || fasePomodoro === 'descanso_largo';
 
+  const abrirSesion = useCallback(async (): Promise<string | null> => {
+    const res = (await iniciarSesionSala(sala.id)) as {
+      error?: string | null;
+      data?: { id: string } | null;
+    } | null;
+    if (res?.error) {
+      console.error('Error en iniciarSesionSala:', res.error);
+      return null;
+    }
+    return res?.data?.id ?? null;
+  }, [sala.id]);
+
+  const usarSesion = useCallback((id: string) => {
+    sesionIdRef.current = id;
+    sesionCerradaRef.current = false;
+    setSesionId(id);
+  }, []);
+
+  // Cierra la sesión cuando se sale de la página sin pasar por el modal (cerrar la pestaña,
+  // recargar, volver atrás). Con keepalive la petición sale aunque la página se esté descargando.
+  // El participante sigue en la sala: si recarga empieza otra sesión, y si no vuelve la limpieza
+  // automática de la base de datos lo saca a los 5 minutos.
+  const cerrarSesionAlSalirDeLaPagina = useCallback(() => {
+    const id = sesionIdRef.current;
+    if (!id || sesionCerradaRef.current || abandonoEnviadoRef.current) return;
+    sesionCerradaRef.current = true;
+    void fetch(`/api/sesiones/${id}/finalizar`, { method: 'POST', keepalive: true }).catch(
+      () => {}
+    );
+  }, []);
+
   useEffect(() => {
     let cancelado = false;
 
-    async function registrarEntrada() {
-      const res = (await iniciarSesionSala(sala.id)) as {
-        error?: string | null;
-        data?: { id: string } | null;
-      } | null;
-      if (res?.error) {
-        console.error('Error en iniciarSesionSala:', res.error);
-        return;
-      }
-      if (!cancelado && res?.data) {
-        setSesionId(res.data.id);
-      }
-    }
-
-    registrarEntrada();
+    abrirSesion().then((id) => {
+      if (!cancelado && id) usarSesion(id);
+    });
 
     return () => {
       cancelado = true;
     };
-  }, [sala.id]);
+  }, [abrirSesion, usarSesion]);
+
+  // Al desmontar (navegación dentro de la app) también se cierra la sesión
+  useEffect(() => cerrarSesionAlSalirDeLaPagina, [cerrarSesionAlSalirDeLaPagina]);
+
+  useEffect(() => {
+    if (mostrarModalSalida) return;
+    window.addEventListener('pagehide', cerrarSesionAlSalirDeLaPagina);
+    return () => window.removeEventListener('pagehide', cerrarSesionAlSalirDeLaPagina);
+  }, [mostrarModalSalida, cerrarSesionAlSalirDeLaPagina]);
 
   useEffect(() => {
     if (!sesionId || mostrarModalSalida) return;
 
     const supabase = createClient();
     const enviarLatido = async () => {
-      const { error } = await supabase.rpc('latido_sesion', {
+      const { data, error } = await supabase.rpc('latido_sesion', {
         p_sesion_id: sesionId,
       });
       if (error) {
         console.error('Error en latido_sesion:', error);
+        return;
+      }
+      // La sesión ya estaba cerrada (la página volvió de la caché del navegador o la cerró la
+      // limpieza automática): se abre otra. Si ya no estás en la sala, vuelves al inicio.
+      if (data === false) {
+        const nueva = await abrirSesion();
+        if (nueva) usarSesion(nueva);
+        else router.push('/');
       }
     };
 
@@ -139,7 +178,7 @@ export default function SalaEstudioClient({
       clearInterval(intervalo);
       document.removeEventListener('visibilitychange', alCambiarVisibilidad);
     };
-  }, [sesionId, mostrarModalSalida]);
+  }, [sesionId, mostrarModalSalida, abrirSesion, usarSesion, router]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -189,6 +228,7 @@ export default function SalaEstudioClient({
     setErrorGuardado(null);
 
     if (sesionId) {
+      sesionCerradaRef.current = true;
       const res = await finalizarSesionSala(sesionId);
       if (res?.error) {
         console.error('Error en finalizarSesionSala:', res.error);
@@ -352,7 +392,6 @@ export default function SalaEstudioClient({
 
         {/* Archivos de la sesión */}
         <PanelFicheros
-          key={sesionId ?? 'inicial'}
           salaId={sala.id}
           usuarioActualId={userId}
           esAdmin={esAdmin}

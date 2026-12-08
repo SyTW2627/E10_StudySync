@@ -69,7 +69,13 @@ export default function PanelFicheros({
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const onFicherosChangeRef = useRef(onFicherosChange);
-  onFicherosChangeRef.current = onFicherosChange;
+  // La lista más reciente: una subida termina después de que la lista haya podido cambiar
+  // (otro participante sube o borra algo) y no debe pisar esos cambios
+  const ficherosRef = useRef<FicheroSala[]>(ficherosIniciales);
+
+  useEffect(() => {
+    onFicherosChangeRef.current = onFicherosChange;
+  }, [onFicherosChange]);
 
   const tamanoTotal = useMemo(
     () => ficheros.reduce((acc, f) => acc + (f.tamano || 0), 0),
@@ -77,6 +83,7 @@ export default function PanelFicheros({
   );
 
   const actualizarLista = useCallback((siguiente: FicheroSala[]) => {
+    ficherosRef.current = siguiente;
     setFicheros(siguiente);
     onFicherosChangeRef.current?.(siguiente);
   }, []);
@@ -157,9 +164,10 @@ export default function PanelFicheros({
       }
 
       if (res.data) {
-        const yaExiste = ficheros.some((f) => f.id === res.data!.id);
+        const actuales = ficherosRef.current;
+        const yaExiste = actuales.some((f) => f.id === res.data!.id);
         if (!yaExiste) {
-          actualizarLista([res.data, ...ficheros]);
+          actualizarLista([res.data, ...actuales]);
         }
       }
     } finally {
@@ -206,7 +214,7 @@ export default function PanelFicheros({
         return;
       }
 
-      actualizarLista(ficheros.filter((f) => f.id !== fichero.id));
+      actualizarLista(ficherosRef.current.filter((f) => f.id !== fichero.id));
     } finally {
       setEliminandoId(null);
     }

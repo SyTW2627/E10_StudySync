@@ -205,11 +205,11 @@ describe('AdminSolicitudesClient', () => {
   });
 
   describe('acciones — aprobar', () => {
-    it('llama a aprobarSolicitud con el id y user_id correctos', async () => {
+    it('llama a aprobarSolicitud solo con el id de la solicitud', async () => {
       const u = userEvent.setup();
       render(<AdminSolicitudesClient solicitudes={[mkSolicitud({ id: 'sol-1', user_id: 'usr-1' })]} />);
       await u.click(screen.getByTitle('Aprobar solicitud'));
-      expect(mockAprobar).toHaveBeenCalledWith('sol-1', 'usr-1');
+      expect(mockAprobar).toHaveBeenCalledWith('sol-1');
     });
 
     it('tras aprobar con éxito la tarjeta desaparece de Pendientes', async () => {

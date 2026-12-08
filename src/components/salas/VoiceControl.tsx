@@ -208,6 +208,15 @@ export default function ControlesVoz({
     };
   }, []);
 
+  // Al cambiar de fase (o al entrar en la llamada) se pide al servidor que aplique en LiveKit los
+  // permisos de la fase actual: así el micrófono se bloquea para todos durante el estudio aunque
+  // algún cliente se salte la regla. El servidor lee la fase de la base de datos.
+  const enLlamada = sesionVoz !== null;
+  useEffect(() => {
+    if (!enLlamada) return;
+    void fetch(`/api/salas/${salaId}/voz/sincronizar`, { method: 'POST' }).catch(() => {});
+  }, [enLlamada, microfonoPermitido, salaId]);
+
   const unirseALlamada = async () => {
     if (cargando || desactivar) return;
     setCargando(true);

@@ -5,9 +5,9 @@ vi.mock('next/cache', () => ({
   revalidatePath: (...a: unknown[]) => revalidatePath(...a),
 }));
 
-const eliminarTodosLosFicherosSala = vi.fn();
-vi.mock('@/lib/ficheros/ficheros-service', () => ({
-  eliminarTodosLosFicherosSala: (...a: unknown[]) => eliminarTodosLosFicherosSala(...a),
+const limpiarFicherosSiSalaDesactivada = vi.fn();
+vi.mock('@/lib/ficheros/limpieza-servidor', () => ({
+  limpiarFicherosSiSalaDesactivada: (...a: unknown[]) => limpiarFicherosSiSalaDesactivada(...a),
 }));
 
 const rpc = vi.fn();
@@ -40,7 +40,7 @@ beforeEach(() => {
   eq.mockReturnValue({ neq });
   select.mockReturnValue({ eq });
   from.mockReturnValue({ select });
-  eliminarTodosLosFicherosSala.mockResolvedValue({ eliminados: 0 });
+  limpiarFicherosSiSalaDesactivada.mockResolvedValue({ eliminados: 0 });
 });
 
 describe('iniciarSesionSala', () => {
@@ -109,73 +109,49 @@ describe('abandonarSala', () => {
     const res = await abandonarSala('sala-1');
 
     expect(res).toEqual({ error: 'No autenticado' });
-    expect(from).not.toHaveBeenCalled();
     expect(rpc).not.toHaveBeenCalled();
+    expect(limpiarFicherosSiSalaDesactivada).not.toHaveBeenCalled();
   });
 
-  it('devuelve error si falla el conteo de otros participantes', async () => {
-    neq.mockResolvedValueOnce({ count: null, error: { message: 'Error de lectura' } });
-
-    const res = await abandonarSala('sala-1');
-
-    expect(res).toEqual({ error: 'Error de lectura' });
-    expect(eliminarTodosLosFicherosSala).not.toHaveBeenCalled();
-    expect(rpc).not.toHaveBeenCalled();
-  });
-
-  it('no borra ficheros si quedan otros participantes y ejecuta salir_sala', async () => {
-    neq.mockResolvedValueOnce({ count: 2, error: null });
+  it('sale con salir_sala y después limpia los ficheros si la sala quedó desactivada', async () => {
     rpc.mockResolvedValueOnce({ error: null });
+    limpiarFicherosSiSalaDesactivada.mockResolvedValueOnce({ eliminados: 3 });
 
     const res = await abandonarSala('sala-1');
 
-    expect(from).toHaveBeenCalledWith('participantes');
-    expect(eq).toHaveBeenCalledWith('sala_id', 'sala-1');
-    expect(neq).toHaveBeenCalledWith('perfil_id', 'u-1');
-    expect(eliminarTodosLosFicherosSala).not.toHaveBeenCalled();
     expect(rpc).toHaveBeenCalledWith('salir_sala', { p_sala_id: 'sala-1' });
+    expect(limpiarFicherosSiSalaDesactivada).toHaveBeenCalledWith('sala-1');
+    expect(rpc.mock.invocationCallOrder[0]).toBeLessThan(
+      limpiarFicherosSiSalaDesactivada.mock.invocationCallOrder[0]
+    );
     expect(revalidatePath).toHaveBeenCalledWith('/');
     expect(revalidatePath).toHaveBeenCalledWith('/history');
     expect(revalidatePath).toHaveBeenCalledWith('/logros');
     expect(res).toEqual({ ok: true });
   });
 
-  it('elimina los ficheros de la sala si es el último participante y ejecuta salir_sala', async () => {
-    neq.mockResolvedValueOnce({ count: 0, error: null });
-    eliminarTodosLosFicherosSala.mockResolvedValueOnce({ eliminados: 3 });
-    rpc.mockResolvedValueOnce({ error: null });
-
-    const res = await abandonarSala('sala-1');
-
-    expect(eliminarTodosLosFicherosSala).toHaveBeenCalledWith(supabaseMock, 'sala-1');
-    expect(rpc).toHaveBeenCalledWith('salir_sala', { p_sala_id: 'sala-1' });
-    expect(res).toEqual({ ok: true });
-  });
-
-  it('registra console.error si falla la limpieza pero continúa ejecutando salir_sala', async () => {
+  it('registra console.error si falla la limpieza pero la salida sigue siendo correcta', async () => {
     const consola = vi.spyOn(console, 'error').mockImplementation(() => {});
-    neq.mockResolvedValueOnce({ count: null, error: null });
-    eliminarTodosLosFicherosSala.mockResolvedValueOnce({ eliminados: 0, error: 'Fallo Storage' });
     rpc.mockResolvedValueOnce({ error: null });
+    limpiarFicherosSiSalaDesactivada.mockResolvedValueOnce({ eliminados: 0, error: 'Fallo Storage' });
 
     const res = await abandonarSala('sala-1');
 
     expect(consola).toHaveBeenCalledWith(
-      'Error al limpiar ficheros de la sala vacía:',
+      'Error al limpiar los ficheros de la sala vacía:',
       'Fallo Storage'
     );
-    expect(rpc).toHaveBeenCalledWith('salir_sala', { p_sala_id: 'sala-1' });
     expect(res).toEqual({ ok: true });
     consola.mockRestore();
   });
 
-  it('devuelve error sin revalidar si falla la RPC salir_sala', async () => {
-    neq.mockResolvedValueOnce({ count: 1, error: null });
+  it('si falla salir_sala no borra ningún fichero ni revalida', async () => {
     rpc.mockResolvedValueOnce({ error: { message: 'Error al salir' } });
 
     const res = await abandonarSala('sala-1');
 
     expect(res).toEqual({ error: 'Error al salir' });
+    expect(limpiarFicherosSiSalaDesactivada).not.toHaveBeenCalled();
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 });

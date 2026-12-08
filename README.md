@@ -78,6 +78,8 @@ Supabase Postgres: RLS en todas las tablas y funciones RPC para las operaciones 
 - **Seguridad de datos:** cada tabla tiene políticas de Row Level Security, y las operaciones con varias reglas (unirse a una sala, avanzar el Pomodoro, cerrar una sesión y repartir XP) son funciones de Postgres.
 - **Sesión:** `src/proxy.ts`, el middleware de Next 16, comprueba el JWT con `getClaims()` y redirige a `/login` las rutas privadas. Las rutas `/api/` responden con su propio 401.
 - **Tiempo real:** el Pomodoro escucha los cambios de su tabla (`postgres_changes`). El chat y la pizarra usan canales Broadcast por sala, sin pasar por la base de datos.
+- **Sesiones de estudio:** se abren, mantienen (latido cada minuto) y cierran solo con funciones de Postgres; nadie puede escribir en `sesiones` directamente. Cada usuario tiene como mucho una sesión abierta. Al cerrar la pestaña la sesión se cierra con `/api/sesiones/[id]/finalizar`, y un trabajo de **pg_cron** (`limpiar-sesiones-inactivas`, cada minuto) saca de la sala a quien lleva 5 minutos sin latido.
+- **Llamada de voz:** el micrófono solo se puede usar en los descansos y lo aplica LiveKit, no solo el cliente: el token no deja publicar audio en la fase de estudio, y al cambiar de fase el servidor actualiza los permisos de toda la llamada (`src/lib/voz/permisos-voz.ts`).
 
 ## Puesta en marcha
 
@@ -286,9 +288,10 @@ Se sigue **Git Flow** con tareas de Jira (`SCRUM-<n>`):
 
 ## Seguridad
 
-- No se suben claves secretas, contraseñas ni ficheros `.env*.local`. La clave `service_role` (*secret key*) de Supabase no se usa en la aplicación.
+- No se suben claves secretas, contraseñas ni ficheros `.env*.local`. La clave `service_role` (*secret key*) de Supabase solo se usa en el servidor, para borrar ficheros de Storage que el usuario ya no puede ver (el cron diario y la limpieza al vaciar o borrar una sala). Nunca llega al navegador.
 - Las claves de servicios externos, como la de Jamendo, solo se leen en el servidor y no llevan el prefijo `NEXT_PUBLIC_`.
 - La protección de los datos se apoya en las políticas de **Row Level Security** de Supabase, no en esconder la clave pública.
+- El rol de un usuario no se puede cambiar desde el cliente: aprobar o rechazar una solicitud de profesor lo hacen las funciones `aprobar_solicitud_profesor` y `rechazar_solicitud_profesor`, que comprueban que quien llama es administrador.
 - Si una clave llega al repositorio por error, hay que regenerarla en el servicio correspondiente y avisar al equipo.
 
 ---

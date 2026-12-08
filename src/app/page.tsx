@@ -7,6 +7,7 @@ import { CreateRoomButton } from '@/components/salas/CreateRoomButton';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { UnirseConCodigoDialog } from '@/components/salas/JoinWithCodeDialog';
+import { RefrescoAutomatico } from '@/components/dashboard/RefrescoAutomatico';
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -31,6 +32,7 @@ export default async function DashboardPage() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
+      <RefrescoAutomatico />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:p-6 lg:px-8 mt-2 sm:mt-4">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-8">

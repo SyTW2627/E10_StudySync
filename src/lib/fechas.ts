@@ -48,7 +48,10 @@ export function calcularRachas(
   instantes: (Date | string)[],
   ahora: Date = new Date()
 ): { actual: number; record: number } {
-  const dias = [...new Set(instantes.map((i) => fechaMadrid(i)))].sort();
+  // Fechas YYYY-MM-DD: el orden alfabético es también el cronológico
+  const dias = [...new Set(instantes.map((i) => fechaMadrid(i)))].sort((a, b) =>
+    a.localeCompare(b)
+  );
   if (dias.length === 0) return { actual: 0, record: 0 };
 
   let record = 1;

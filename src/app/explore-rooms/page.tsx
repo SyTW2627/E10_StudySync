@@ -7,6 +7,7 @@ import { RoomCard, getPom, getCount } from "@/components/salas/RoomCard";
 import type { SalaExplorar } from "@/components/salas/RoomCard";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createClient } from "@/lib/supabase/client";
+import { UnirseConCodigoDialog } from '@/components/salas/JoinWithCodeDialog';
 
 type FiltroChip = "todas" | "mi_grado" | "libres" | "estudiando" | "descanso";
 type Orden = "activas" | "recientes" | "nombre" | "plazas";
@@ -180,9 +181,7 @@ export default function ExplorarSalasPage() {
               className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-border bg-card text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
-          <button className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors whitespace-nowrap">
-            Unirse con código
-          </button>
+          <UnirseConCodigoDialog />
         </div>
 
         {/* Filtros */}

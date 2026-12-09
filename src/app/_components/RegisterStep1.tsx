@@ -187,12 +187,17 @@ export default function RegisterStep1({
           />
           <Label
             htmlFor="solicita-profesor"
-            className="text-sm font-normal cursor-pointer leading-snug"
+            className="text-sm font-normal cursor-pointer leading-snug text-muted-foreground"
           >
             Soy profesor/a y quiero solicitar la verificación
-            <span className="block text-xs text-muted-foreground">
-              Un administrador revisará tu solicitud. Mientras tanto tendrás una cuenta de alumno.
-            </span>
+            <details className="mt-0.5" onClick={(e) => e.stopPropagation()}>
+              <summary className="text-xs text-accent cursor-pointer hover:underline list-none">
+                Saber más
+              </summary>
+              <span className="block text-xs text-muted-foreground mt-0.5">
+                Un administrador revisará tu solicitud. Mientras tanto tendrás una cuenta de alumno.
+              </span>
+            </details>
           </Label>
         </div>
       </div>

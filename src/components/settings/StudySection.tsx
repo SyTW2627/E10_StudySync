@@ -1,18 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Volume2 } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
-import { Slider } from '@/components/ui/slider'
 
 type StudyPrefs = {
   sound: boolean
-  music: boolean
-  musicVolume: number
   concentration: boolean
 }
 
-const DEFAULTS: StudyPrefs = { sound: true, music: true, musicVolume: 60, concentration: false }
+const DEFAULTS: StudyPrefs = { sound: true, concentration: false }
 const STORAGE_KEY = 'studysync_study_prefs'
 
 function loadPrefs(): StudyPrefs {
@@ -45,28 +41,6 @@ export default function StudySection() {
           checked={prefs.sound}
           onCheckedChange={(v) => update('sound', v)}
         />
-
-        {/* Música */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium">Música de fondo al entrar</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Se reproduce la lista de la sala.</p>
-            {prefs.music && (
-              <div className="flex items-center gap-3 mt-3">
-                <Volume2 className="h-4 w-4 text-muted-foreground shrink-0" />
-                <Slider
-                  value={prefs.musicVolume}
-                  onValueChange={(v) => update('musicVolume', v)}
-                  className="flex-1"
-                />
-                <span className="text-xs text-muted-foreground w-10 text-right tabular-nums">
-                  {prefs.musicVolume} %
-                </span>
-              </div>
-            )}
-          </div>
-          <Switch checked={prefs.music} onCheckedChange={(v) => update('music', v)} />
-        </div>
 
         {/* Concentración */}
         <Row

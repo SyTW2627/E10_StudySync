@@ -9,7 +9,10 @@ afterEach(cleanup);
 describe('PanelIzquierdo', () => {
   it('muestra el logo, el nombre de la marca y la ilustración con su texto alternativo', () => {
     render(<PanelIzquierdo />);
-    expect(screen.getByAltText('Logo StudySync').getAttribute('src')).toBe('/brand/logo.svg');
+    const logos = screen.getAllByAltText('Logo StudySync');
+    expect(logos).toHaveLength(2);
+    expect(logos[0].getAttribute('src')).toBe('/brand/logo.svg');
+    expect(logos[1].getAttribute('src')).toBe('/brand/logo_oscuro.svg');
     expect(screen.getByText('StudySync')).toBeTruthy();
     expect(screen.getByAltText('Estudiantes estudiando juntos').getAttribute('src')).toBe('/illustrations/hero-students.svg');
   });

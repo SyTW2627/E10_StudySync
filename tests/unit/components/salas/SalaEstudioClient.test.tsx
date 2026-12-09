@@ -20,8 +20,18 @@ vi.mock('@/lib/salas/sesiones-actions', () => ({
 
 // Aislamos los hijos ya cubiertos en sus propios tests
 vi.mock('@/components/salas/PomodoroTimer', () => ({
-  default: ({ salaId, esAdmin }: { salaId: string; esAdmin: boolean }) => (
-    <div data-testid="pomodoro-mock">{`${salaId}-${esAdmin ? 'admin' : 'miembro'}`}</div>
+  default: ({
+    salaId,
+    esAdmin,
+    nombreAdmin,
+  }: {
+    salaId: string;
+    esAdmin: boolean;
+    nombreAdmin: string;
+  }) => (
+    <div data-testid="pomodoro-mock" data-admin={nombreAdmin}>
+      {`${salaId}-${esAdmin ? 'admin' : 'miembro'}`}
+    </div>
   ),
 }));
 
@@ -59,30 +69,58 @@ vi.mock('@/components/salas/ModalSalidaSala', () => ({
 }));
 
 let onPresenceSync: (() => void) | null = null;
+let onParticipantesChange: (() => void) | null = null;
 const presenceStateMock = vi.fn();
 const rpcMock = vi.fn();
+const getSessionMock = vi.fn();
+const setAuthMock = vi.fn();
+const participantesRowsMock = vi.fn();
+const perfilAdminMock = vi.fn();
 
-vi.mock('@/lib/supabase/client', () => {
-  const canal = {
-    on: vi.fn().mockImplementation((_ev: string, _cfg: unknown, cb: () => void) => {
-      onPresenceSync = cb;
+vi.mock('@/lib/supabase/client', () => ({
+  createClient: vi.fn(() => ({
+    auth: {
+      getSession: (...args: unknown[]) => getSessionMock(...args),
+    },
+    realtime: {
+      setAuth: (...args: unknown[]) => setAuthMock(...args),
+    },
+    channel: vi.fn(() => {
+      const canal = {
+        on: vi.fn().mockImplementation((tipo: string, _cfg: unknown, cb: () => void) => {
+          if (tipo === 'presence') onPresenceSync = cb;
+          if (tipo === 'postgres_changes') onParticipantesChange = cb;
+          return canal;
+        }),
+        subscribe: vi.fn().mockImplementation((cb?: (s: string) => void) => {
+          cb?.('SUBSCRIBED');
+          return canal;
+        }),
+        track: vi.fn().mockResolvedValue(undefined),
+        presenceState: (...args: unknown[]) => presenceStateMock(...args),
+      };
       return canal;
     }),
-    subscribe: vi.fn().mockImplementation((cb: (s: string) => void) => {
-      cb('SUBSCRIBED');
-      return canal;
-    }),
-    track: vi.fn().mockResolvedValue(undefined),
-    presenceState: (...args: unknown[]) => presenceStateMock(...args),
-  };
-  return {
-    createClient: vi.fn(() => ({
-      channel: vi.fn(() => canal),
-      removeChannel: vi.fn(),
-      rpc: (...args: unknown[]) => rpcMock(...args),
-    })),
-  };
-});
+    removeChannel: vi.fn(),
+    rpc: (...args: unknown[]) => rpcMock(...args),
+    from: (tabla: string) => {
+      if (tabla === 'participantes') {
+        return {
+          select: () => ({
+            eq: () => participantesRowsMock(),
+          }),
+        };
+      }
+      return {
+        select: () => ({
+          eq: () => ({
+            maybeSingle: () => perfilAdminMock(),
+          }),
+        }),
+      };
+    },
+  })),
+}));
 
 import SalaEstudioClient from '@/components/salas/SalaEstudioClient';
 import type { PomodoroEstado } from '@/lib/salas/pomodoro-actions';
@@ -112,8 +150,12 @@ const pomodoroMock: PomodoroEstado = {
 beforeEach(() => {
   vi.clearAllMocks();
   onPresenceSync = null;
+  onParticipantesChange = null;
   presenceStateMock.mockReturnValue({});
   rpcMock.mockResolvedValue({ data: true, error: null });
+  getSessionMock.mockResolvedValue({ data: { session: { access_token: 'tok-123' } } });
+  participantesRowsMock.mockResolvedValue({ data: [] });
+  perfilAdminMock.mockResolvedValue({ data: null });
 });
 
 afterEach(() => {
@@ -297,6 +339,56 @@ describe('SalaEstudioClient', () => {
     expect(screen.getByText('4/10')).toBeTruthy();
   });
 
+  it('actualiza el administrador del Pomodoro en tiempo real cuando cambia participantes', async () => {
+    iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-admin-rt' } });
+
+    render(
+      <SalaEstudioClient
+        sala={salaMock}
+        nombreUsuario="Pablo"
+        userId="usuario-1"
+        esFavorita={false}
+        esAdmin={false}
+        pomodoroInicial={pomodoroMock}
+      />
+    );
+
+    const pomodoro = screen.getByTestId('pomodoro-mock');
+    expect(pomodoro.textContent).toBe('sala-1-miembro');
+    expect(pomodoro.getAttribute('data-admin')).toBe('ana');
+
+    // 1. Otro participante pasa a ser admin
+    participantesRowsMock.mockResolvedValueOnce({
+      data: [{ perfil_id: 'usuario-2', rol: 'admin' }],
+    });
+    perfilAdminMock.mockResolvedValueOnce({
+      data: { nombre: 'Carlos' },
+    });
+
+    await act(async () => {
+      onParticipantesChange?.();
+    });
+
+    await waitFor(() =>
+      expect(screen.getByTestId('pomodoro-mock').getAttribute('data-admin')).toBe('Carlos')
+    );
+    expect(screen.getByTestId('pomodoro-mock').textContent).toBe('sala-1-miembro');
+
+    // 2. El usuario actual hereda el rol de admin
+    participantesRowsMock.mockResolvedValueOnce({
+      data: [{ perfil_id: 'usuario-1', rol: 'admin' }],
+    });
+
+    await act(async () => {
+      onParticipantesChange?.();
+    });
+
+    await waitFor(() =>
+      expect(screen.getByTestId('pomodoro-mock').textContent).toBe('sala-1-admin')
+    );
+    expect(screen.getByTestId('pomodoro-mock').getAttribute('data-admin')).toBe('Pablo');
+  });
+
   it('muestra el código de acceso y el botón Copiar solo para admin en sala privada', async () => {
     iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-1' } });
     const salaPrivada = { ...salaMock, tipo: 'privada', codigoAcceso: 'ABC123' };
@@ -331,7 +423,7 @@ describe('SalaEstudioClient', () => {
 
     expect(screen.queryByText('ABC123')).toBeNull();
     expect(screen.queryByTitle('Copiar código')).toBeNull();
-  });  
+  });
 
   it('al hacer clic en Copiar llama a clipboard.writeText y muestra ✓ Copiado, luego revierte', async () => {
     vi.useFakeTimers();

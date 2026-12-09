@@ -42,6 +42,7 @@ type Props = {
   };
   nombreUsuario: string;
   esAdmin: boolean;
+  nombreAdmin?: string;
   pomodoroInicial: PomodoroEstado;
   esFavorita: boolean;
   userId: string;
@@ -69,6 +70,7 @@ export default function SalaEstudioClient({
   sala,
   nombreUsuario,
   esAdmin,
+  nombreAdmin,
   pomodoroInicial,
   esFavorita,
   userId,
@@ -76,6 +78,10 @@ export default function SalaEstudioClient({
 }: Props) {
   const router = useRouter();
   const [sesionId, setSesionId] = useState<string | null>(null);
+  const [esAdminActual, setEsAdminActual] = useState(esAdmin);
+  const [nombreAdminActual, setNombreAdminActual] = useState(
+    nombreAdmin ?? sala.creador
+  );
   const [ficherosSala, setFicherosSala] = useState<FicheroSala[]>(ficherosIniciales);
   const [mostrarModalSalida, setMostrarModalSalida] = useState(false);
   const [saliendo, setSaliendo] = useState(false);
@@ -85,12 +91,43 @@ export default function SalaEstudioClient({
   const [copiado, setCopiado] = useState(false);
   const [fasePomodoro, setFasePomodoro] = useState<FasePomodoro>(pomodoroInicial.fase);
   const abandonoEnviadoRef = useRef(false);
-  // La sesión abierta y si ya se cerró, para poder cerrarla al salir de la página sin repetir
   const sesionIdRef = useRef<string | null>(null);
   const sesionCerradaRef = useRef(false);
 
   const microfonoPermitido =
     fasePomodoro === 'descanso_corto' || fasePomodoro === 'descanso_largo';
+
+  const sincronizarAdminSala = useCallback(async () => {
+    const supabase = createClient();
+    const { data: filas } = await supabase
+      .from('participantes')
+      .select('perfil_id, rol')
+      .eq('sala_id', sala.id);
+
+    if (!filas) return;
+
+    const soyAdmin = filas.some(
+      (p) => p.perfil_id === userId && p.rol === 'admin'
+    );
+    if (soyAdmin) {
+      setEsAdminActual(true);
+      setNombreAdminActual(nombreUsuario);
+      return;
+    }
+
+    const adminFila = filas.find((p) => p.rol === 'admin');
+    if (adminFila) {
+      const { data: perfilAdmin } = await supabase
+        .from('perfiles')
+        .select('nombre')
+        .eq('id', adminFila.perfil_id)
+        .maybeSingle();
+
+      if (perfilAdmin?.nombre) {
+        setNombreAdminActual(perfilAdmin.nombre);
+      }
+    }
+  }, [sala.id, userId, nombreUsuario]);
 
   const abrirSesion = useCallback(async (): Promise<string | null> => {
     const res = (await iniciarSesionSala(sala.id)) as {
@@ -110,10 +147,6 @@ export default function SalaEstudioClient({
     setSesionId(id);
   }, []);
 
-  // Cierra la sesión cuando se sale de la página sin pasar por el modal (cerrar la pestaña,
-  // recargar, volver atrás). Con keepalive la petición sale aunque la página se esté descargando.
-  // El participante sigue en la sala: si recarga empieza otra sesión, y si no vuelve la limpieza
-  // automática de la base de datos lo saca a los 5 minutos.
   const cerrarSesionAlSalirDeLaPagina = useCallback(() => {
     const id = sesionIdRef.current;
     if (!id || sesionCerradaRef.current || abandonoEnviadoRef.current) return;
@@ -135,7 +168,6 @@ export default function SalaEstudioClient({
     };
   }, [abrirSesion, usarSesion]);
 
-  // Al desmontar (navegación dentro de la app) también se cierra la sesión
   useEffect(() => cerrarSesionAlSalirDeLaPagina, [cerrarSesionAlSalirDeLaPagina]);
 
   useEffect(() => {
@@ -156,8 +188,6 @@ export default function SalaEstudioClient({
         console.error('Error en latido_sesion:', error);
         return;
       }
-      // La sesión ya estaba cerrada (la página volvió de la caché del navegador o la cerró la
-      // limpieza automática): se abre otra. Si ya no estás en la sala, vuelves al inicio.
       if (data === false) {
         const nueva = await abrirSesion();
         if (nueva) usarSesion(nueva);
@@ -180,6 +210,50 @@ export default function SalaEstudioClient({
     };
   }, [sesionId, mostrarModalSalida, abrirSesion, usarSesion, router]);
 
+  // Escucha cambios de rol en participantes en tiempo real
+  useEffect(() => {
+    const supabase = createClient();
+    let activo = true;
+    let canal: ReturnType<typeof supabase.channel> | null = null;
+
+    async function suscribirParticipantes() {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!activo) return;
+      if (sessionData.session?.access_token) {
+        supabase.realtime.setAuth(sessionData.session.access_token);
+      }
+
+      canal = supabase
+        .channel(`participantes-admin-${sala.id}-${crypto.randomUUID()}`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'participantes',
+            filter: `sala_id=eq.${sala.id}`,
+          },
+          () => {
+            if (activo) void sincronizarAdminSala();
+          }
+        )
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED' && activo) {
+            void sincronizarAdminSala();
+          }
+        });
+    }
+
+    void suscribirParticipantes();
+
+    return () => {
+      activo = false;
+      if (canal) {
+        supabase.removeChannel(canal);
+      }
+    };
+  }, [sala.id, sincronizarAdminSala]);
+
   useEffect(() => {
     const supabase = createClient();
     const canal = supabase.channel(`presencia:sala:${sala.id}`, {
@@ -194,6 +268,7 @@ export default function SalaEstudioClient({
           nombre: (presencias[0] as any).nombre ?? key,
         }));
         setParticipantes(lista);
+        void sincronizarAdminSala();
       })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
@@ -204,7 +279,7 @@ export default function SalaEstudioClient({
     return () => {
       supabase.removeChannel(canal);
     };
-  }, [sala.id, userId, nombreUsuario]);
+  }, [sala.id, userId, nombreUsuario, sincronizarAdminSala]);
 
   useEffect(() => {
     if (!mostrarModalSalida) return;
@@ -298,7 +373,7 @@ export default function SalaEstudioClient({
                   Sala {sala.tipo} · creada por @{sala.creador}
                 </span>
 
-                {esAdmin && sala.tipo === 'privada' && sala.codigoAcceso && (
+                {esAdminActual && sala.tipo === 'privada' && sala.codigoAcceso && (
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-xs text-muted-foreground">Código:</span>
                     <span className="font-mono font-bold text-xs tracking-widest bg-muted px-2 py-0.5 rounded-lg border border-border text-foreground select-all">
@@ -394,7 +469,7 @@ export default function SalaEstudioClient({
         <PanelFicheros
           salaId={sala.id}
           usuarioActualId={userId}
-          esAdmin={esAdmin}
+          esAdmin={esAdminActual}
           ficherosIniciales={ficherosIniciales}
           onFicherosChange={setFicherosSala}
         />
@@ -405,8 +480,8 @@ export default function SalaEstudioClient({
         <PomodoroTimer
           salaId={sala.id}
           pomodoroInicial={pomodoroInicial}
-          esAdmin={esAdmin}
-          nombreAdmin={sala.creador}
+          esAdmin={esAdminActual}
+          nombreAdmin={nombreAdminActual}
           onFaseChange={setFasePomodoro}
         />
 

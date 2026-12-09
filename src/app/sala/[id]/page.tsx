@@ -11,7 +11,9 @@ export default async function SalaPage({
   const { id } = await params;
   const supabase = await createClient();
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) redirect('/login');
 
   const { data: sala, error } = await supabase
@@ -33,12 +35,9 @@ export default async function SalaPage({
     redirect('/');
   }
 
-  // Solo se entra en la sala siendo participante: así se respeta el aforo y la contraseña.
-  // Unirse se hace antes de navegar (RoomCard, notificaciones, código). Aquí no se une a nadie:
-  // al salir, la acción de servidor vuelve a renderizar esta página y la volvería a meter dentro.
   const { data: participacion } = await supabase
     .from('participantes')
-    .select('perfil_id')
+    .select('perfil_id, rol')
     .eq('sala_id', sala.id)
     .eq('perfil_id', user.id)
     .maybeSingle();
@@ -49,8 +48,12 @@ export default async function SalaPage({
 
   const resFicheros = await listarFicherosSala(supabase, sala.id);
 
-  // 2. Traemos el perfil del creador y el tuyo en paralelo
-  const [{ data: creadorPerfil }, { data: miPerfil }, {data: pomodoro}] = await Promise.all([
+  const [
+    { data: creadorPerfil },
+    { data: miPerfil },
+    { data: pomodoro },
+    { data: adminActualRow },
+  ] = await Promise.all([
     supabase
       .from('perfiles')
       .select('nombre')
@@ -68,7 +71,34 @@ export default async function SalaPage({
       )
       .eq('sala_id', sala.id)
       .single(),
+    supabase
+      .from('participantes')
+      .select('perfil_id')
+      .eq('sala_id', sala.id)
+      .eq('rol', 'admin')
+      .limit(1)
+      .maybeSingle(),
   ]);
+
+  const miNombre = miPerfil?.nombre || user.email?.split('@')[0] || 'Estudiante';
+  const esAdminInicial =
+    participacion.rol === 'admin' || sala.creator_id === user.id;
+
+  let nombreAdminInicial = creadorPerfil?.nombre ?? 'usuario';
+  if (adminActualRow?.perfil_id) {
+    if (adminActualRow.perfil_id === user.id) {
+      nombreAdminInicial = miNombre;
+    } else if (adminActualRow.perfil_id !== sala.creator_id) {
+      const { data: adminPerfil } = await supabase
+        .from('perfiles')
+        .select('nombre')
+        .eq('id', adminActualRow.perfil_id)
+        .maybeSingle();
+      if (adminPerfil?.nombre) {
+        nombreAdminInicial = adminPerfil.nombre;
+      }
+    }
+  }
 
   const asignaturaId = (sala.asignaturas as any)?.id ?? null;
 
@@ -105,12 +135,13 @@ export default async function SalaPage({
     minutos_descanso_largo: 15,
   };
 
-    return (
+  return (
     <div className="min-h-screen bg-background">
       <SalaEstudioClient
         sala={datosSala}
-        nombreUsuario={miPerfil?.nombre || user.email?.split('@')[0] || 'Estudiante'}
-        esAdmin={sala.creator_id === user.id}
+        nombreUsuario={miNombre}
+        esAdmin={esAdminInicial}
+        nombreAdmin={nombreAdminInicial}
         pomodoroInicial={pomodoroInicial}
         esFavorita={esFavorita}
         userId={user.id}
@@ -118,5 +149,4 @@ export default async function SalaPage({
       />
     </div>
   );
-  
 }

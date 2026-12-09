@@ -1,3 +1,5 @@
+'use client';
+
 import { GraduationCap } from 'lucide-react';
 
 export default function PanelIzquierdo() {
@@ -5,7 +7,16 @@ export default function PanelIzquierdo() {
     <div className="hidden lg:flex lg:w-[45%] flex-col p-10 bg-primary text-primary-foreground">
       {/* Logo */}
       <div className="flex items-center gap-3 mb-12">
-        <img src="/brand/logo.svg" alt="Logo StudySync" className="w-10 h-10" />
+        <img
+          src="/brand/logo.svg"
+          alt="Logo StudySync"
+          className="w-10 h-10 dark:hidden"
+        />
+        <img
+          src="/brand/logo_oscuro.svg"
+          alt="Logo StudySync"
+          className="w-10 h-10 hidden dark:block"
+        />
         <span className="text-xl font-semibold tracking-tight">StudySync</span>
       </div>
 

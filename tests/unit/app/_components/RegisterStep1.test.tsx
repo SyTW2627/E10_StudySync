@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -35,7 +34,6 @@ describe('RegisterStep1: términos obligatorios', () => {
   it('si se envía sin aceptar los términos muestra el error y NO llama al servidor', async () => {
     const setVista = vi.fn();
     const { container } = montar({ setVista });
-    // El botón está desactivado, así que se fuerza el envío del formulario
     fireEvent.submit(container.querySelector('form')!);
     expect(await screen.findByText('Debes aceptar los términos y la política de privacidad.')).toBeTruthy();
     expect(registrar).not.toHaveBeenCalled();
@@ -55,5 +53,25 @@ describe('RegisterStep1: términos obligatorios', () => {
     await u.click(screen.getByRole('button', { name: /crear cuenta/i }));
     await waitFor(() => expect(setVista).toHaveBeenCalledWith('registro-2'));
     expect(setEmail).toHaveBeenCalledWith('ana@ull.es');
+  });
+});
+
+describe('RegisterStep1: bloque <details> de solicitud de profesor', () => {
+  it('muestra el resumen "Saber más"', () => {
+    montar();
+    expect(screen.getByText('Saber más')).toBeTruthy();
+  });
+
+  it('el texto explicativo está en el DOM', () => {
+    montar();
+    expect(screen.getByText(/Un administrador revisará tu solicitud/i)).toBeTruthy();
+  });
+
+  it('hacer clic en <details> no llama a setSolicitaProfesor', () => {
+    const setSolicitaProfesor = vi.fn();
+    montar({ setSolicitaProfesor });
+    const details = screen.getByText('Saber más').closest('details')!;
+    fireEvent.click(details);
+    expect(setSolicitaProfesor).not.toHaveBeenCalled();
   });
 });

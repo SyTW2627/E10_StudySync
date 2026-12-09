@@ -6,14 +6,12 @@ import { Switch } from '@/components/ui/switch'
 type PrivacyPrefs = {
   publicProfile: boolean
   showOnlineStatus: boolean
-  showStudyHistory: boolean
   allowFriendRequests: boolean
 }
 
 const DEFAULTS: PrivacyPrefs = {
   publicProfile: true,
   showOnlineStatus: true,
-  showStudyHistory: true,
   allowFriendRequests: true,
 }
 const STORAGE_KEY = 'studysync_privacy_prefs'
@@ -35,11 +33,6 @@ const ITEMS: { key: keyof PrivacyPrefs; label: string; description: string }[] =
     key: 'showOnlineStatus',
     label: 'Mostrar estado en línea',
     description: 'Tus amigos verán cuándo estás conectado.',
-  },
-  {
-    key: 'showStudyHistory',
-    label: 'Historial de estudio visible',
-    description: 'Tus horas y rachas aparecen en tu perfil público.',
   },
   {
     key: 'allowFriendRequests',

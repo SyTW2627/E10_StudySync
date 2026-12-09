@@ -76,25 +76,6 @@ export default function AppearanceSection() {
             ))}
           </div>
         </div>
-
-        {/* Vista previa */}
-        <div>
-          <p className="text-sm font-medium mb-2">Vista previa</p>
-          <div className="rounded-xl border border-border overflow-hidden">
-            <div className="bg-primary px-4 py-2 flex items-center gap-2">
-              <div className="h-2 w-2 rounded-full bg-white/40" />
-              <div className="h-2 w-16 rounded-full bg-white/40" />
-            </div>
-            <div className="bg-background p-4 space-y-2">
-              <div className="h-3 w-3/4 rounded-full bg-foreground/10" />
-              <div className="h-3 w-1/2 rounded-full bg-foreground/10" />
-              <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-accent/15 px-3 py-1.5">
-                <div className="h-2 w-2 rounded-full bg-accent" />
-                <div className="h-2 w-12 rounded-full bg-accent/60" />
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   )

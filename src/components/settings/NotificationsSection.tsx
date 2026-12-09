@@ -5,16 +5,12 @@ import { Switch } from '@/components/ui/switch'
 
 type NotifPrefs = {
   friendRequests: boolean
-  roomInvites: boolean
   dailyReminder: boolean
-  weeklyEmail: boolean
 }
 
 const DEFAULTS: NotifPrefs = {
   friendRequests: true,
-  roomInvites: true,
   dailyReminder: true,
-  weeklyEmail: false,
 }
 const STORAGE_KEY = 'studysync_notif_prefs'
 
@@ -26,10 +22,8 @@ function loadPrefs(): NotifPrefs {
 }
 
 const ITEMS: { key: keyof NotifPrefs; label: string; description: string }[] = [
-  { key: 'friendRequests', label: 'Solicitudes de amistad',      description: 'Cuando alguien quiera estudiar contigo.' },
-  { key: 'roomInvites',    label: 'Invitaciones a salas',        description: 'Cuando un amigo te invite a su sala.' },
-  { key: 'dailyReminder',  label: 'Recordatorio diario',         description: 'Todos los días a las 17:00.' },
-  { key: 'weeklyEmail',    label: 'Resumen semanal por correo',  description: 'Tus horas y logros de la semana.' },
+  { key: 'friendRequests', label: 'Solicitudes de amistad', description: 'Cuando alguien quiera estudiar contigo.' },
+  { key: 'dailyReminder',  label: 'Recordatorio diario',    description: 'Todos los días a las 17:00.' },
 ]
 
 export default function NotificationsSection() {

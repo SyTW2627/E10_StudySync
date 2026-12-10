@@ -124,7 +124,8 @@ test.describe('Ciclo de vida de una sala', () => {
     await expect(page.getByText(`Has salido de ${nombre}`)).toBeVisible();
     await expect(page.getByText('Tiempo estudiado')).toBeVisible();
     await expect(page.getByText('Pomodoros', { exact: true })).toBeVisible();
-    await expect(page.getByText(/\+\d+ XP/)).toBeVisible();
+    // Puede aparecer más de una vez (XP total y logros desbloqueados en la sesión)
+    await expect(page.getByText(/\+\d+ XP/).first()).toBeVisible();
     await expect(page.getByText('La sesión se ha guardado en tu historial')).toBeVisible();
 
     // 9. «Ver historial» lleva al historial

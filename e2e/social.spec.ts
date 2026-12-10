@@ -37,8 +37,12 @@ test.describe('Social', () => {
   });
 
   test('no se puede enviar una solicitud a uno mismo', async ({ page }) => {
-    await page.goto('/profile');
-    const usuario = (await page.getByText(/^@\S+$/).first().textContent())!.trim().slice(1);
+    // El modal busca por perfiles.nombre (no por el handle del correo): se lee de Ajustes
+    await page.goto('/settings');
+    const usuario = (
+      await page.getByRole('textbox', { name: 'Nombre de usuario' }).inputValue()
+    ).trim();
+    expect(usuario).not.toBe('');
 
     const dialogo = await abrirInvitarAmigo(page);
     await dialogo.getByRole('textbox', { name: 'Nombre de usuario' }).fill(usuario);

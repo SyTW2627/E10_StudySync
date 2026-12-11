@@ -653,7 +653,7 @@ export default function NotificacionesDropdown({
             aria-label="Panel de notificaciones"
             className="absolute right-0 top-12 w-[380px] max-w-[calc(100vw-2rem)] bg-background rounded-2xl shadow-2xl border border-border z-50 overflow-hidden flex flex-col max-h-[520px]"
           >
-            <div className="px-5 pt-4 pb-3 flex items-center justify-between gap-2">
+            <div className="px-5 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0">
               <h2 className="text-lg font-bold text-[#0A192F] dark:text-foreground">
                 Notificaciones
               </h2>
@@ -661,20 +661,20 @@ export default function NotificacionesDropdown({
                 type="button"
                 onClick={marcarTodoComoLeido}
                 disabled={totalSinLeer === 0}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7c4d6b] hover:opacity-80 transition-opacity cursor-pointer disabled:opacity-40 disabled:cursor-default"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7c4d6b] dark:text-[#d6a2c4] hover:opacity-80 transition-opacity cursor-pointer disabled:opacity-40 disabled:cursor-default"
               >
                 <CheckCheck className="w-4 h-4" />
                 Marcar todo como leído
               </button>
             </div>
 
-            <div className="px-5 pb-3 flex items-center gap-2 overflow-x-auto">
+            <div className="px-5 pb-3 flex items-center gap-2 shrink-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setFiltro(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     filtro === tab.id
                       ? 'bg-[#0A192F] text-white dark:bg-primary dark:text-primary-foreground'
                       : 'bg-background border border-border text-muted-foreground hover:text-foreground hover:bg-muted/50'
@@ -685,7 +685,7 @@ export default function NotificacionesDropdown({
               ))}
             </div>
 
-            <div className="px-4 pb-4 space-y-2.5 overflow-y-auto flex-1">
+            <div className="px-4 pb-4 space-y-2.5 overflow-y-auto flex-1 min-h-0 [scrollbar-width:thin]">
               {cargando && (
                 <p className="text-xs text-muted-foreground text-center py-8">
                   Cargando notificaciones...

@@ -2,15 +2,77 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SolicitudEnviadaInfo } from '@/components/dashboard/ModalInvitarAmigo';
 
 const push = vi.fn();
 const refresh = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, refresh }) }));
 vi.mock('next/link', () => ({
   // El clic no debe navegar de verdad en jsdom: se conserva el onClick del componente
-  default: ({ href, children, onClick, ...r }: { href: string; children: React.ReactNode; onClick?: () => void }) => (
-    <a href={href} {...r} onClick={(e) => { e.preventDefault(); onClick?.(); }}>{children}</a>
+  default: ({
+    href,
+    children,
+    onClick,
+    ...r
+  }: {
+    href: string;
+    children: React.ReactNode;
+    onClick?: () => void;
+  }) => (
+    <a
+      href={href}
+      {...r}
+      onClick={(e) => {
+        e.preventDefault();
+        onClick?.();
+      }}
+    >
+      {children}
+    </a>
   ),
+}));
+
+// Doble de ModalInvitarAmigo (tiene su propia suite) para probar apertura, cierre y callback
+vi.mock('@/components/dashboard/ModalInvitarAmigo', () => ({
+  default: ({
+    abierto,
+    onCerrar,
+    onSolicitudEnviada,
+  }: {
+    abierto: boolean;
+    onCerrar: () => void;
+    onSolicitudEnviada?: (receptor: SolicitudEnviadaInfo) => void;
+  }) =>
+    abierto ? (
+      <div role="dialog" aria-label="Añadir amigo">
+        <button type="button" onClick={onCerrar}>
+          Cerrar modal invitar
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            onSolicitudEnviada?.({
+              id: 'nuevo-1',
+              nombre: 'Lucía',
+              avatar_url: 'https://cdn.test/lucia.png',
+            })
+          }
+        >
+          Simular solicitud nueva
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            onSolicitudEnviada?.({
+              id: 'a3',
+              nombre: 'Dani',
+            })
+          }
+        >
+          Simular solicitud existente
+        </button>
+      </div>
+    ) : null,
 }));
 
 // Supabase del navegador falso. Cada test rellena `tablas` y `errores`.
@@ -23,7 +85,10 @@ const llamadas: { accion: string; tabla: string; valores?: unknown; filtro?: unk
 
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
-    auth: { getUser: async () => ({ data: { user: usuario } }), signOut: () => signOut() },
+    auth: {
+      getUser: async () => ({ data: { user: usuario } }),
+      signOut: () => signOut(),
+    },
     from: (tabla: string) => {
       let accion = 'select';
       let valores: unknown;
@@ -31,14 +96,24 @@ vi.mock('@/lib/supabase/client', () => ({
       const lista = tabla === 'perfiles' ? tablas.perfilesAmigos : tablas[tabla];
       const q: Record<string, unknown> = {};
       for (const m of ['select', 'eq', 'or', 'in', 'is', 'order']) q[m] = () => q;
-      q.update = (v: unknown) => { accion = 'update'; valores = v; return q; };
-      q.delete = () => { accion = 'delete'; return q; };
+      q.update = (v: unknown) => {
+        accion = 'update';
+        valores = v;
+        return q;
+      };
+      q.delete = () => {
+        accion = 'delete';
+        return q;
+      };
       q.match = (filtro: unknown) => {
         llamadas.push({ accion, tabla, valores, filtro });
-        return Promise.resolve({ error: accion === 'update' ? errores.update : errores.delete });
+        return Promise.resolve({
+          error: accion === 'update' ? errores.update : errores.delete,
+        });
       };
       q.maybeSingle = () => Promise.resolve(tablas.perfiles ?? { data: null });
-      q.then = (ok: (v: unknown) => unknown) => Promise.resolve(lista ?? { data: null }).then(ok);
+      q.then = (ok: (v: unknown) => unknown) =>
+        Promise.resolve(lista ?? { data: null }).then(ok);
       return q;
     },
   }),
@@ -56,7 +131,7 @@ const solicitudes = [
   { solicitante_id: 'u1', receptor_id: 'a4', estado: 'pendiente' }, // Eva: se la pedí yo
 ];
 const perfilesAmigos = [
-  { id: 'a1', nombre: 'Bea', avatar_url: null },
+  { id: 'a1', nombre: 'Bea', avatar_url: 'https://cdn.test/bea.png' },
   { id: 'a2', nombre: 'Carlos', avatar_url: null },
   { id: 'a3', nombre: 'Dani', avatar_url: null },
   { id: 'a4', nombre: 'Eva', avatar_url: null },
@@ -65,12 +140,16 @@ const perfilesAmigos = [
 function conAmigos() {
   tablas.amistades = { data: solicitudes };
   tablas.perfilesAmigos = { data: perfilesAmigos };
-  tablas.participantes = { data: [{ perfil_id: 'a1', sala_id: 's1', salas: { nombre: 'Álgebra' } }] };
+  tablas.participantes = {
+    data: [{ perfil_id: 'a1', sala_id: 's1', salas: { nombre: 'Álgebra' } }],
+  };
 }
 
 // Los botones de aceptar/rechazar solo llevan icono: se localizan dentro de la tarjeta de la petición
 function botonesDe(nombre: string) {
-  const tarjeta = screen.getByText(nombre).closest('.bg-accent\\/10') as HTMLElement;
+  const tarjeta = screen
+    .getByText(nombre)
+    .closest('.bg-accent\\/10') as HTMLElement;
   const [aceptar, rechazar] = within(tarjeta).getAllByRole('button');
   return { aceptar, rechazar };
 }
@@ -104,6 +183,12 @@ describe('MenuDesplegableUsuario: perfil', () => {
     await Promise.resolve();
     expect(screen.getByText('Cargando...')).toBeTruthy();
     expect(screen.queryByText(/Nivel/)).toBeNull();
+  });
+
+  it('si se desmonta antes de resolver las consultas ignora el resultado', () => {
+    const vista = abrir();
+    vista.unmount();
+    expect(screen.queryByText('@ana')).toBeNull();
   });
 
   it('con un usuario nuevo: nivel 1, 0 / 500 XP, sin logros y sin amigos', async () => {
@@ -222,10 +307,13 @@ describe('MenuDesplegableUsuario: perfil', () => {
 });
 
 describe('MenuDesplegableUsuario: amigos', () => {
-  it('separa amigos (conectados o no) de las peticiones recibidas y oculta las enviadas por mí', async () => {
+  it('separa amigos (conectados o no, con o sin avatar) de las peticiones recibidas y oculta las enviadas por mí', async () => {
     conAmigos();
     abrir();
     expect(await screen.findByText('Bea')).toBeTruthy();
+    expect(screen.getByAltText('Bea').getAttribute('src')).toBe(
+      'https://cdn.test/bea.png'
+    );
     expect(screen.getByText('Estudiando en Álgebra')).toBeTruthy();
     expect(screen.getByText('Carlos')).toBeTruthy();
     expect(screen.getByText('Desconectado')).toBeTruthy();
@@ -237,17 +325,27 @@ describe('MenuDesplegableUsuario: amigos', () => {
   });
 
   it('un amigo activo sin nombre de sala aparece en "Sala activa"; sin nombre de perfil, "Usuario"', async () => {
-    tablas.amistades = { data: [{ solicitante_id: 'a1', receptor_id: 'u1', estado: 'aceptada' }] };
-    tablas.perfilesAmigos = { data: [{ id: 'a1', nombre: null, avatar_url: null }] };
-    tablas.participantes = { data: [{ perfil_id: 'a1', sala_id: 's1', salas: null }] };
+    tablas.amistades = {
+      data: [{ solicitante_id: 'a1', receptor_id: 'u1', estado: 'aceptada' }],
+    };
+    tablas.perfilesAmigos = {
+      data: [{ id: 'a1', nombre: null, avatar_url: null }],
+    };
+    tablas.participantes = {
+      data: [{ perfil_id: 'a1', sala_id: 's1', salas: null }],
+    };
     abrir();
     expect(await screen.findByText('Usuario')).toBeTruthy();
     expect(screen.getByText('Estudiando en Sala activa')).toBeTruthy();
   });
 
   it('si no llega la actividad ni la relación, el amigo se trata como pendiente y desconectado', async () => {
-    tablas.amistades = { data: [{ solicitante_id: 'a1', receptor_id: 'u1', estado: null }] };
-    tablas.perfilesAmigos = { data: [{ id: 'a1', nombre: 'Bea', avatar_url: null }] };
+    tablas.amistades = {
+      data: [{ solicitante_id: 'a1', receptor_id: 'u1', estado: null }],
+    };
+    tablas.perfilesAmigos = {
+      data: [{ id: 'a1', nombre: 'Bea', avatar_url: null }],
+    };
     tablas.participantes = { data: null };
     abrir();
     // estado null -> 'pendiente' y la pidió ella: aparece como petición recibida
@@ -270,7 +368,8 @@ describe('MenuDesplegableUsuario: amigos', () => {
     await u.click(botonesDe('Dani').aceptar);
     await waitFor(() => expect(llamadas).toHaveLength(1));
     expect(llamadas[0]).toEqual({
-      accion: 'update', tabla: 'amistades',
+      accion: 'update',
+      tabla: 'amistades',
       valores: { estado: 'aceptada' },
       filtro: { solicitante_id: 'a3', receptor_id: 'u1' },
     });
@@ -288,7 +387,9 @@ describe('MenuDesplegableUsuario: amigos', () => {
     await screen.findByText('Dani');
     await u.click(botonesDe('Dani').aceptar);
     expect(await screen.findByText('Quiere ser tu amigo/a')).toBeTruthy();
-    expect(consola).toHaveBeenCalledWith('Error al guardar la amistad:', { message: 'sin red' });
+    expect(consola).toHaveBeenCalledWith('Error al guardar la amistad:', {
+      message: 'sin red',
+    });
     consola.mockRestore();
   });
 
@@ -299,7 +400,9 @@ describe('MenuDesplegableUsuario: amigos', () => {
     await screen.findByText('Dani');
     usuario = null;
     await u.click(botonesDe('Dani').aceptar);
-    await waitFor(() => expect(screen.queryByText('Quiere ser tu amigo/a')).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByText('Quiere ser tu amigo/a')).toBeNull()
+    );
     expect(llamadas).toHaveLength(0);
   });
 
@@ -311,7 +414,9 @@ describe('MenuDesplegableUsuario: amigos', () => {
     await u.click(botonesDe('Dani').rechazar);
     await waitFor(() => expect(llamadas).toHaveLength(1));
     expect(llamadas[0]).toEqual({
-      accion: 'delete', tabla: 'amistades', valores: undefined,
+      accion: 'delete',
+      tabla: 'amistades',
+      valores: undefined,
       filtro: { solicitante_id: 'a3', receptor_id: 'u1' },
     });
     expect(screen.queryByText('Dani')).toBeNull();
@@ -326,7 +431,9 @@ describe('MenuDesplegableUsuario: amigos', () => {
     await screen.findByText('Dani');
     await u.click(botonesDe('Dani').rechazar);
     expect(await screen.findByText('Dani')).toBeTruthy();
-    expect(consola).toHaveBeenCalledWith('Error al rechazar la petición:', { message: 'sin red' });
+    expect(consola).toHaveBeenCalledWith('Error al rechazar la petición:', {
+      message: 'sin red',
+    });
     consola.mockRestore();
   });
 
@@ -342,10 +449,30 @@ describe('MenuDesplegableUsuario: amigos', () => {
   });
 });
 
-describe('MenuDesplegableUsuario: navegación y cierre', () => {
-  it('muestra el botón de invitar a amigos', async () => {
+describe('MenuDesplegableUsuario: navegación, modal de invitación y cierre', () => {
+  it('abre el modal al pulsar "Invitar a amigos", registra solicitudes nuevas y existentes y lo cierra', async () => {
+    conAmigos();
+    const u = userEvent.setup();
     abrir();
-    expect(await screen.findByRole('button', { name: 'Invitar a amigos' })).toBeTruthy();
+
+    await screen.findByText('Dani');
+    expect(screen.queryByRole('dialog', { name: 'Añadir amigo' })).toBeNull();
+
+    await u.click(screen.getByRole('button', { name: 'Invitar a amigos' }));
+    expect(screen.getByRole('dialog', { name: 'Añadir amigo' })).toBeTruthy();
+
+    // 1. Registrar solicitud hacia un usuario que aún no estaba en la lista
+    await u.click(screen.getByRole('button', { name: 'Simular solicitud nueva' }));
+
+    // 2. Registrar solicitud hacia un usuario ya presente en la lista ('a3' -> pasa a es_solicitante: true)
+    await u.click(
+      screen.getByRole('button', { name: 'Simular solicitud existente' })
+    );
+    expect(screen.queryByText('Quiere ser tu amigo/a')).toBeNull();
+
+    // 3. Cerrar el modal
+    await u.click(screen.getByRole('button', { name: 'Cerrar modal invitar' }));
+    expect(screen.queryByRole('dialog', { name: 'Añadir amigo' })).toBeNull();
   });
 
   it('pulsar fuera del menú (la capa transparente) lo cierra', async () => {

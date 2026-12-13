@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { eliminarTodosLosFicherosSala } from '@/lib/ficheros/ficheros-service';
+import { limpiarFicherosSiSalaDesactivada } from '@/lib/ficheros/limpieza-servidor';
 
 export type LogroDesbloqueado = {
   codigo: string;
@@ -58,8 +58,9 @@ export async function finalizarSesionSala(sesionId: string) {
 }
 
 /**
- * Elimina los ficheros de la sala si el usuario actual es el último participante
- * y ejecuta `salir_sala` (traspasa admin o desactiva la sala).
+ * Sale de la sala con `salir_sala` (traspasa el admin o, si eras el último, desactiva la sala).
+ * Solo después, y solo si la sala ha quedado desactivada, se borran sus ficheros: si salir
+ * fallara, los ficheros siguen ahí y tú sigues dentro.
  */
 export async function abandonarSala(salaId: string) {
   const supabase = await createClient();
@@ -70,26 +71,17 @@ export async function abandonarSala(salaId: string) {
 
   if (!user) return { error: 'No autenticado' };
 
-  const { count: otrosParticipantes, error: countError } = await supabase
-    .from('participantes')
-    .select('perfil_id', { count: 'exact', head: true })
-    .eq('sala_id', salaId)
-    .neq('perfil_id', user.id);
-
-  if (countError) return { error: countError.message };
-
-  if ((otrosParticipantes ?? 0) === 0) {
-    const resLimpieza = await eliminarTodosLosFicherosSala(supabase, salaId);
-    if (resLimpieza.error) {
-      console.error('Error al limpiar ficheros de la sala vacía:', resLimpieza.error);
-    }
-  }
-
   const { error: salirError } = await supabase.rpc('salir_sala', {
     p_sala_id: salaId,
   });
 
   if (salirError) return { error: salirError.message };
+
+  const resLimpieza = await limpiarFicherosSiSalaDesactivada(salaId);
+  if (resLimpieza.error) {
+    // No impide salir: el cron diario borra los ficheros de las salas desactivadas
+    console.error('Error al limpiar los ficheros de la sala vacía:', resLimpieza.error);
+  }
 
   revalidatePath('/');
   revalidatePath('/history');

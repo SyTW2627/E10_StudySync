@@ -11,6 +11,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { createClient } from '@/lib/supabase/server';
+import { limpiarFicherosSalaEliminada } from '@/lib/ficheros/limpieza-servidor';
 import { editarSalaSchema, leerFormularioEditarSala, salaIdSchema } from './schemas-create-delete';
 
 export type ResultadoSala = {
@@ -61,7 +62,8 @@ export async function editarSala(formData: FormData): Promise<ResultadoSala> {
 }
 
 // Campo del formulario: salaId. Borrar la sala borra en cascada sus participantes, su Pomodoro,
-// sus mensajes, su pizarra y sus ficheros; los perfiles y las sesiones de estudio se conservan.
+// sus mensajes, su pizarra y sus filas de ficheros; los perfiles y las sesiones de estudio se
+// conservan. Los archivos de Storage no se borran en cascada: se vacía la carpeta de la sala.
 export async function eliminarSala(formData: FormData): Promise<ResultadoSala> {
   const id = salaIdSchema.safeParse(String(formData.get('salaId') ?? '').trim());
   if (!id.success) return { error: id.error.issues[0].message };
@@ -76,6 +78,12 @@ export async function eliminarSala(formData: FormData): Promise<ResultadoSala> {
     };
   }
   if (!data || data.length === 0) return { error: SIN_PERMISO };
+
+  const limpieza = await limpiarFicherosSalaEliminada(id.data);
+  if (limpieza.error) {
+    // La sala ya está borrada: no se informa al usuario, solo queda basura en Storage
+    console.error('[eliminarSala] no se pudieron borrar los ficheros:', limpieza.error);
+  }
 
   revalidatePath(`/salas/${id.data}`);
   revalidatePath('/');

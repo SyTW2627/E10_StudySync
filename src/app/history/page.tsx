@@ -264,7 +264,7 @@ export default function HistoryPage() {
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-6 lg:px-8 py-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
         {/* Encabezado + controles */}
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
@@ -320,8 +320,8 @@ export default function HistoryPage() {
         <div className="flex flex-col lg:flex-row gap-4 mb-6">
 
           {/* Gráfica */}
-          <div className="flex-1 bg-card border border-border rounded-2xl p-5">
-            <div className="flex items-center justify-between mb-4">
+          <div className="flex-1 min-w-0 bg-card border border-border rounded-2xl p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-4">
               <p className="text-sm font-semibold text-foreground">
                 {periodo === "cuatrimestre"
                   ? "Horas de estudio por semana"
@@ -337,11 +337,15 @@ export default function HistoryPage() {
                 Objetivo diario: {OBJETIVO_DIARIO_MIN / 60} h
               </span>
             </div>
-            <GraficaHoras datos={datosDias} objetivoMin={OBJETIVO_DIARIO_MIN} />
+            <div className="overflow-x-auto">
+              <div className="min-w-[480px] sm:min-w-0">
+                <GraficaHoras datos={datosDias} objetivoMin={OBJETIVO_DIARIO_MIN} />
+              </div>
+            </div>
           </div>
 
           {/* Panel de estadísticas */}
-          <div className="flex flex-row lg:flex-col gap-3 lg:w-56 flex-shrink-0">
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:flex lg:flex-col gap-3 lg:w-56 flex-shrink-0">
 
             <div className="flex-1 lg:flex-none bg-card border border-border rounded-2xl p-4">
               <div className="flex items-start gap-3">
@@ -471,11 +475,11 @@ export default function HistoryPage() {
                       </td>
                       <td className="px-5 py-3.5">
                         {s.asignatura_nombre ? (
-                          <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-violet-100 text-foreground dark:bg-violet-900/40 dark:text-foreground">
+                          <span className="whitespace-nowrap text-[11px] font-bold px-2.5 py-1 rounded-full bg-violet-100 text-foreground dark:bg-violet-900/40 dark:text-foreground">
                             {s.asignatura_nombre}
                           </span>
                         ) : (
-                          <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-muted text-muted-foreground">
+                          <span className="whitespace-nowrap text-[11px] font-medium px-2.5 py-1 rounded-full bg-muted text-muted-foreground">
                             Estudio libre
                           </span>
                         )}

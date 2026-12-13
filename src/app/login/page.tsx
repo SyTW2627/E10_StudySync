@@ -79,17 +79,6 @@ export default function PantallaDeInicio() {
           )}
           {vista === "registro-3" && <RegisterStep3 />}
           {vista === "recuperar" && <RecoverPassword setVista={setVista} />}
-
-          {/* TEMPORAL: el paso 3 (grado y curso) lo hace Saray. Hasta que esté, este
-              enlace deja entrar con la sesión que ya se ha abierto al verificar el código. */}
-          {/* {vista === 'registro-3' && (
-            <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">Paso 3 de 3: pendiente.</p>
-              <Link href="/" className="text-sm text-accent hover:underline">
-                Entrar en la aplicación
-              </Link>
-            </div>
-          )} */}
         </div>
       </div>
     </main>

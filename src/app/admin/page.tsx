@@ -21,7 +21,7 @@ export default async function AdminPage() {
     .single();
 
   if (perfil?.rol !== 'admin') {
-    redirect('/dashboard');
+    redirect('/');
   }
 
   const { data: solicitudes } = await supabase

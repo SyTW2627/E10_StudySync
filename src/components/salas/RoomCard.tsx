@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Users, Lock, Unlock } from "lucide-react";
+import { Users, Lock, Unlock, BadgeCheck, Loader2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 import type { FasePomodoro, TipoSala } from "@/types/domain";
 
 export type PomodoroData = {
@@ -92,11 +94,16 @@ function calcularRestante(pom: PomodoroData): string {
   return `${min}:${seg}`;
 }
 
-export function RoomCard({ sala, indice }: { sala: SalaExplorar; indice?: number }) {
+export function RoomCard({ sala }: { sala: SalaExplorar }) {
   const router = useRouter();
   const pom = getPom(sala);
   const numParticipantes = getCount(sala);
   const llena = numParticipantes >= sala.limite_usuarios;
+
+  const [uniendo, setUniendo] = useState(false);
+  const [pedirPassword, setPedirPassword] = useState(false);
+  const [password, setPassword] = useState("");
+  const [errorUnion, setErrorUnion] = useState<string | null>(null);
 
   const estado: "llena" | "estudiando" | "descanso" = llena
     ? "llena"
@@ -104,17 +111,45 @@ export function RoomCard({ sala, indice }: { sala: SalaExplorar; indice?: number
     ? "estudiando"
     : "descanso";
 
-  const headerClass =
-    indice !== undefined
-      ? indice % 2 === 0
-        ? "bg-primary text-primary-foreground"
-        : "bg-accent text-accent-foreground"
-      : `bg-gradient-to-br ${gradiente(sala.asignatura_id)}`;
+  const headerClass = `bg-gradient-to-br ${gradiente(sala.asignatura_id)}`;
+
+  const entrarEnSala = async (pwd?: string) => {
+    if (uniendo || llena) return;
+    setUniendo(true);
+    setErrorUnion(null);
+
+    const supabase = createClient();
+    const { error } = await supabase.rpc("unirse_sala", {
+      p_sala_id: sala.id,
+      ...(pwd !== undefined ? { p_password: pwd } : {}),
+    });
+
+    if (error) {
+      setErrorUnion(error.message || "No se pudo entrar en la sala");
+      setUniendo(false);
+      return;
+    }
+
+    router.push(`/sala/${sala.id}`);
+  };
+
+  const manejarClickTarjeta = () => {
+    if (uniendo || llena) return;
+    if (sala.tipo !== "publica") {
+      setPedirPassword(true);
+      return;
+    }
+    void entrarEnSala();
+  };
 
   return (
     <div
-      onClick={() => router.push(`/sala/${sala.id}`)}
-      className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer"
+      onClick={manejarClickTarjeta}
+      className={`bg-card border border-border rounded-2xl overflow-hidden shadow-sm transition-all ${
+        llena
+          ? "opacity-75 cursor-not-allowed"
+          : "hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
+      }`}
     >
       {/* Header con color */}
       <div className={`${headerClass} px-5 py-4`}>
@@ -148,9 +183,16 @@ export function RoomCard({ sala, indice }: { sala: SalaExplorar; indice?: number
 
       {/* Info de la sala */}
       <div className="p-4">
-        <h3 className="font-bold text-card-foreground text-sm truncate mb-0.5">
-          {sala.nombre}
-        </h3>
+        <div className="flex items-center gap-1 mb-0.5">
+          <h3 className="font-bold text-card-foreground text-sm truncate">
+            {sala.nombre}
+          </h3>
+          {sala.verificada && (
+            <span title="Sala verificada" className="shrink-0 inline-flex">
+              <BadgeCheck className="w-4 h-4 text-blue-500" strokeWidth={2.5} />
+            </span>
+          )}
+        </div>
         {sala.descripcion ? (
           <p className="text-xs text-muted-foreground line-clamp-2 mb-3">
             {sala.descripcion}
@@ -159,9 +201,42 @@ export function RoomCard({ sala, indice }: { sala: SalaExplorar; indice?: number
           <div className="mb-3" />
         )}
 
+        {pedirPassword && (
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              void entrarEnSala(password);
+            }}
+            className="mb-3 flex items-center gap-1.5"
+          >
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Contraseña de la sala"
+              autoFocus
+              className="flex-1 min-w-0 px-2.5 py-1 text-xs rounded-lg border border-border bg-background text-foreground"
+            />
+            <button
+              type="submit"
+              disabled={uniendo || !password.trim()}
+              className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary text-primary-foreground disabled:opacity-50 cursor-pointer"
+            >
+              {uniendo ? "Entrando..." : "Entrar"}
+            </button>
+          </form>
+        )}
+
+        {errorUnion && (
+          <p className="text-[11px] text-red-500 font-medium mb-2">
+            {errorUnion}
+          </p>
+        )}
+
         <div className="flex items-center justify-between">
           <span
-            className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+            className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${
               estado === "llena"
                 ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
                 : estado === "estudiando"
@@ -169,6 +244,7 @@ export function RoomCard({ sala, indice }: { sala: SalaExplorar; indice?: number
                 : "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
             }`}
           >
+            {uniendo && <Loader2 className="w-3 h-3 animate-spin" />}
             {estado === "llena"
               ? "Llena"
               : estado === "estudiando"

@@ -70,7 +70,7 @@ export function ProfileSidebar({ profile }: ProfileSidebarProps) {
 
   return (
     <>
-      <aside className="w-80 shrink-0 flex flex-col gap-4">
+      <aside className="w-full lg:w-80 shrink-0 flex flex-col gap-4">
         <div className="bg-card rounded-xl shadow-sm overflow-hidden border border-border">
           {/* Banner — el gradiente es decorativo, se mantiene igual en ambos temas */}
           <div className="relative h-28 bg-gradient-to-br from-[#9b7ec8] to-[#824C71]">

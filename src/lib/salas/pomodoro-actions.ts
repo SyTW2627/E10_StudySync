@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { sincronizarPermisosVozSala } from '@/lib/voz/permisos-voz';
 
 export type FasePomodoro = 'estudio' | 'descanso_corto' | 'descanso_largo';
 
@@ -63,5 +64,8 @@ export async function saltarFasePomodoro(salaId: string) {
 
   const { data, error: fetchError } = await leerEstadoPomodoro(salaId);
   if (fetchError) return { error: fetchError.message };
+
+  // Cambió la fase: LiveKit quita o devuelve el permiso de hablar a toda la llamada
+  await sincronizarPermisosVozSala(salaId, data.fase);
   return { data };
 }

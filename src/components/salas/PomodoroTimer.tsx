@@ -16,6 +16,7 @@ type PomodoroTimerProps = {
   pomodoroInicial: PomodoroEstado;
   esAdmin: boolean;
   nombreAdmin: string;
+  onFaseChange?: (fase: FasePomodoro) => void;
 };
 
 const CONFIG_FASE: Record<
@@ -71,6 +72,7 @@ export default function PomodoroTimer({
   pomodoroInicial,
   esAdmin,
   nombreAdmin,
+  onFaseChange,
 }: PomodoroTimerProps) {
   const [estado, setEstado] = useState<PomodoroEstado>(pomodoroInicial);
   const [segundosRestantes, setSegundosRestantes] = useState(() =>
@@ -80,6 +82,10 @@ export default function PomodoroTimer({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const autoSaltoDisparado = useRef(false);
+
+  useEffect(() => {
+    onFaseChange?.(estado.fase);
+  }, [estado.fase, onFaseChange]);
 
   // 1. Suscripción Realtime a los cambios de la fila de esta sala
   useEffect(() => {
@@ -104,7 +110,6 @@ export default function PomodoroTimer({
     };
 
     const conectarRealtime = async () => {
-      // Garantiza que el WebSocket lleva el JWT del usuario autenticado (imprescindible con RLS)
       const { data } = await supabase.auth.getSession();
       if (!activo) return;
 

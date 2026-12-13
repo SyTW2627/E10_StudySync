@@ -26,23 +26,17 @@ describe('NotificationsSection', () => {
     expect(screen.getByRole('heading', { name: /notificaciones/i })).toBeTruthy()
   })
 
-  it('muestra los cuatro items de notificación', async () => {
+  it('muestra dos items de notificación', async () => {
     await act(async () => { render(<NotificationsSection />) })
-    expect(screen.getAllByRole('switch')).toHaveLength(4)
+    expect(screen.getAllByRole('switch')).toHaveLength(2)
   })
 
-  it('los tres primeros switches están activados por defecto', async () => {
+  it('ambos switches están activados por defecto', async () => {
     await act(async () => { render(<NotificationsSection />) })
     const switches = screen.getAllByRole('switch')
-    expect(switches[0].getAttribute('aria-checked')).toBe('true')
-    expect(switches[1].getAttribute('aria-checked')).toBe('true')
-    expect(switches[2].getAttribute('aria-checked')).toBe('true')
-  })
-
-  it('el switch de correo semanal está desactivado por defecto', async () => {
-    await act(async () => { render(<NotificationsSection />) })
-    const switches = screen.getAllByRole('switch')
-    expect(switches[3].getAttribute('aria-checked')).toBe('false')
+    for (const sw of switches) {
+      expect(sw.getAttribute('aria-checked')).toBe('true')
+    }
   })
 
   it('hacer clic en un switch activo lo desactiva', async () => {
@@ -51,15 +45,6 @@ describe('NotificationsSection', () => {
     expect(first.getAttribute('aria-checked')).toBe('true')
     await act(async () => { fireEvent.click(first) })
     expect(first.getAttribute('aria-checked')).toBe('false')
-  })
-
-  it('hacer clic en el switch de correo (inactivo) lo activa', async () => {
-    await act(async () => { render(<NotificationsSection />) })
-    const switches = screen.getAllByRole('switch')
-    const weekly = switches[3]
-    expect(weekly.getAttribute('aria-checked')).toBe('false')
-    await act(async () => { fireEvent.click(weekly) })
-    expect(weekly.getAttribute('aria-checked')).toBe('true')
   })
 
   it('el cambio se persiste en localStorage', async () => {
@@ -73,12 +58,7 @@ describe('NotificationsSection', () => {
   it('carga preferencias desde localStorage al montar', async () => {
     localStorage.setItem(
       LS_KEY,
-      JSON.stringify({
-        friendRequests: false,
-        roomInvites:    false,
-        dailyReminder:  false,
-        weeklyEmail:    false,
-      })
+      JSON.stringify({ friendRequests: false, dailyReminder: false })
     )
     await act(async () => { render(<NotificationsSection />) })
     const switches = screen.getAllByRole('switch')
@@ -90,7 +70,7 @@ describe('NotificationsSection', () => {
   it('localStorage malformado no rompe el componente (usa defaults)', async () => {
     localStorage.setItem(LS_KEY, '{invalid_json')
     await act(async () => { render(<NotificationsSection />) })
-    expect(screen.getAllByRole('switch')).toHaveLength(4)
+    expect(screen.getAllByRole('switch')).toHaveLength(2)
   })
 
   it('hacer doble clic restaura el estado original', async () => {

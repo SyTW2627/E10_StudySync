@@ -76,7 +76,7 @@ export function ProfileContent({
       <div className="bg-card rounded-xl shadow-sm border border-border p-5">
         <h2 className="text-sm font-semibold text-foreground mb-4">Actividad de estudio</h2>
 
-        <div className="flex gap-4">
+        <div className="flex flex-col sm:flex-row gap-4">
           {/* Grid heatmap + etiquetas */}
           <div className="flex gap-1 min-w-0">
             {/* Etiquetas de día */}
@@ -108,7 +108,7 @@ export function ProfileContent({
           </div>
 
           {/* Panel de estadísticas */}
-          <div className="shrink-0 flex flex-col gap-3 justify-center pl-4 border-l border-border">
+          <div className="shrink-0 flex flex-wrap sm:flex-col gap-x-6 gap-y-3 sm:justify-center pt-4 sm:pt-0 sm:pl-4 border-t sm:border-t-0 sm:border-l border-border">
             <HeatStat label="Mejor día" value={heatmap_stats.mejor_dia} />
             <HeatStat label="Franja favorita" value={heatmap_stats.franja_favorita} />
             <HeatStat
@@ -133,7 +133,7 @@ export function ProfileContent({
       </div>
 
       {/* Fila inferior: Horas por asignatura + Logros */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Horas por asignatura */}
         <div className="bg-card rounded-xl shadow-sm border border-border p-5">
           <h2 className="text-sm font-semibold text-foreground mb-4">

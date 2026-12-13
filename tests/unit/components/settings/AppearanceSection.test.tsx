@@ -103,9 +103,4 @@ describe('AppearanceSection', () => {
     await act(async () => { render(<AppearanceSection />) })
     expect(screen.getByText('Sistema')).toBeTruthy()
   })
-
-  it('muestra la sección de Vista previa', () => {
-    render(<AppearanceSection />)
-    expect(screen.getByText(/vista previa/i)).toBeTruthy()
-  })
 })

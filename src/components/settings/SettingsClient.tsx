@@ -33,16 +33,16 @@ export default function SettingsClient({ profile, email, grados }: Props) {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <div className="max-w-6xl mx-auto px-6 py-10">
-        <h1 className="text-3xl font-bold mb-1">Ajustes</h1>
-        <p className="text-muted-foreground mb-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        <h1 className="text-2xl sm:text-3xl font-bold mb-1">Ajustes</h1>
+        <p className="text-muted-foreground mb-6 sm:mb-8">
           Gestiona tu cuenta y cómo estudias en StudySync.
         </p>
 
-        <div className="flex gap-8 items-start">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 lg:items-start">
           <SettingsSidebar onNavigate={scrollToSection} />
 
-          <div className="flex-1 min-w-0 space-y-6">
+          <div className="order-1 lg:order-none flex-1 min-w-0 space-y-6">
             <section id="account">
               <AccountSection profile={profile} email={email} grados={grados} />
             </section>

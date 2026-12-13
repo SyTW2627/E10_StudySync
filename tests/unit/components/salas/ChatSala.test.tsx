@@ -52,6 +52,7 @@ beforeEach(() => {
   handlers.clear();
   subscribeCb = null;
   mockSend.mockResolvedValue('ok');
+  localStorage.clear();
 });
 afterEach(cleanup);
 
@@ -194,5 +195,41 @@ describe('ChatSala', () => {
     expect(mockChannel).toHaveBeenLastCalledWith('chat-sala-2', expect.anything());
     await u.type(screen.getByLabelText('Escribe un mensaje'), 'hola{Enter}');
     expect(mockSend).toHaveBeenCalledTimes(1);
+  });
+
+  it('muestra el chat normalmente sin concentration en localStorage', async () => {
+    await act(async () => {
+      render(<ChatSala salaId="sala-1" userId="yo" nombreUsuario="Pablo" fasePomodoro="estudio" />);
+    });
+    expect(screen.getByLabelText('Escribe un mensaje')).toBeTruthy();
+    expect(screen.queryByText('Modo concentración activo')).toBeNull();
+  });
+
+  it('muestra el chat cuando concentración activa pero la fase no es estudio', async () => {
+    localStorage.setItem('studysync_study_prefs', JSON.stringify({ concentration: true }));
+    await act(async () => {
+      render(<ChatSala salaId="sala-1" userId="yo" nombreUsuario="Pablo" fasePomodoro="descanso_corto" />);
+    });
+    expect(screen.getByLabelText('Escribe un mensaje')).toBeTruthy();
+    expect(screen.queryByText('Modo concentración activo')).toBeNull();
+  });
+
+  it('oculta el chat y muestra el overlay cuando concentration=true y fase=estudio', async () => {
+    localStorage.setItem('studysync_study_prefs', JSON.stringify({ concentration: true }));
+    await act(async () => {
+      render(<ChatSala salaId="sala-1" userId="yo" nombreUsuario="Pablo" fasePomodoro="estudio" />);
+    });
+    expect(screen.getByText('Modo concentración activo')).toBeTruthy();
+    expect(screen.getByText(/El chat se oculta durante los bloques de estudio/)).toBeTruthy();
+    expect(screen.queryByLabelText('Escribe un mensaje')).toBeNull();
+  });
+
+  it('el encabezado siempre es visible en modo concentración', async () => {
+    localStorage.setItem('studysync_study_prefs', JSON.stringify({ concentration: true }));
+    await act(async () => {
+      render(<ChatSala salaId="sala-1" userId="yo" nombreUsuario="Pablo" fasePomodoro="estudio" />);
+    });
+    expect(screen.getByText('Chat de la sala')).toBeTruthy();
+    expect(screen.getByTestId('chat-conectados')).toBeTruthy();
   });
 });

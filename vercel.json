@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/limpiar-ficheros",
+      "schedule": "0 4 * * *"
+    }
+  ]
+}

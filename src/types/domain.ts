@@ -103,6 +103,7 @@ export type NotificacionTipo =
   | "invitacion_sala"
   | "logro_desbloqueado"
   | "solicitud_profesor_revisada"
+  | "amigo_estudiando"
  
 /**
  * Payload tipado de notificación — estructura del campo payload: Json
@@ -113,4 +114,5 @@ export type NotificacionPayload = {
   invitacion_sala:            { sala_id: string; nombre_sala: string; invitado_por: string }
   logro_desbloqueado:         { logro_id: number; nombre_logro: string; icono: string }
   solicitud_profesor_revisada:{ estado: EstadoSolicitud }
+  amigo_estudiando:           { amigo_id: string; nombre: string; sala_id: string; nombre_sala: string; activa?: boolean }
 }

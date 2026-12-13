@@ -9,6 +9,10 @@ const from = vi.fn(() => ({ update, delete: del }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ from }) }));
 const revalidatePath = vi.fn();
 vi.mock('next/cache', () => ({ revalidatePath: (...a: unknown[]) => revalidatePath(...a) }));
+const limpiarFicherosSalaEliminada = vi.fn();
+vi.mock('@/lib/ficheros/limpieza-servidor', () => ({
+  limpiarFicherosSalaEliminada: (...a: unknown[]) => limpiarFicherosSalaEliminada(...a),
+}));
 
 import { editarSala, eliminarSala } from '@/lib/salas/edit-delete-room-actions';
 
@@ -24,6 +28,7 @@ const edicion = { salaId: UUID, nombre: 'Álgebra', limiteUsuarios: '10' };
 beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, 'error').mockImplementation(() => {});
+  limpiarFicherosSalaEliminada.mockResolvedValue({ eliminados: 0 });
 });
 
 describe('editarSala (SCRUM-55)', () => {
@@ -116,6 +121,17 @@ describe('eliminarSala (SCRUM-55)', () => {
     expect(select).toHaveBeenCalledWith('id');
     expect(revalidatePath).toHaveBeenCalledWith(`/salas/${UUID}`);
     expect(revalidatePath).toHaveBeenCalledWith('/');
+    expect(limpiarFicherosSalaEliminada).toHaveBeenCalledWith(UUID);
+  });
+
+  it('si falla el borrado de los ficheros la sala sigue borrada y se registra el error', async () => {
+    select.mockResolvedValue({ data: [{ id: UUID }], error: null });
+    limpiarFicherosSalaEliminada.mockResolvedValueOnce({ eliminados: 0, error: 'Storage caído' });
+    expect(await eliminarSala(formulario({ salaId: UUID }))).toEqual({ ok: true });
+    expect(console.error).toHaveBeenCalledWith(
+      '[eliminarSala] no se pudieron borrar los ficheros:',
+      'Storage caído'
+    );
   });
 
   it('el error 42501 (RLS) da el mensaje de falta de permiso', async () => {
@@ -139,5 +155,6 @@ describe('eliminarSala (SCRUM-55)', () => {
     select.mockResolvedValue({ data: null, error: null });
     expect(await eliminarSala(formulario({ salaId: UUID }))).toEqual({ error: SIN_PERMISO });
     expect(revalidatePath).not.toHaveBeenCalled();
+    expect(limpiarFicherosSalaEliminada).not.toHaveBeenCalled();
   });
 });

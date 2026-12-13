@@ -1,5 +1,4 @@
-// @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,10 +8,13 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 vi.mock('next/link', () => ({
-  default: ({ href, children, ...r }: { href: string; children: React.ReactNode }) => <a href={href} {...r}>{children}</a>,
+  default: ({ href, children, ...r }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...r}>
+      {children}
+    </a>
+  ),
 }));
 vi.mock('next/image', () => ({
-  // eslint-disable-next-line @next/next/no-img-element
   default: ({ alt, src }: { alt: string; src: string }) => <img alt={alt} src={src} />,
 }));
 
@@ -29,14 +31,32 @@ vi.mock('@/components/dashboard/DropDownMenu', () => ({
 type Resp = { data?: unknown; count?: number | null };
 let usuario: { id: string; email?: string } | null;
 let tablas: Record<string, Resp>;
+// Respuesta de la función estado_amigos()
+let estadoAmigos: { data: unknown };
 
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
-    auth: { getUser: async () => ({ data: { user: usuario } }) },
+    auth: {
+      getUser: async () => ({ data: { user: usuario } }),
+      getSession: async () => ({ data: { session: null } }),
+    },
+    realtime: { setAuth: vi.fn() },
+    channel: () => ({
+      on() {
+        return this;
+      },
+      subscribe() {
+        return this;
+      },
+    }),
+    removeChannel: vi.fn(),
+    rpc: async (nombre: string) => (nombre === 'estado_amigos' ? estadoAmigos : { data: null }),
     from: (tabla: string) => {
       const r = tablas[tabla] ?? { data: null };
       const q: Record<string, unknown> = {};
-      for (const m of ['select', 'eq', 'or', 'in', 'is']) q[m] = () => q;
+      for (const m of ['select', 'eq', 'or', 'in', 'is', 'order', 'limit']) {
+        q[m] = () => q;
+      }
       q.maybeSingle = () => Promise.resolve(r);
       q.then = (ok: (v: unknown) => unknown) => Promise.resolve(r).then(ok);
       return q;
@@ -47,6 +67,7 @@ vi.mock('@/lib/supabase/client', () => ({
 import Header from '@/components/dashboard/Header';
 
 beforeEach(() => {
+  localStorage.clear();
   ruta = '/';
   usuario = { id: 'u1', email: 'ana.perez@correo.es' };
   tablas = {
@@ -55,7 +76,9 @@ beforeEach(() => {
     logros: { data: [] },
     amistades: { data: [] },
     participantes: { count: 0 },
+    notificaciones: { data: [] },
   };
+  estadoAmigos = { data: [] };
 });
 
 describe('Header', () => {
@@ -63,19 +86,32 @@ describe('Header', () => {
     render(<Header />);
     expect(screen.getByAltText('StudySync Logo').getAttribute('src')).toBe('/brand/logo.svg');
     expect(screen.getByText('StudySync')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Inicio' }).getAttribute('href')).toBe('/');
-    expect(screen.getByRole('link', { name: 'Explorar salas' }).getAttribute('href')).toBe('/explore-rooms');
-    expect(screen.getByRole('link', { name: 'Historial' }).getAttribute('href')).toBe('/history');
-    expect(screen.getByRole('link', { name: 'Logros' }).getAttribute('href')).toBe('/logros');
-    expect(screen.getByPlaceholderText('Buscar salas, asignaturas o personas')).toBeTruthy();
-    expect(screen.getByText('3')).toBeTruthy();
+    // Los mismos enlaces en la barra de escritorio y en la de móvil
+    for (const nombreNav of ['Navegación principal', 'Navegación móvil']) {
+      const nav = within(screen.getByRole('navigation', { name: nombreNav }));
+      expect(nav.getByRole('link', { name: 'Inicio' }).getAttribute('href')).toBe('/');
+      expect(nav.getByRole('link', { name: 'Explorar salas' }).getAttribute('href')).toBe('/explore-rooms');
+      expect(nav.getByRole('link', { name: 'Historial' }).getAttribute('href')).toBe('/history');
+      expect(nav.getByRole('link', { name: 'Logros' }).getAttribute('href')).toBe('/logros');
+    }
+    expect(screen.getByRole('button', { name: 'Notificaciones' })).toBeTruthy();
+    expect(screen.queryByText('3')).toBeNull();
   });
 
   it('resalta solo el enlace de la página actual', () => {
     ruta = '/logros';
     render(<Header />);
-    expect(screen.getByRole('link', { name: 'Logros' }).className).toContain('bg-purple-100');
-    expect(screen.getByRole('link', { name: 'Inicio' }).className).not.toContain('bg-purple-100');
+    for (const nombreNav of ['Navegación principal', 'Navegación móvil']) {
+      const nav = within(screen.getByRole('navigation', { name: nombreNav }));
+      expect(nav.getByRole('link', { name: 'Logros' }).className).toContain('bg-purple-100');
+      expect(nav.getByRole('link', { name: 'Inicio' }).className).not.toContain('bg-purple-100');
+    }
+  });
+
+  it('la barra móvil solo se muestra por debajo de md y la de escritorio a partir de md', () => {
+    render(<Header />);
+    expect(screen.getByRole('navigation', { name: 'Navegación móvil' }).className).toContain('md:hidden');
+    expect(screen.getByRole('navigation', { name: 'Navegación principal' }).className).toMatch(/hidden md:flex/);
   });
 
   it('mientras carga muestra el esqueleto y aún no hay nombre de usuario', () => {
@@ -119,26 +155,30 @@ describe('Header', () => {
     expect(await screen.findByText(/Nivel 2 ·/)).toBeTruthy();
   });
 
-  it('cuenta los amigos en línea y usa el singular con uno solo', async () => {
-    tablas.amistades = { data: [
-      { solicitante_id: 'u1', receptor_id: 'a1' },
-      { solicitante_id: 'a2', receptor_id: 'u1' },
-    ] };
-    tablas.participantes = { count: 1 };
+  it('cuenta solo los amigos en línea y usa el singular con uno solo', async () => {
+    estadoAmigos = {
+      data: [
+        { amigo_id: 'a1', en_linea: true },
+        { amigo_id: 'a2', en_linea: false },
+      ],
+    };
     render(<Header />);
     expect(await screen.findByText(/1 amigo en línea/)).toBeTruthy();
   });
 
   it('con varios amigos en línea usa el plural', async () => {
-    tablas.amistades = { data: [{ solicitante_id: 'u1', receptor_id: 'a1' }] };
-    tablas.participantes = { count: 2 };
+    estadoAmigos = {
+      data: [
+        { amigo_id: 'a1', en_linea: true },
+        { amigo_id: 'a2', en_linea: true },
+      ],
+    };
     render(<Header />);
     expect(await screen.findByText(/2 amigos en línea/)).toBeTruthy();
   });
 
-  it('si el recuento de amigos llega vacío (null) muestra 0', async () => {
-    tablas.amistades = { data: [{ solicitante_id: 'u1', receptor_id: 'a1' }] };
-    tablas.participantes = { count: null };
+  it('si el estado de los amigos llega vacío (null) muestra 0', async () => {
+    estadoAmigos = { data: null };
     render(<Header />);
     expect(await screen.findByText(/0 amigos en línea/)).toBeTruthy();
   });

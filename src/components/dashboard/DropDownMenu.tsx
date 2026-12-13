@@ -4,6 +4,9 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
+import ModalInvitarAmigo, {
+  type SolicitudEnviadaInfo,
+} from '@/components/dashboard/ModalInvitarAmigo';
 import {
   Settings,
   LogOut,
@@ -75,6 +78,7 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
   const [amigos, setAmigos] = useState<Amigo[]>([]);
   const [miPerfil, setMiPerfil] = useState<MiPerfilInfo | null>(null);
   const [cargando, setCargando] = useState(true);
+  const [modalInvitarAbierto, setModalInvitarAbierto] = useState(false);
 
   useEffect(() => {
     let cancelado = false;
@@ -254,6 +258,30 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
     }
   };
 
+  const registrarSolicitudEnviada = (receptor: SolicitudEnviadaInfo) => {
+    setAmigos((prev) => {
+      const existe = prev.some((a) => a.id === receptor.id);
+      if (existe) {
+        return prev.map((a) =>
+          a.id === receptor.id
+            ? { ...a, estado_amistad: 'pendiente', es_solicitante: true }
+            : a
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: receptor.id,
+          nombre: receptor.nombre,
+          avatar_url: receptor.avatar_url,
+          estado_amistad: 'pendiente',
+          es_solicitante: true,
+          estudiando_ahora: false,
+        },
+      ];
+    });
+  };
+
   const amigosAceptados = amigos.filter((a) => a.estado_amistad === 'aceptada');
   const peticionesRecibidas = amigos.filter(
     (a) => a.estado_amistad === 'pendiente' && !a.es_solicitante
@@ -269,7 +297,7 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
 
-      <div className="absolute right-0 top-14 w-80 bg-background rounded-2xl shadow-xl border border-border z-50 overflow-hidden flex flex-col">
+      <div className="absolute right-2 sm:right-0 top-14 w-80 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-4rem)] overflow-y-auto bg-background rounded-2xl shadow-xl border border-border z-50 overflow-hidden flex flex-col">
         {/* SECCIÓN 1: PERFIL DINÁMICO */}
         {miPerfil && (
           <div className="bg-[#0A192F] p-5 text-white">
@@ -450,7 +478,11 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
             ))}
           </div>
 
-          <button className="w-full mt-5 py-2 bg-accent/10 text-accent font-semibold rounded-lg text-sm hover:bg-accent/20 transition-colors cursor-pointer">
+          <button
+            type="button"
+            onClick={() => setModalInvitarAbierto(true)}
+            className="w-full mt-5 py-2 bg-accent/10 text-accent font-semibold rounded-lg text-sm hover:bg-accent/20 transition-colors cursor-pointer"
+          >
             Invitar a amigos
           </button>
         </div>
@@ -472,6 +504,12 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
           </button>
         </div>
       </div>
+
+      <ModalInvitarAmigo
+        abierto={modalInvitarAbierto}
+        onCerrar={() => setModalInvitarAbierto(false)}
+        onSolicitudEnviada={registrarSolicitudEnviada}
+      />
     </>
   );
 }

@@ -49,8 +49,8 @@ vi.mock('@/lib/supabase/server', () => ({
 
     // racha: 9 días seguidos hace 70-62 d (récord = 9) + 5 días recientes hoy→4dAgo (racha = 5)
     const historial = [
-      ...Array.from({ length: 9 }, (_, i) => ({ entrada: diasAtras(70 - i) })),
-      ...Array.from({ length: 5 }, (_, i) => ({ entrada: diasAtras(i)      })),
+      ...Array.from({ length: 9 }, (_, i) => ({ salida: diasAtras(70 - i) })),
+      ...Array.from({ length: 5 }, (_, i) => ({ salida: diasAtras(i)      })),
     ];
 
     return {
@@ -103,9 +103,9 @@ describe('StatsBar', () => {
 
   it('racha rota: muestra solo los días vigentes y el récord real', async () => {
     mockConDatos([], [
-      { entrada: new Date(Date.now() - 3 * 86_400_000).toISOString() },
-      { entrada: new Date(Date.now() -     86_400_000).toISOString() },
-      { entrada: new Date().toISOString() },
+      { salida: new Date(Date.now() - 3 * 86_400_000).toISOString() },
+      { salida: new Date(Date.now() -     86_400_000).toISOString() },
+      { salida: new Date().toISOString() },
     ]);
     const { container } = render(await StatsBar());
     expect(container.textContent).toContain('2 días');
@@ -114,9 +114,9 @@ describe('StatsBar', () => {
 
   it('racha caducada: 0 días actuales, récord histórico visible', async () => {
     mockConDatos([], [
-      { entrada: new Date(Date.now() - 4 * 86_400_000).toISOString() },
-      { entrada: new Date(Date.now() - 3 * 86_400_000).toISOString() },
-      { entrada: new Date(Date.now() - 2 * 86_400_000).toISOString() },
+      { salida: new Date(Date.now() - 4 * 86_400_000).toISOString() },
+      { salida: new Date(Date.now() - 3 * 86_400_000).toISOString() },
+      { salida: new Date(Date.now() - 2 * 86_400_000).toISOString() },
     ]);
     const { container } = render(await StatsBar());
     expect(container.textContent).toContain('0 días');
@@ -164,9 +164,9 @@ describe('StatsBar', () => {
           { entrada: '2024-10-22T10:00:00Z', minutos: 30 },
         ],
         [
-          { entrada: '2024-10-28T10:00:00Z' },
-          { entrada: '2024-10-31T10:00:00Z' },
-          { entrada: '2024-11-01T10:00:00Z' },
+          { salida: '2024-10-28T10:00:00Z' },
+          { salida: '2024-10-31T10:00:00Z' },
+          { salida: '2024-11-01T10:00:00Z' },
         ],
       );
       const { container } = render(await StatsBar());

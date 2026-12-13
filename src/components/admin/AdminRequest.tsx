@@ -49,7 +49,7 @@ function TarjetaSolicitud({
   function handleAprobar() {
     setAccion('aprobar');
     startTransition(async () => {
-      const { error } = await aprobarSolicitud(solicitud.id, solicitud.user_id);
+      const { error } = await aprobarSolicitud(solicitud.id);
       if (error) {
         console.error(error);
         setAccion(null);

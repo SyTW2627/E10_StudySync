@@ -7,6 +7,7 @@ import { RoomCard, getPom, getCount } from "@/components/salas/RoomCard";
 import type { SalaExplorar } from "@/components/salas/RoomCard";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createClient } from "@/lib/supabase/client";
+import { UnirseConCodigoDialog } from '@/components/salas/JoinWithCodeDialog';
 
 type FiltroChip = "todas" | "mi_grado" | "libres" | "estudiando" | "descanso";
 type Orden = "activas" | "recientes" | "nombre" | "plazas";
@@ -158,7 +159,7 @@ export default function ExplorarSalasPage() {
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-6 lg:px-8 py-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Título */}
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-foreground">Explorar salas</h1>
@@ -169,7 +170,7 @@ export default function ExplorarSalasPage() {
         </div>
 
         {/* Búsqueda */}
-        <div className="flex gap-3 mb-5">
+        <div className="flex flex-col sm:flex-row gap-3 mb-5">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
             <input
@@ -180,9 +181,7 @@ export default function ExplorarSalasPage() {
               className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-border bg-card text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
-          <button className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors whitespace-nowrap">
-            Unirse con código
-          </button>
+          <UnirseConCodigoDialog />
         </div>
 
         {/* Filtros */}
@@ -202,7 +201,7 @@ export default function ExplorarSalasPage() {
             </button>
           ))}
 
-          <div className="w-px h-5 bg-border mx-1" />
+          <div className="hidden sm:block w-px h-5 bg-border mx-1" />
 
           {/* Selector de asignatura (solo si el usuario tiene grado) */}
           {asignaturasGrado.length > 0 && (

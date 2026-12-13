@@ -41,7 +41,7 @@ vi.mock('@/lib/supabase/client', () => ({
   }),
 }));
 
-import ModalInvitarAmigo from '@/components/dashboard/ModalInvitarAmigo';
+import InviteFriendModal from '@/components/dashboard/InviteFriendModal';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -57,10 +57,10 @@ beforeEach(() => {
 
 afterEach(() => cleanup());
 
-describe('ModalInvitarAmigo', () => {
+describe('InviteFriendModal', () => {
   it('no renderiza nada cuando abierto es false', () => {
     const { container } = render(
-      <ModalInvitarAmigo abierto={false} onCerrar={vi.fn()} />
+      <InviteFriendModal abierto={false} onCerrar={vi.fn()} />
     );
     expect(container.firstChild).toBeNull();
   });
@@ -70,7 +70,7 @@ describe('ModalInvitarAmigo', () => {
     const onCerrar = vi.fn();
 
     const { container } = render(
-      <ModalInvitarAmigo abierto={true} onCerrar={onCerrar} />
+      <InviteFriendModal abierto={true} onCerrar={onCerrar} />
     );
 
     await u.click(screen.getByRole('dialog'));
@@ -94,7 +94,7 @@ describe('ModalInvitarAmigo', () => {
 
   it('valida que el nombre no quede vacío tras limpiar arrobas iniciales', async () => {
     const u = userEvent.setup();
-    render(<ModalInvitarAmigo abierto={true} onCerrar={vi.fn()} />);
+    render(<InviteFriendModal abierto={true} onCerrar={vi.fn()} />);
 
     await u.type(screen.getByLabelText('Nombre de usuario'), '@@@');
     await u.click(screen.getByRole('button', { name: 'Enviar solicitud' }));
@@ -109,7 +109,7 @@ describe('ModalInvitarAmigo', () => {
     const u = userEvent.setup();
     getUserMock.mockResolvedValueOnce({ data: { user: null } });
 
-    render(<ModalInvitarAmigo abierto={true} onCerrar={vi.fn()} />);
+    render(<InviteFriendModal abierto={true} onCerrar={vi.fn()} />);
 
     await u.type(screen.getByLabelText('Nombre de usuario'), 'gabrieltest');
     await u.click(screen.getByRole('button', { name: 'Enviar solicitud' }));
@@ -124,7 +124,7 @@ describe('ModalInvitarAmigo', () => {
     const onSolicitudEnviada = vi.fn();
 
     render(
-      <ModalInvitarAmigo
+      <InviteFriendModal
         abierto={true}
         onCerrar={vi.fn()}
         onSolicitudEnviada={onSolicitudEnviada}
@@ -162,7 +162,7 @@ describe('ModalInvitarAmigo', () => {
 
   it('gestiona errores al buscar perfil, usuario inexistente y auto-invitación', async () => {
     const u = userEvent.setup();
-    render(<ModalInvitarAmigo abierto={true} onCerrar={vi.fn()} />);
+    render(<InviteFriendModal abierto={true} onCerrar={vi.fn()} />);
 
     const input = screen.getByLabelText('Nombre de usuario');
     const submit = screen.getByRole('button', { name: 'Enviar solicitud' });
@@ -202,7 +202,7 @@ describe('ModalInvitarAmigo', () => {
     const u = userEvent.setup();
     const onSolicitudEnviada = vi.fn();
     render(
-      <ModalInvitarAmigo
+      <InviteFriendModal
         abierto={true}
         onCerrar={vi.fn()}
         onSolicitudEnviada={onSolicitudEnviada}
@@ -294,7 +294,7 @@ describe('ModalInvitarAmigo', () => {
         })
     );
 
-    render(<ModalInvitarAmigo abierto={true} onCerrar={vi.fn()} />);
+    render(<InviteFriendModal abierto={true} onCerrar={vi.fn()} />);
 
     const input = screen.getByLabelText('Nombre de usuario');
     await u.type(input, 'gabrieltest');

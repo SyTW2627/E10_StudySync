@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { abandonarSala } from '@/lib/salas/sesiones-actions';
+import { abandonarSala } from '@/lib/rooms/sessions-actions';
 
 export async function POST(
   _request: Request,

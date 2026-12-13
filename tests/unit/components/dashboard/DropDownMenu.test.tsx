@@ -2,7 +2,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SolicitudEnviadaInfo } from '@/components/dashboard/ModalInvitarAmigo';
+import type { SolicitudEnviadaInfo } from '@/components/dashboard/InviteFriendModal';
 
 const push = vi.fn();
 const refresh = vi.fn();
@@ -32,8 +32,8 @@ vi.mock('next/link', () => ({
   ),
 }));
 
-// Doble de ModalInvitarAmigo (tiene su propia suite) para probar apertura, cierre y callback
-vi.mock('@/components/dashboard/ModalInvitarAmigo', () => ({
+// Doble de InviteFriendModal (tiene su propia suite) para probar apertura, cierre y callback
+vi.mock('@/components/dashboard/InviteFriendModal', () => ({
   default: ({
     abierto,
     onCerrar,

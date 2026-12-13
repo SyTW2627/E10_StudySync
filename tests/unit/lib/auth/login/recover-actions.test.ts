@@ -19,7 +19,7 @@ import {
   cambiarContrasena,
   solicitarRecuperacion,
   verificarCodigoRecuperacion,
-} from '@/lib/auth/login/recuperar-actions';
+} from '@/lib/auth/login/recover-actions';
 
 const formulario = (campos: Record<string, string>) => {
   const f = new FormData();

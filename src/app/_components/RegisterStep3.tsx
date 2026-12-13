@@ -3,9 +3,9 @@
 import { useActionState, useEffect, useState } from 'react';
 import { Search, GraduationCap, Check } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { guardarGrado } from '@/lib/auth/registro/register3-actions';
+import { guardarGrado } from '@/lib/auth/register/register3-actions';
 import { createClient } from '@/lib/supabase/client';
-import type { ResultadoAccion } from '@/lib/auth/registro/compartidas';
+import type { ResultadoAccion } from '@/lib/auth/register/shared';
 import type { Grado } from '@/types/domain';
 
 const CURSOS = [1, 2, 3, 4] as const;

@@ -8,7 +8,7 @@ import {
   construirUrlBusqueda,
   formatearDuracion,
   normalizarCancion,
-} from '@/lib/musica/jamendo';
+} from '@/lib/music/jamendo';
 
 const cancionJamendo = {
   id: '1234',

@@ -3,7 +3,7 @@
 // Hace de intermediario para que el client_id de Jamendo no llegue nunca al navegador.
 import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { buscarCanciones, busquedaSchema, ErrorJamendo } from '@/lib/musica/jamendo';
+import { buscarCanciones, busquedaSchema, ErrorJamendo } from '@/lib/music/jamendo';
 
 export async function GET(request: NextRequest) {
   // El proxy deja pasar /api/ sin redirigir: cada ruta comprueba la sesión

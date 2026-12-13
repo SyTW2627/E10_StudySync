@@ -2,7 +2,7 @@
 
 import { GraduationCap } from 'lucide-react';
 
-export default function PanelIzquierdo() {
+export default function LeftPanel() {
   return (
     <div className="hidden lg:flex lg:w-[45%] flex-col p-10 bg-primary text-primary-foreground">
       {/* Logo */}

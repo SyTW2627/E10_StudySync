@@ -2,14 +2,14 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within, createEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FicheroSala } from '@/lib/ficheros/ficheros-service';
+import type { FicheroSala } from '@/lib/files/files-service';
 
 const listarFicherosSala = vi.fn();
 const subirFicheroSala = vi.fn();
 const obtenerUrlDescargaFichero = vi.fn();
 const eliminarFicheroSala = vi.fn();
 
-vi.mock('@/lib/ficheros/ficheros-service', () => ({
+vi.mock('@/lib/files/files-service', () => ({
   listarFicherosSala: (...a: unknown[]) => listarFicherosSala(...a),
   subirFicheroSala: (...a: unknown[]) => subirFicheroSala(...a),
   obtenerUrlDescargaFichero: (...a: unknown[]) => obtenerUrlDescargaFichero(...a),
@@ -45,7 +45,7 @@ vi.mock('@/lib/supabase/client', () => ({
   }),
 }));
 
-import PanelFicheros from '@/components/salas/PanelFicheros';
+import FilesPanel from '@/components/rooms/FilesPanel';
 
 const SALA_ID = '11111111-1111-1111-1111-111111111111';
 
@@ -110,11 +110,11 @@ afterEach(() => {
   cleanup();
 });
 
-describe('PanelFicheros: renderizado y permisos', () => {
+describe('FilesPanel: renderizado y permisos', () => {
   it('muestra el contador a cero sin botón "Ver todo" cuando no hay ficheros', () => {
     const onFicherosChange = vi.fn();
     render(
-      <PanelFicheros
+      <FilesPanel
         salaId={SALA_ID}
         usuarioActualId="u-1"
         esAdmin={false}
@@ -146,7 +146,7 @@ describe('PanelFicheros: renderizado y permisos', () => {
     };
 
     const { unmount } = render(
-      <PanelFicheros
+      <FilesPanel
         salaId={SALA_ID}
         usuarioActualId="u-1"
         esAdmin={false}
@@ -158,7 +158,7 @@ describe('PanelFicheros: renderizado y permisos', () => {
     unmount();
 
     render(
-      <PanelFicheros
+      <FilesPanel
         salaId={SALA_ID}
         usuarioActualId="u-1"
         esAdmin={true}
@@ -183,7 +183,7 @@ describe('PanelFicheros: renderizado y permisos', () => {
 
   it('solo muestra el botón de eliminar al autor del archivo o al administrador', () => {
     const { unmount } = render(
-      <PanelFicheros
+      <FilesPanel
         salaId={SALA_ID}
         usuarioActualId="u-1"
         esAdmin={false}
@@ -196,7 +196,7 @@ describe('PanelFicheros: renderizado y permisos', () => {
     unmount();
 
     render(
-      <PanelFicheros
+      <FilesPanel
         salaId={SALA_ID}
         usuarioActualId="u-99"
         esAdmin={true}
@@ -209,7 +209,7 @@ describe('PanelFicheros: renderizado y permisos', () => {
   });
 });
 
-describe('PanelFicheros: subida y arrastrar/soltar', () => {
+describe('FilesPanel: subida y arrastrar/soltar', () => {
   it('sube un archivo desde el selector, actualiza la lista sin duplicar y notifica onFicherosChange', async () => {
     const u = userEvent.setup();
     const onFicherosChange = vi.fn();
@@ -224,7 +224,7 @@ describe('PanelFicheros: subida y arrastrar/soltar', () => {
       .mockResolvedValueOnce({ data: nuevo }); // repetido: no debe duplicarse
 
     render(
-      <PanelFicheros
+      <FilesPanel
         salaId={SALA_ID}
         usuarioActualId="u-1"
         esAdmin={false}
@@ -265,7 +265,7 @@ describe('PanelFicheros: subida y arrastrar/soltar', () => {
     });
 
     render(
-      <PanelFicheros
+      <FilesPanel
         salaId={SALA_ID}
         usuarioActualId="u-1"
         esAdmin={false}
@@ -291,7 +291,7 @@ describe('PanelFicheros: subida y arrastrar/soltar', () => {
     subirFicheroSala.mockReturnValueOnce(new Promise((r) => { resolverSubida = r; }));
 
     render(
-      <PanelFicheros
+      <FilesPanel
         salaId={SALA_ID}
         usuarioActualId="u-1"
         esAdmin={false}
@@ -332,7 +332,7 @@ describe('PanelFicheros: subida y arrastrar/soltar', () => {
   });
 });
 
-describe('PanelFicheros: descarga individual, borrado y modal "Ver todo"', () => {
+describe('FilesPanel: descarga individual, borrado y modal "Ver todo"', () => {
   it('descarga individualmente al hacer clic en una tarjeta y evita clics simultáneos', async () => {
     const clickAnchor = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')
@@ -344,7 +344,7 @@ describe('PanelFicheros: descarga individual, borrado y modal "Ver todo"', () =>
 
     const u = userEvent.setup();
     render(
-      <PanelFicheros
+      <FilesPanel
         salaId={SALA_ID}
         usuarioActualId="u-1"
         esAdmin={false}
@@ -378,7 +378,7 @@ describe('PanelFicheros: descarga individual, borrado y modal "Ver todo"', () =>
       .mockResolvedValueOnce({});
 
     render(
-      <PanelFicheros
+      <FilesPanel
         salaId={SALA_ID}
         usuarioActualId="u-1"
         esAdmin={false}
@@ -400,7 +400,7 @@ describe('PanelFicheros: descarga individual, borrado y modal "Ver todo"', () =>
     eliminarFicheroSala.mockResolvedValueOnce({ error: 'Sin permiso' });
 
     render(
-      <PanelFicheros
+      <FilesPanel
         salaId={SALA_ID}
         usuarioActualId="u-1"
         esAdmin={true}
@@ -442,7 +442,7 @@ describe('PanelFicheros: descarga individual, borrado y modal "Ver todo"', () =>
     eliminarFicheroSala.mockResolvedValueOnce({ ok: true });
 
     render(
-      <PanelFicheros
+      <FilesPanel
         salaId={SALA_ID}
         usuarioActualId="u-1"
         esAdmin={false}
@@ -470,14 +470,14 @@ describe('PanelFicheros: descarga individual, borrado y modal "Ver todo"', () =>
   });
 });
 
-describe('PanelFicheros: Realtime y ciclo de vida', () => {
+describe('FilesPanel: Realtime y ciclo de vida', () => {
   it('autentica el WebSocket, recarga al suscribirse y ante eventos Realtime, y limpia el canal', async () => {
     listarFicherosSala
       .mockResolvedValueOnce({ data: [ficheroPdf] })
       .mockResolvedValueOnce({ data: [ficheroPng, ficheroPdf] });
 
     const { unmount } = render(
-      <PanelFicheros
+      <FilesPanel
         salaId={SALA_ID}
         usuarioActualId="u-1"
         esAdmin={false}
@@ -504,7 +504,7 @@ describe('PanelFicheros: Realtime y ciclo de vida', () => {
   it('funciona sin access_token en sesión y cancela la suscripción si se desmonta antes', async () => {
     getSession.mockResolvedValueOnce({ data: { session: null } });
     const primero = render(
-      <PanelFicheros
+      <FilesPanel
         salaId={SALA_ID}
         usuarioActualId="u-1"
         esAdmin={false}
@@ -519,7 +519,7 @@ describe('PanelFicheros: Realtime y ciclo de vida', () => {
     getSession.mockReturnValueOnce(new Promise((r) => { resolverSesion = r; }));
 
     const segundo = render(
-      <PanelFicheros
+      <FilesPanel
         salaId={SALA_ID}
         usuarioActualId="u-1"
         esAdmin={false}

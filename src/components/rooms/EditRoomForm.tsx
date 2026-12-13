@@ -1,4 +1,4 @@
-// src/components/salas/EditarSalaForm.tsx
+// src/components/salas/EditRoomForm.tsx
 //
 // Formulario de editar una sala (SCRUM-55): nombre, descripción y límite de participantes. El tipo,
 // la contraseña y la asignatura no se pueden cambiar (la base de datos no lo permite).
@@ -8,8 +8,8 @@
 import { startTransition, useActionState, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { editarSala, type ResultadoSala } from '@/lib/salas/edit-delete-room-actions';
-import { LIMITES_SALA, validarEdicionSala, type CampoEdicionSala } from '@/lib/salas/schemas-create-delete';
+import { editarSala, type ResultadoSala } from '@/lib/rooms/edit-delete-room-actions';
+import { LIMITES_SALA, validarEdicionSala, type CampoEdicionSala } from '@/lib/rooms/schemas-create-delete';
 
 export type SalaEditable = {
   id: string;
@@ -30,7 +30,7 @@ function MensajeCampo({ id, mensaje }: { id: string; mensaje?: string }) {
   );
 }
 
-export default function EditarSalaForm({
+export default function EditRoomForm({
   sala,
   ocupados,
   onGuardada,

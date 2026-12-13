@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { crearSolicitudProfesor } from '@/lib/auth/registro/solicitud-profesor';
+import { crearSolicitudProfesor } from '@/lib/auth/register/teacher-request';
 
 const insert = vi.fn();
 const from = vi.fn(() => ({ insert }));

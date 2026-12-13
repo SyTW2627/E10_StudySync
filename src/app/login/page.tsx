@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import PanelIzquierdo from "../_components/PanelIzquierdo";
+import LeftPanel from "../_components/LeftPanel";
 import LoginForm from "../_components/LoginForm";
 import RegisterStep1 from "../_components/RegisterStep1";
 import RegisterStep2 from "../_components/RegisterStep2";
@@ -22,7 +22,7 @@ export default function PantallaDeInicio() {
 
   return (
     <main className="min-h-screen flex">
-      <PanelIzquierdo />
+      <LeftPanel />
 
       <div className="flex-1 flex items-center justify-center px-8 py-12 bg-background">
         <div className="w-full max-w-md">

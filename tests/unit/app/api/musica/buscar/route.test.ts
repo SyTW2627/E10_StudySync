@@ -7,13 +7,13 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 
 const buscarCanciones = vi.fn();
-vi.mock('@/lib/musica/jamendo', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@/lib/musica/jamendo')>();
+vi.mock('@/lib/music/jamendo', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/lib/music/jamendo')>();
   return { ...real, buscarCanciones: (...a: unknown[]) => buscarCanciones(...a) };
 });
 
 import { GET } from '@/app/api/musica/buscar/route';
-import { ErrorJamendo } from '@/lib/musica/jamendo';
+import { ErrorJamendo } from '@/lib/music/jamendo';
 
 const pedir = (query = '') => GET(new NextRequest(`http://localhost:3000/api/musica/buscar${query}`));
 

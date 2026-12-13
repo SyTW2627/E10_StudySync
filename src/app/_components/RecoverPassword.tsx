@@ -8,8 +8,8 @@ import {
   cambiarContrasena,
   solicitarRecuperacion,
   verificarCodigoRecuperacion,
-} from '@/lib/auth/login/recuperar-actions';
-import type { ResultadoAccion } from '@/lib/auth/registro/compartidas';
+} from '@/lib/auth/login/recover-actions';
+import type { ResultadoAccion } from '@/lib/auth/register/shared';
 import type { Vista } from '../login/page';
 
 interface Props {

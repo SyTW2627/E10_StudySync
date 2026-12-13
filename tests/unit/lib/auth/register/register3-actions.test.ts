@@ -11,7 +11,7 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
-import { guardarGrado } from '@/lib/auth/registro/register3-actions';
+import { guardarGrado } from '@/lib/auth/register/register3-actions';
 
 const formulario = (campos: Record<string, string>) => {
   const f = new FormData();

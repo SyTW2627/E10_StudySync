@@ -7,7 +7,7 @@ const iniciarPomodoro = vi.fn();
 const pausarPomodoro = vi.fn();
 const saltarFasePomodoro = vi.fn();
 
-vi.mock('@/lib/salas/pomodoro-actions', () => ({
+vi.mock('@/lib/rooms/pomodoro-actions', () => ({
   iniciarPomodoro: (...a: unknown[]) => iniciarPomodoro(...a),
   pausarPomodoro: (...a: unknown[]) => pausarPomodoro(...a),
   saltarFasePomodoro: (...a: unknown[]) => saltarFasePomodoro(...a),
@@ -48,8 +48,8 @@ vi.mock('@/lib/supabase/client', () => ({
   }),
 }));
 
-import PomodoroTimer from '@/components/salas/PomodoroTimer';
-import type { PomodoroEstado } from '@/lib/salas/pomodoro-actions';
+import PomodoroTimer from '@/components/rooms/PomodoroTimer';
+import type { PomodoroEstado } from '@/lib/rooms/pomodoro-actions';
 
 const estadoBase: PomodoroEstado = {
   sala_id: 'sala-1',

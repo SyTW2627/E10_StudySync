@@ -33,7 +33,7 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }));
  
-import { toggleFavoritoAsignatura } from '@/lib/salas/favorites-actions';
+import { toggleFavoritoAsignatura } from '@/lib/rooms/favorites-actions';
  
 beforeEach(() => {
   mockGetUser.mockReset();

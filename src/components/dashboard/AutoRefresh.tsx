@@ -12,7 +12,7 @@ interface Props {
  * Mantiene al día un Server Component (salas activas y participantes del dashboard)
  * sin recargar la página: pide los datos de nuevo cada cierto tiempo y al volver a la pestaña.
  */
-export function RefrescoAutomatico({ intervaloMs = 20_000 }: Props) {
+export function AutoRefresh({ intervaloMs = 20_000 }: Props) {
   const router = useRouter();
 
   useEffect(() => {

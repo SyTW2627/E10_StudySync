@@ -9,7 +9,7 @@ import {
   nombreUnico,
   salirDeSala,
   salirYVolverAlInicio,
-} from './salas';
+} from './rooms';
 
 // PNG de 1x1 píxeles: lo más pequeño que el panel de ficheros acepta como PNG real
 const PNG_1PX = Buffer.from(

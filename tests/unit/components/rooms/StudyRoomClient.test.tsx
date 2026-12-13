@@ -12,14 +12,14 @@ const iniciarSesionSala = vi.fn();
 const finalizarSesionSala = vi.fn();
 const abandonarSala = vi.fn();
 
-vi.mock('@/lib/salas/sesiones-actions', () => ({
+vi.mock('@/lib/rooms/sessions-actions', () => ({
   iniciarSesionSala: (...a: unknown[]) => iniciarSesionSala(...a),
   finalizarSesionSala: (...a: unknown[]) => finalizarSesionSala(...a),
   abandonarSala: (...a: unknown[]) => abandonarSala(...a),
 }));
 
 // Aislamos los hijos ya cubiertos en sus propios tests
-vi.mock('@/components/salas/PomodoroTimer', () => ({
+vi.mock('@/components/rooms/PomodoroTimer', () => ({
   default: ({
     salaId,
     esAdmin,
@@ -35,19 +35,19 @@ vi.mock('@/components/salas/PomodoroTimer', () => ({
   ),
 }));
 
-vi.mock('@/components/salas/ReproductorMusica', () => ({
+vi.mock('@/components/rooms/MusicPlayer', () => ({
   default: () => <div data-testid="musica-mock" />,
 }));
 
-vi.mock('@/components/salas/ChatSala', () => ({
+vi.mock('@/components/rooms/RoomChat', () => ({
   default: ({ salaId }: { salaId: string }) => <div data-testid="chat-mock">{salaId}</div>,
 }));
 
-vi.mock('@/components/salas/PanelFicheros', () => ({
+vi.mock('@/components/rooms/FilesPanel', () => ({
   default: () => <div data-testid="panel-ficheros" />,
 }));
 
-vi.mock('@/components/salas/ModalSalidaSala', () => ({
+vi.mock('@/components/rooms/LeaveRoomModal', () => ({
   default: ({
     nombreUsuario,
     nombreSala,
@@ -122,8 +122,8 @@ vi.mock('@/lib/supabase/client', () => ({
   })),
 }));
 
-import SalaEstudioClient from '@/components/salas/SalaEstudioClient';
-import type { PomodoroEstado } from '@/lib/salas/pomodoro-actions';
+import StudyRoomClient from '@/components/rooms/StudyRoomClient';
+import type { PomodoroEstado } from '@/lib/rooms/pomodoro-actions';
 
 const salaMock = {
   id: 'sala-1',
@@ -164,7 +164,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('SalaEstudioClient', () => {
+describe('StudyRoomClient', () => {
   it('registra la entrada al montar, muestra la información de la sala y cierra la sesión al salir', async () => {
     const u = userEvent.setup();
     iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-99', entrada: '2026-11-19T10:00:00Z' } });
@@ -183,7 +183,7 @@ describe('SalaEstudioClient', () => {
     });
 
     render(
-      <SalaEstudioClient
+      <StudyRoomClient
         sala={salaMock}
         nombreUsuario="Pablo"
         userId="usuario-1"
@@ -214,7 +214,7 @@ describe('SalaEstudioClient', () => {
     iniciarSesionSala.mockResolvedValue({ error: 'Sin permisos' });
 
     render(
-      <SalaEstudioClient
+      <StudyRoomClient
         sala={salaMock}
         nombreUsuario="Pablo"
         userId="usuario-1"
@@ -240,7 +240,7 @@ describe('SalaEstudioClient', () => {
     finalizarSesionSala.mockResolvedValue({ error: 'Fallo en BD' });
 
     render(
-      <SalaEstudioClient
+      <StudyRoomClient
         sala={salaMock}
         nombreUsuario="Pablo"
         userId="usuario-1"
@@ -264,7 +264,7 @@ describe('SalaEstudioClient', () => {
     iniciarSesionSala.mockReturnValueOnce(new Promise((r) => { resolverEntrada = r; }));
 
     const { unmount } = render(
-      <SalaEstudioClient
+      <StudyRoomClient
         sala={salaMock}
         nombreUsuario="Pablo"
         userId="usuario-1"
@@ -282,7 +282,7 @@ describe('SalaEstudioClient', () => {
     finalizarSesionSala.mockReturnValueOnce(new Promise((r) => { resolverSalida = r; }));
 
     render(
-      <SalaEstudioClient
+      <StudyRoomClient
         sala={salaMock}
         nombreUsuario="Pablo"
         userId="usuario-1"
@@ -313,7 +313,7 @@ describe('SalaEstudioClient', () => {
     });
 
     render(
-      <SalaEstudioClient
+      <StudyRoomClient
         sala={salaMock}
         nombreUsuario="Pablo"
         userId="usuario-1"
@@ -343,7 +343,7 @@ describe('SalaEstudioClient', () => {
     iniciarSesionSala.mockResolvedValue({ data: { id: 'ses-admin-rt' } });
 
     render(
-      <SalaEstudioClient
+      <StudyRoomClient
         sala={salaMock}
         nombreUsuario="Pablo"
         userId="usuario-1"
@@ -394,7 +394,7 @@ describe('SalaEstudioClient', () => {
     const salaPrivada = { ...salaMock, tipo: 'privada', codigoAcceso: 'ABC123' };
 
     render(
-      <SalaEstudioClient
+      <StudyRoomClient
         sala={salaPrivada}
         nombreUsuario="Pablo"
         userId="usuario-1"
@@ -411,7 +411,7 @@ describe('SalaEstudioClient', () => {
     cleanup();
 
     render(
-      <SalaEstudioClient
+      <StudyRoomClient
         sala={salaPrivada}
         nombreUsuario="Pablo"
         userId="usuario-1"
@@ -437,7 +437,7 @@ describe('SalaEstudioClient', () => {
     });
 
     render(
-      <SalaEstudioClient
+      <StudyRoomClient
         sala={{ ...salaMock, tipo: 'privada', codigoAcceso: 'ABC123' }}
         nombreUsuario="Pablo"
         userId="usuario-1"
@@ -473,7 +473,7 @@ describe('SalaEstudioClient', () => {
     });
 
     render(
-      <SalaEstudioClient
+      <StudyRoomClient
         sala={{ ...salaMock, tipo: 'privada', codigoAcceso: 'ABC123' }}
         nombreUsuario="Pablo"
         userId="usuario-1"
@@ -506,7 +506,7 @@ describe('SalaEstudioClient', () => {
 
     const montar = () =>
       render(
-        <SalaEstudioClient
+        <StudyRoomClient
           sala={salaMock}
           nombreUsuario="Pablo"
           userId="usuario-1"

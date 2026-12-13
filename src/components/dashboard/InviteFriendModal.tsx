@@ -16,7 +16,7 @@ export interface SolicitudEnviadaInfo {
   avatar_url?: string;
 }
 
-interface ModalInvitarAmigoProps {
+interface InviteFriendModalProps {
   abierto: boolean;
   onCerrar: () => void;
   onSolicitudEnviada?: (receptor: SolicitudEnviadaInfo) => void;
@@ -26,11 +26,11 @@ function escaparLike(texto: string): string {
   return texto.replace(/[\\%_]/g, '\\$&');
 }
 
-export default function ModalInvitarAmigo({
+export default function InviteFriendModal({
   abierto,
   onCerrar,
   onSolicitudEnviada,
-}: ModalInvitarAmigoProps) {
+}: InviteFriendModalProps) {
   const [usuarioInput, setUsuarioInput] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,18 +59,18 @@ export default function ModalInvitarAmigo({
   const manejarEnvio = async (e: React.FormEvent) => {
     e.preventDefault();
     if (enviando) {
-      console.debug('[ModalInvitarAmigo] Submission skipped: already sending.');
+      console.debug('[InviteFriendModal] Submission skipped: already sending.');
       return;
     }
 
     const nombreLimpio = usuarioInput.trim().replace(/^@+/, '');
     if (!nombreLimpio) {
-      console.debug('[ModalInvitarAmigo] Submission stopped: username is empty.');
+      console.debug('[InviteFriendModal] Submission stopped: username is empty.');
       setError('Introduce un nombre de usuario.');
       return;
     }
 
-    console.debug('[ModalInvitarAmigo] Starting friend request.');
+    console.debug('[InviteFriendModal] Starting friend request.');
     setEnviando(true);
     setError(null);
     setExito(null);
@@ -82,13 +82,13 @@ export default function ModalInvitarAmigo({
       } = await supabase.auth.getUser();
 
       if (!user) {
-        console.debug('[ModalInvitarAmigo] Submission stopped: no authenticated user.');
+        console.debug('[InviteFriendModal] Submission stopped: no authenticated user.');
         setError('Debes iniciar sesión para enviar solicitudes.');
         return;
       }
 
       // 1. Buscar perfil por nombre (sin distinguir mayúsculas)
-      console.debug('[ModalInvitarAmigo] Searching for recipient profile.');
+      console.debug('[InviteFriendModal] Searching for recipient profile.');
       const { data: perfiles, error: errorPerfil } = await supabase
         .from('perfiles')
         .select('id, nombre, avatar_url')
@@ -96,7 +96,7 @@ export default function ModalInvitarAmigo({
         .limit(2);
 
       if (errorPerfil) {
-        console.error('[ModalInvitarAmigo] Profile search failed:', errorPerfil);
+        console.error('[InviteFriendModal] Profile search failed:', errorPerfil);
         setError('Error al buscar el usuario. Inténtalo de nuevo.');
         return;
       }
@@ -107,19 +107,19 @@ export default function ModalInvitarAmigo({
         ) ?? perfiles?.[0];
 
       if (!receptor || !receptor.nombre) {
-        console.debug('[ModalInvitarAmigo] Submission stopped: recipient profile not found.');
+        console.debug('[InviteFriendModal] Submission stopped: recipient profile not found.');
         setError(`No existe ningún usuario con el nombre "@${nombreLimpio}".`);
         return;
       }
 
       if (receptor.id === user.id) {
-        console.debug('[ModalInvitarAmigo] Submission stopped: recipient is the current user.');
+        console.debug('[InviteFriendModal] Submission stopped: recipient is the current user.');
         setError('No puedes enviarte una solicitud de amistad a ti mismo.');
         return;
       }
 
       // 2. Comprobar si ya existe relación en cualquiera de los dos sentidos
-      console.debug('[ModalInvitarAmigo] Checking for an existing friendship.');
+      console.debug('[InviteFriendModal] Checking for an existing friendship.');
       const { data: relacionExistente, error: errorRelacion } = await supabase
         .from('amistades')
         .select('id, solicitante_id, receptor_id, estado')
@@ -129,13 +129,13 @@ export default function ModalInvitarAmigo({
         .maybeSingle();
 
       if (errorRelacion) {
-        console.error('[ModalInvitarAmigo] Friendship check failed:', errorRelacion);
+        console.error('[InviteFriendModal] Friendship check failed:', errorRelacion);
         setError('No se pudo comprobar el estado de amistad.');
         return;
       }
 
       if (relacionExistente) {
-        console.debug('[ModalInvitarAmigo] Existing friendship found:', relacionExistente.estado);
+        console.debug('[InviteFriendModal] Existing friendship found:', relacionExistente.estado);
         if (relacionExistente.estado === 'aceptada') {
           setError(`Ya eres amigo/a de @${receptor.nombre}.`);
           return;
@@ -161,14 +161,14 @@ export default function ModalInvitarAmigo({
           .eq('id', relacionExistente.id);
 
         if (errorBorrar) {
-          console.error('[ModalInvitarAmigo] Removing rejected friendship request failed:', errorBorrar);
+          console.error('[InviteFriendModal] Removing rejected friendship request failed:', errorBorrar);
           setError('No se pudo enviar la solicitud de amistad.');
           return;
         }
       }
 
       // 3. Insertar nueva solicitud de amistad
-      console.debug('[ModalInvitarAmigo] Creating a new friendship request.');
+      console.debug('[InviteFriendModal] Creating a new friendship request.');
       const { error: errorInsert } = await supabase.from('amistades').insert({
         solicitante_id: user.id,
         receptor_id: receptor.id,
@@ -176,12 +176,12 @@ export default function ModalInvitarAmigo({
       });
 
       if (errorInsert) {
-        console.error('[ModalInvitarAmigo] Creating friendship request failed:', errorInsert);
+        console.error('[InviteFriendModal] Creating friendship request failed:', errorInsert);
         setError('No se pudo enviar la solicitud de amistad.');
         return;
       }
 
-      console.debug('[ModalInvitarAmigo] Friend request sent successfully.');
+      console.debug('[InviteFriendModal] Friend request sent successfully.');
       setExito(`Solicitud de amistad enviada a @${receptor.nombre}.`);
       setUsuarioInput('');
       onSolicitudEnviada?.({

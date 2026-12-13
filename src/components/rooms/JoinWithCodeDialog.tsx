@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState, useRef } from 'react';
-import { unirseConCodigo } from '@/lib/salas/unirse-codigo-actions';
+import { unirseConCodigo } from '@/lib/rooms/join-code-actions';
 import {
   Dialog,
   DialogContent,

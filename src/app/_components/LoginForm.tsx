@@ -4,8 +4,8 @@ import { useActionState, useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Eye, EyeOff } from 'lucide-react';
-import { iniciarSesion } from '@/lib/auth/login/sesion-actions';
-import type { ResultadoAccion } from '@/lib/auth/registro/compartidas';
+import { iniciarSesion } from '@/lib/auth/login/session-actions';
+import type { ResultadoAccion } from '@/lib/auth/register/shared';
 import type { Vista } from '../login/page';
 
 interface Props {

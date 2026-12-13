@@ -7,11 +7,11 @@ const refresh = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 
 const editarSala = vi.fn();
-vi.mock('@/lib/salas/edit-delete-room-actions', () => ({
+vi.mock('@/lib/rooms/edit-delete-room-actions', () => ({
   editarSala: (...a: unknown[]) => editarSala(...a),
 }));
 
-import EditarSalaForm, { type SalaEditable } from '@/components/salas/EditRoomForm';
+import EditRoomForm, { type SalaEditable } from '@/components/rooms/EditRoomForm';
 
 const sala: SalaEditable = {
   id: 'sala-7',
@@ -26,9 +26,9 @@ const limite = () => screen.getByLabelText('Máximo de participantes') as HTMLIn
 
 beforeEach(() => vi.clearAllMocks());
 
-describe('EditRoomForm (EditarSalaForm)', () => {
+describe('EditRoomForm', () => {
   it('muestra los datos actuales de la sala y cuántas personas hay dentro', () => {
-    render(<EditarSalaForm sala={sala} ocupados={3} />);
+    render(<EditRoomForm sala={sala} ocupados={3} />);
     expect(nombre().value).toBe('Álgebra lineal');
     expect((screen.getByLabelText(/Descripción/) as HTMLTextAreaElement).value).toBe('Repaso de matrices');
     expect(limite().value).toBe('10');
@@ -39,7 +39,7 @@ describe('EditRoomForm (EditarSalaForm)', () => {
   });
 
   it('una descripción nula se muestra vacía y el mínimo del límite es 2 si hay poca gente', () => {
-    render(<EditarSalaForm sala={{ ...sala, descripcion: null }} ocupados={1} />);
+    render(<EditRoomForm sala={{ ...sala, descripcion: null }} ocupados={1} />);
     expect((screen.getByLabelText(/Descripción/) as HTMLTextAreaElement).value).toBe('');
     expect(screen.getByText('0/300')).toBeInTheDocument();
     expect(limite().min).toBe('2');
@@ -47,14 +47,14 @@ describe('EditRoomForm (EditarSalaForm)', () => {
 
   it('al escribir en la descripción actualiza el contador', async () => {
     const u = userEvent.setup();
-    render(<EditarSalaForm sala={{ ...sala, descripcion: null }} ocupados={1} />);
+    render(<EditRoomForm sala={{ ...sala, descripcion: null }} ocupados={1} />);
     await u.type(screen.getByLabelText(/Descripción/), 'Hola');
     expect(screen.getByText('4/300')).toBeInTheDocument();
   });
 
   it('al salir de un campo no válido muestra su error sin esperar al envío', async () => {
     const u = userEvent.setup();
-    render(<EditarSalaForm sala={sala} ocupados={1} />);
+    render(<EditRoomForm sala={sala} ocupados={1} />);
     await u.clear(nombre());
     await u.type(nombre(), 'ab');
     expect(screen.queryByText(/al menos 3 caracteres/)).toBeNull(); // todavía escribiendo
@@ -66,7 +66,7 @@ describe('EditRoomForm (EditarSalaForm)', () => {
 
   it('enviar con datos no válidos muestra los errores y NO llama al servidor', async () => {
     const u = userEvent.setup();
-    render(<EditarSalaForm sala={sala} ocupados={1} />);
+    render(<EditRoomForm sala={sala} ocupados={1} />);
     await u.clear(nombre());
     await u.clear(limite());
     await u.click(guardar());
@@ -77,7 +77,7 @@ describe('EditRoomForm (EditarSalaForm)', () => {
 
   it('el límite no puede ser menor que los participantes actuales', async () => {
     const u = userEvent.setup();
-    render(<EditarSalaForm sala={sala} ocupados={5} />);
+    render(<EditRoomForm sala={sala} ocupados={5} />);
     await u.clear(limite());
     await u.type(limite(), '3');
     await u.click(guardar());
@@ -89,7 +89,7 @@ describe('EditRoomForm (EditarSalaForm)', () => {
     const u = userEvent.setup();
     editarSala.mockResolvedValue({ ok: true });
     const onGuardada = vi.fn();
-    render(<EditarSalaForm sala={sala} ocupados={2} onGuardada={onGuardada} />);
+    render(<EditRoomForm sala={sala} ocupados={2} onGuardada={onGuardada} />);
     await u.clear(nombre());
     await u.type(nombre(), 'Álgebra II');
     await u.clear(limite());
@@ -110,7 +110,7 @@ describe('EditRoomForm (EditarSalaForm)', () => {
   it('funciona sin onGuardada y no muestra «Cambios guardados» antes de guardar', async () => {
     const u = userEvent.setup();
     editarSala.mockResolvedValue({ ok: true });
-    render(<EditarSalaForm sala={sala} ocupados={1} />);
+    render(<EditRoomForm sala={sala} ocupados={1} />);
     expect(screen.queryByRole('status')).toBeNull();
     await u.click(guardar());
     await waitFor(() => expect(refresh).toHaveBeenCalled());
@@ -120,7 +120,7 @@ describe('EditRoomForm (EditarSalaForm)', () => {
     const u = userEvent.setup();
     let terminar: (v: unknown) => void = () => {};
     editarSala.mockReturnValue(new Promise((r) => { terminar = r; }));
-    render(<EditarSalaForm sala={sala} ocupados={1} />);
+    render(<EditRoomForm sala={sala} ocupados={1} />);
     await u.click(guardar());
     const boton = await screen.findByRole('button', { name: 'Guardando…' });
     expect(boton).toBeDisabled();
@@ -132,7 +132,7 @@ describe('EditRoomForm (EditarSalaForm)', () => {
     const u = userEvent.setup();
     editarSala.mockResolvedValue({ error: 'Ya existe una sala con ese nombre.', campo: 'nombre' });
     const onGuardada = vi.fn();
-    render(<EditarSalaForm sala={sala} ocupados={1} onGuardada={onGuardada} />);
+    render(<EditRoomForm sala={sala} ocupados={1} onGuardada={onGuardada} />);
     await u.click(guardar());
     const aviso = await screen.findByText('Ya existe una sala con ese nombre.');
     expect(aviso).toHaveAttribute('id', 'error-nombre');
@@ -145,7 +145,7 @@ describe('EditRoomForm (EditarSalaForm)', () => {
   it('un error general del servidor sale encima del botón y los campos conservan lo escrito', async () => {
     const u = userEvent.setup();
     editarSala.mockResolvedValue({ error: 'No tienes permiso para esto, o la sala ya no existe.' });
-    render(<EditarSalaForm sala={sala} ocupados={1} />);
+    render(<EditRoomForm sala={sala} ocupados={1} />);
     await u.clear(nombre());
     await u.type(nombre(), 'Nuevo nombre');
     await u.click(guardar());

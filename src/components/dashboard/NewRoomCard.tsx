@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import CrearSalaForm from '@/components/salas/CrearSalaForm';
+import CreateRoomForm from '@/components/rooms/CreateRoomForm';
 import { Plus } from 'lucide-react';
 
 export default function NewRoomCard() {
@@ -26,7 +26,7 @@ export default function NewRoomCard() {
       <Dialog open={abierto} onOpenChange={setAbierto}>
         <DialogContent className="sm:max-w-2xl">
           <DialogTitle>Crear sala</DialogTitle>
-          <CrearSalaForm onCreada={() => setAbierto(false)} />
+          <CreateRoomForm onCreada={() => setAbierto(false)} />
         </DialogContent>
       </Dialog>
     </>

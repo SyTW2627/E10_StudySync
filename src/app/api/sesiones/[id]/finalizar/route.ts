@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { finalizarSesionSala } from '@/lib/salas/sesiones-actions';
+import { finalizarSesionSala } from '@/lib/rooms/sessions-actions';
 
 // Cierra una sesión de estudio sin pasar por el modal de salida. Lo usa la sala al cerrar la
 // pestaña, recargar o navegar fuera (fetch con keepalive: una Server Action no llega a enviarse

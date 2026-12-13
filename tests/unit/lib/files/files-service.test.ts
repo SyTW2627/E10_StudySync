@@ -7,8 +7,8 @@ import {
   listarFicherosSala,
   obtenerUrlDescargaFichero,
   subirFicheroSala,
-} from '@/lib/ficheros/ficheros-service';
-import { BUCKET_FICHEROS } from '@/lib/ficheros/validaciones';
+} from '@/lib/files/files-service';
+import { BUCKET_FICHEROS } from '@/lib/files/validations';
 
 type FilaMock = {
   id: string;

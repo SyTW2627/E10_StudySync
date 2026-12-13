@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BUCKET_FICHEROS } from '@/lib/ficheros/validaciones';
+import { BUCKET_FICHEROS } from '@/lib/files/validations';
 
 const createAdminClient = vi.fn();
 vi.mock('@/lib/supabase/admin', () => ({

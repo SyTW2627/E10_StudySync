@@ -6,7 +6,7 @@ vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ auth: { verifyOtp }, from: () => ({ insert }) }),
 }));
 
-import { verificarCodigo } from '@/lib/auth/registro/register2-actions';
+import { verificarCodigo } from '@/lib/auth/register/register2-actions';
 
 const form = (campos: Record<string, string>) => {
   const f = new FormData();

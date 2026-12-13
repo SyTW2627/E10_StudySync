@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import CrearSalaForm from '@/components/salas/CrearSalaForm'; // sin llaves, es default
+import CreateRoomForm from '@/components/rooms/CreateRoomForm'; // sin llaves, es default
 
 export function CreateRoomButton() {
   const [abierto, setAbierto] = useState(false);
@@ -16,7 +16,7 @@ export function CreateRoomButton() {
       </button>
       <DialogContent className="sm:max-w-2xl">
         <DialogTitle>Crear sala</DialogTitle>
-        <CrearSalaForm onCreada={() => setAbierto(false)} />
+        <CreateRoomForm onCreada={() => setAbierto(false)} />
       </DialogContent>
     </Dialog>
   );

@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
-import { RoomCard } from '@/components/salas/RoomCard';
-import type { SalaExplorar } from '@/components/salas/RoomCard';
+import { RoomCard } from '@/components/rooms/RoomCard';
+import type { SalaExplorar } from '@/components/rooms/RoomCard';
 import NewRoomCard from './NewRoomCard';
 
 interface Props {

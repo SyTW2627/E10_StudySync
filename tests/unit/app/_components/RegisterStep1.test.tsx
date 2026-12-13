@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const registrar = vi.fn();
-vi.mock('@/lib/auth/registro/register1-actions', () => ({ registrar: (...a: unknown[]) => registrar(...a) }));
+vi.mock('@/lib/auth/register/register1-actions', () => ({ registrar: (...a: unknown[]) => registrar(...a) }));
 
 import RegisterStep1 from '@/app/_components/RegisterStep1';
 

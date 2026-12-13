@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const supabase = { auth: { signUp: vi.fn() } };
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => supabase }));
 
-import { registrar } from '@/lib/auth/registro/register1-actions';
+import { registrar } from '@/lib/auth/register/register1-actions';
 
 const formulario = (campos: Record<string, string>) => {
   const f = new FormData();

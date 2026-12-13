@@ -11,7 +11,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { createClient } from '@/lib/supabase/server';
-import { limpiarFicherosSalaEliminada } from '@/lib/ficheros/limpieza-servidor';
+import { limpiarFicherosSalaEliminada } from '@/lib/files/server-cleanup';
 import { editarSalaSchema, leerFormularioEditarSala, salaIdSchema } from './schemas-create-delete';
 
 export type ResultadoSala = {

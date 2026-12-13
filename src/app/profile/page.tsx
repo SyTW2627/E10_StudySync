@@ -8,7 +8,7 @@ import {
   Zap, Moon, Flame, Trophy, Crown, Users, Clock, BookOpen, Timer, Star, Calendar,
 } from 'lucide-react';
 import Header from '@/components/dashboard/Header';
-import { fechaMadrid, horaMadrid, sumarDias } from '@/lib/fechas';
+import { fechaMadrid, horaMadrid, sumarDias } from '@/lib/dates';
 
 const IconosMap: Record<string, React.ElementType> = {
   zap:      Zap,

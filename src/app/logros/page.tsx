@@ -7,7 +7,7 @@ import {
   BookOpen, Timer, Star, Calendar, Check, Loader2
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { calcularRachas, horaMadrid } from '@/lib/fechas';
+import { calcularRachas, horaMadrid } from '@/lib/dates';
 
 type LogroBD = {
   id: number;

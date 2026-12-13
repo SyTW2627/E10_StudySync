@@ -13,7 +13,7 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
-import { cerrarSesion, iniciarSesion } from '@/lib/auth/login/sesion-actions';
+import { cerrarSesion, iniciarSesion } from '@/lib/auth/login/session-actions';
 
 const formulario = (campos: Record<string, string>) => {
   const f = new FormData();

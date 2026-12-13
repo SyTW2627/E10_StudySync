@@ -1,5 +1,5 @@
 import { chromium } from '@playwright/test';
-import { canal } from './canal';
+import { canal } from './channel';
 import { iniciarSesion } from './helpers';
 
 // Inicia sesión UNA vez con el usuario de pruebas y guarda las cookies en e2e/.auth/user.json.

@@ -1,4 +1,4 @@
-// src/components/salas/CrearSalaForm.tsx
+// src/components/salas/CreateRoomForm.tsx
 //
 // Formulario de crear sala (SCRUM-52). Es lo que va DENTRO del popup (el Dialog lo pone la
 // SCRUM-54). Valida con el mismo esquema Zod que la Server Action, así que los errores salen
@@ -9,12 +9,12 @@
 import { startTransition, useActionState, useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { crearSala, type ResultadoCrearSala } from '@/lib/salas/crear-sala-actions';
+import { crearSala, type ResultadoCrearSala } from '@/lib/rooms/create-room-actions';
 import {
   LIMITES_SALA,
   validarFormularioSala,
   type CampoFormularioSala,
-} from '@/lib/salas/schemas';
+} from '@/lib/rooms/schemas';
 import { createClient } from '@/lib/supabase/client';
 
 type Opcion = { id: number; nombre: string };
@@ -36,7 +36,7 @@ function MensajeCampo({ id, mensaje }: { id: string; mensaje?: string }) {
   );
 }
 
-export default function CrearSalaForm({ onCreada }: { onCreada?: (id: string) => void }) {
+export default function CreateRoomForm({ onCreada }: { onCreada?: (id: string) => void }) {
   const router = useRouter();
 
   // Los valores son TEXTO, tal como los escribe el usuario; el esquema los convierte

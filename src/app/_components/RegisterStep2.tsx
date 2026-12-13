@@ -3,8 +3,8 @@
 import { useActionState, useEffect, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { reenviarCodigo, verificarCodigo } from '@/lib/auth/registro/register2-actions';
-import type { ResultadoAccion } from '@/lib/auth/registro/compartidas';
+import { reenviarCodigo, verificarCodigo } from '@/lib/auth/register/register2-actions';
+import type { ResultadoAccion } from '@/lib/auth/register/shared';
 import type { Vista } from '../login/page';
 
 interface Props {

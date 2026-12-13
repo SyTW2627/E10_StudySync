@@ -12,13 +12,13 @@ import {
   formatearHora,
   validarContenido,
   type MensajeChat,
-} from '@/lib/salas/chat';
+} from '@/lib/rooms/chat';
 
 type Canal = ReturnType<ReturnType<typeof createClient>['channel']>;
 
 type Props = { salaId: string; userId: string; nombreUsuario: string; fasePomodoro?: string };
 
-export default function ChatSala({ salaId, userId, nombreUsuario, fasePomodoro }: Props) {
+export default function RoomChat({ salaId, userId, nombreUsuario, fasePomodoro }: Props) {
   const [mensajes, setMensajes] = useState<MensajeChat[]>([]);
   const [texto, setTexto] = useState('');
   const [error, setError] = useState<string | null>(null);

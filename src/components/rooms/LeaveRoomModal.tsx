@@ -22,12 +22,12 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import type { ResumenSesion } from '@/lib/salas/sesiones-actions';
+import type { ResumenSesion } from '@/lib/rooms/sessions-actions';
 import {
   descargarTodosLosFicheros,
   type FicheroSala,
-} from '@/lib/ficheros/ficheros-service';
-import { formatearTamano } from '@/lib/ficheros/validaciones';
+} from '@/lib/files/files-service';
+import { formatearTamano } from '@/lib/files/validations';
 import { createClient } from '@/lib/supabase/client';
 
 const XP_POR_NIVEL = 500;
@@ -47,7 +47,7 @@ const ICONOS_LOGRO: Record<string, React.ElementType> = {
   calendar: Calendar,
 };
 
-type ModalSalidaSalaProps = {
+type LeaveRoomModalProps = {
   nombreUsuario: string;
   nombreSala: string;
   resumen: ResumenSesion | null;
@@ -63,14 +63,14 @@ function formatearDuracion(minutosTotales: number) {
   return minutos > 0 ? `${horas} h ${minutos} min` : `${horas} h`;
 }
 
-export default function ModalSalidaSala({
+export default function LeaveRoomModal({
   nombreUsuario,
   nombreSala,
   resumen,
   errorGuardado,
   ficheros = [],
   onConfirmarSalida,
-}: ModalSalidaSalaProps) {
+}: LeaveRoomModalProps) {
   const [descargandoTodo, setDescargandoTodo] = useState(false);
   const [descargaCompletada, setDescargaCompletada] = useState(false);
   const [errorDescarga, setErrorDescarga] = useState<string | null>(null);

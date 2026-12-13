@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { esCorreoUll, leer, mensajeDeError, mensajeDeErrorLogin } from '@/lib/auth/registro/compartidas';
+import { esCorreoUll, leer, mensajeDeError, mensajeDeErrorLogin } from '@/lib/auth/register/shared';
 
 describe('esCorreoUll', () => {
   it('acepta los dominios de la ULL', () => {

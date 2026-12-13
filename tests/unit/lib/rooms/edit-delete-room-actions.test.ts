@@ -10,11 +10,11 @@ vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ from }) }
 const revalidatePath = vi.fn();
 vi.mock('next/cache', () => ({ revalidatePath: (...a: unknown[]) => revalidatePath(...a) }));
 const limpiarFicherosSalaEliminada = vi.fn();
-vi.mock('@/lib/ficheros/limpieza-servidor', () => ({
+vi.mock('@/lib/files/server-cleanup', () => ({
   limpiarFicherosSalaEliminada: (...a: unknown[]) => limpiarFicherosSalaEliminada(...a),
 }));
 
-import { editarSala, eliminarSala } from '@/lib/salas/edit-delete-room-actions';
+import { editarSala, eliminarSala } from '@/lib/rooms/edit-delete-room-actions';
 
 const UUID = '123e4567-e89b-12d3-a456-426614174000';
 const SIN_PERMISO = 'No tienes permiso para esto, o la sala ya no existe.';

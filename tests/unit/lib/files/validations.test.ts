@@ -10,7 +10,7 @@ import {
   sanitizarNombreFichero,
   validarFichero,
   type TipoFicheroPermitido,
-} from '@/lib/ficheros/validaciones';
+} from '@/lib/files/validations';
 
 describe('obtenerExtension', () => {
   it('extrae la extensión en minúsculas y devuelve cadena vacía si no hay una válida', () => {

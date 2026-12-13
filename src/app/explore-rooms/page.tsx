@@ -3,11 +3,11 @@
 import { useState, useEffect } from "react";
 import { Search, BookOpen, Loader2 } from "lucide-react";
 import Header from "@/components/dashboard/Header";
-import { RoomCard, getPom, getCount } from "@/components/salas/RoomCard";
-import type { SalaExplorar } from "@/components/salas/RoomCard";
+import { RoomCard, getPom, getCount } from "@/components/rooms/RoomCard";
+import type { SalaExplorar } from "@/components/rooms/RoomCard";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createClient } from "@/lib/supabase/client";
-import { UnirseConCodigoDialog } from '@/components/salas/JoinWithCodeDialog';
+import { UnirseConCodigoDialog } from '@/components/rooms/JoinWithCodeDialog';
 
 type FiltroChip = "todas" | "mi_grado" | "libres" | "estudiando" | "descanso";
 type Orden = "activas" | "recientes" | "nombre" | "plazas";

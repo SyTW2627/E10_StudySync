@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crearSalaSchema, leerFormularioCrearSala, validarFormularioSala } from '@/lib/salas/schemas';
+import { crearSalaSchema, leerFormularioCrearSala, validarFormularioSala } from '@/lib/rooms/schemas';
 
 const buena = { asignaturaId: 3, nombre: 'Álgebra', tipo: 'publica', limiteUsuarios: 10 };
 const mensaje = (entrada: unknown) => {

@@ -1,7 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { sincronizarPermisosVozSala } from '@/lib/voz/permisos-voz';
+import { sincronizarPermisosVozSala } from '@/lib/voice/voice-permissions';
 
 export type FasePomodoro = 'estudio' | 'descanso_corto' | 'descanso_largo';
 

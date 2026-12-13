@@ -1,14 +1,14 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Cancion } from '@/lib/musica/jamendo';
+import type { Cancion } from '@/lib/music/jamendo';
 
 vi.mock('next/image', () => ({
   // eslint-disable-next-line @next/next/no-img-element
   default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} data-testid="portada" />,
 }));
 
-import ReproductorMusica from '@/components/salas/ReproductorMusica';
+import MusicPlayer from '@/components/rooms/MusicPlayer';
 
 const cancion = (n: number, over: Partial<Cancion> = {}): Cancion => ({
   id: `c${n}`,
@@ -36,7 +36,7 @@ const titulo = () => screen.getByTestId('musica-titulo').textContent;
 
 async function renderCargado(lista: Cancion[] = LISTA) {
   mockFetch.mockResolvedValueOnce(respuesta({ canciones: lista }));
-  render(<ReproductorMusica />);
+  render(<MusicPlayer />);
   await waitFor(() => expect(screen.queryByText('Cargando...')).toBeNull());
 }
 
@@ -56,7 +56,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('ReproductorMusica', () => {
+describe('MusicPlayer', () => {
   it('al montar carga sugerencias y queda listo para reproducir', async () => {
     await renderCargado();
     expect(mockFetch).toHaveBeenCalledWith('/api/musica/buscar', expect.objectContaining({ signal: expect.any(AbortSignal) }));
@@ -267,7 +267,7 @@ describe('ReproductorMusica', () => {
 
   it('cancela la petición pendiente al desmontar', async () => {
     mockFetch.mockReturnValueOnce(new Promise(() => {}));
-    const { unmount } = render(<ReproductorMusica />);
+    const { unmount } = render(<MusicPlayer />);
     const señal = mockFetch.mock.calls[0][1].signal as AbortSignal;
     expect(señal.aborted).toBe(false);
     unmount();

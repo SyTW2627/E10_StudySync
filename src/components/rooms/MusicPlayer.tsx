@@ -3,14 +3,14 @@
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Music, Pause, Play, Search, SkipBack, SkipForward, Volume2, X } from 'lucide-react';
-import { formatearDuracion, type Cancion } from '@/lib/musica/jamendo';
+import { formatearDuracion, type Cancion } from '@/lib/music/jamendo';
 
 // Reproductor personal: cada usuario escucha su propia música (no se sincroniza con la sala).
 // Busca a través de /api/musica/buscar, que consulta Jamendo desde el servidor.
 
 type RespuestaBusqueda = { canciones?: Cancion[]; error?: string };
 
-export default function ReproductorMusica() {
+export default function MusicPlayer() {
   const [canciones, setCanciones] = useState<Cancion[]>([]);
   // La canción que suena se guarda aparte de la lista: buscar otra cosa no la corta
   const [actual, setActual] = useState<Cancion | null>(null);

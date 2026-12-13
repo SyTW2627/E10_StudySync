@@ -5,7 +5,7 @@ vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ auth: { resend } }),
 }));
 
-import { reenviarCodigo } from '@/lib/auth/registro/register2-actions';
+import { reenviarCodigo } from '@/lib/auth/register/register2-actions';
 
 const formulario = (campos: Record<string, string>) => {
   const f = new FormData();

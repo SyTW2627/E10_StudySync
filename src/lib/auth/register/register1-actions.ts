@@ -5,7 +5,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { esCorreoUll, leer, mensajeDeError, type ResultadoAccion } from './compartidas';
+import { esCorreoUll, leer, mensajeDeError, type ResultadoAccion } from './shared';
 
 // signUp crea el usuario SIN confirmar y Supabase envía el código por correo (vía Resend).
 // Campos del formulario: nombre, email, password.

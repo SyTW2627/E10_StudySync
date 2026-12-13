@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { Clock, Flame, CheckCircle2 } from 'lucide-react';
-import { calcularRachas } from '@/lib/fechas';
+import { calcularRachas } from '@/lib/dates';
 
 function inicioSemanaLunes(ref = new Date()): Date {
   const d = new Date(ref);

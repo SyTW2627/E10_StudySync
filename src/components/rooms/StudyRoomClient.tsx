@@ -12,15 +12,15 @@ import {
   finalizarSesionSala,
   abandonarSala,
   type ResumenSesion,
-} from '@/lib/salas/sesiones-actions';
-import type { FicheroSala } from '@/lib/ficheros/ficheros-service';
-import ModalSalidaSala from './ModalSalidaSala';
-import { type FasePomodoro, type PomodoroEstado } from '@/lib/salas/pomodoro-actions';
+} from '@/lib/rooms/sessions-actions';
+import type { FicheroSala } from '@/lib/files/files-service';
+import LeaveRoomModal from './LeaveRoomModal';
+import { type FasePomodoro, type PomodoroEstado } from '@/lib/rooms/pomodoro-actions';
 import PomodoroTimer from './PomodoroTimer';
-import ChatSala from './ChatSala';
-import ReproductorMusica from './ReproductorMusica';
+import RoomChat from './RoomChat';
+import MusicPlayer from './MusicPlayer';
 import FavoritoAsignaturaButton from './FavoriteButton';
-import PanelFicheros from './PanelFicheros';
+import FilesPanel from './FilesPanel';
 import VoiceControl from './VoiceControl';
 import { createClient } from '@/lib/supabase/client';
 
@@ -66,7 +66,7 @@ const COLORES_AVATAR = [
   'bg-rose-500/20 text-rose-400',
 ];
 
-export default function SalaEstudioClient({
+export default function StudyRoomClient({
   sala,
   nombreUsuario,
   esAdmin,
@@ -466,7 +466,7 @@ export default function SalaEstudioClient({
         </section>
 
         {/* Archivos de la sesión */}
-        <PanelFicheros
+        <FilesPanel
           salaId={sala.id}
           usuarioActualId={userId}
           esAdmin={esAdminActual}
@@ -485,14 +485,14 @@ export default function SalaEstudioClient({
           onFaseChange={setFasePomodoro}
         />
 
-        <ReproductorMusica />
+        <MusicPlayer />
 
-        <ChatSala salaId={sala.id} userId={userId} nombreUsuario={nombreUsuario} />
+        <RoomChat salaId={sala.id} userId={userId} nombreUsuario={nombreUsuario} />
       </aside>
 
       {/* Modal de resumen al salir */}
       {mostrarModalSalida && (
-        <ModalSalidaSala
+        <LeaveRoomModal
           nombreUsuario={nombreUsuario}
           nombreSala={sala.nombre}
           resumen={resumenSalida}

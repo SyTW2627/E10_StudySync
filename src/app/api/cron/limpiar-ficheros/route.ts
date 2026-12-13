@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { BUCKET_FICHEROS } from '@/lib/ficheros/validaciones';
+import { BUCKET_FICHEROS } from '@/lib/files/validations';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

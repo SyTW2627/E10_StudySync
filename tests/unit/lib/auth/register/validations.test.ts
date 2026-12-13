@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validarNuevaContrasena } from '@/lib/auth/registro/validaciones';
+import { validarNuevaContrasena } from '@/lib/auth/register/validations';
 
 describe('validarNuevaContrasena', () => {
   it('acepta una contraseña de 8 o más caracteres que coincide', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { erroresRegistro } from '@/lib/auth/registro/registro-validaciones';
+import { erroresRegistro } from '@/lib/auth/register/register-validations';
 
 // La lógica ORIGINAL del useEffect, tal cual estaba, como referencia
 function conElEfectoOriginal(nombre: string, correo: string, password: string) {

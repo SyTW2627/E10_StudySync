@@ -18,14 +18,14 @@ import {
   MAX_TAMANO_MB,
   formatearTamano,
   obtenerExtension,
-} from '@/lib/ficheros/validaciones';
+} from '@/lib/files/validations';
 import {
   eliminarFicheroSala,
   listarFicherosSala,
   obtenerUrlDescargaFichero,
   subirFicheroSala,
   type FicheroSala,
-} from '@/lib/ficheros/ficheros-service';
+} from '@/lib/files/files-service';
 
 type Props = {
   salaId: string;
@@ -52,7 +52,7 @@ function metaVisual(nombre: string, mime: string) {
   return { Icono: FileText, etiqueta: ext.replace('.', '').toUpperCase() || 'ARCHIVO' };
 }
 
-export default function PanelFicheros({
+export default function FilesPanel({
   salaId,
   usuarioActualId,
   esAdmin,

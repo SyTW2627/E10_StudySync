@@ -5,7 +5,7 @@ import {
   microfonoPermitidoEnFase,
   nombreSalaVoz,
   permisosVoz,
-} from '@/lib/voz/permisos-voz';
+} from '@/lib/voice/voice-permissions';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

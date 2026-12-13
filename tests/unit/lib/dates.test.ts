@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcularRachas, fechaMadrid, horaMadrid, sumarDias } from '@/lib/fechas';
+import { calcularRachas, fechaMadrid, horaMadrid, sumarDias } from '@/lib/dates';
 
 describe('fechaMadrid y horaMadrid', () => {
   it('usa la hora de Madrid, no la UTC', () => {

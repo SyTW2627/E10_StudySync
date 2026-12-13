@@ -5,7 +5,7 @@ vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ rpc }) })
 const revalidatePath = vi.fn();
 vi.mock('next/cache', () => ({ revalidatePath: (...a: unknown[]) => revalidatePath(...a) }));
 
-import { crearSala } from '@/lib/salas/crear-sala-actions';
+import { crearSala } from '@/lib/rooms/create-room-actions';
 
 const formulario = (campos: Record<string, string>) => {
   const f = new FormData();

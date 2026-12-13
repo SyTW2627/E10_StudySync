@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // El formulario real tiene sus propios tests: aquí se sustituye por uno que permite avisar de «creada»
-vi.mock('@/components/salas/CrearSalaForm', () => ({
+vi.mock('@/components/rooms/CreateRoomForm', () => ({
   default: ({ onCreada }: { onCreada?: (id: string) => void }) => (
     <button type="button" onClick={() => onCreada?.('sala-1')}>
       Simular sala creada
@@ -12,7 +12,7 @@ vi.mock('@/components/salas/CrearSalaForm', () => ({
   ),
 }));
 
-import { CreateRoomButton } from '@/components/salas/CreateRoomButton';
+import { CreateRoomButton } from '@/components/rooms/CreateRoomButton';
 
 beforeEach(() => vi.clearAllMocks());
 

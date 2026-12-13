@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { UnirseConCodigoDialog } from '@/components/salas/JoinWithCodeDialog';
+import { UnirseConCodigoDialog } from '@/components/rooms/JoinWithCodeDialog';
 
 // Mocks de los componentes Dialog (Radix usa portales que no funcionan en jsdom)
 vi.mock('@/components/ui/dialog', () => ({
@@ -11,7 +11,7 @@ vi.mock('@/components/ui/dialog', () => ({
   DialogTrigger: ({ children, ...props }: any) => <button {...props}>{children}</button>,
 }));
 
-vi.mock('@/lib/salas/unirse-codigo-actions', () => ({
+vi.mock('@/lib/rooms/join-code-actions', () => ({
   unirseConCodigo: vi.fn(),
 }));
 

@@ -11,16 +11,16 @@ import {
 } from '@livekit/components-react';
 import { ConnectionState, MediaDeviceFailure } from 'livekit-client';
 import { AlertCircle, Loader2, Mic, MicOff, Phone, PhoneOff, Volume2, X } from 'lucide-react';
-import { reproducirSonidoVoz } from '@/lib/salas/sonidos-voz';
+import { reproducirSonidoVoz } from '@/lib/rooms/voice-sounds';
 
 interface SesionVoz {
   token: string;
   url: string;
 }
 
-interface ControlesVozProps {
+interface VoiceControlProps {
   salaId: string;
-  /** Cuando pasa a true (ej. al abrir ModalSalidaSala), cuelga y deshabilita la llamada */
+  /** Cuando pasa a true (ej. al abrir LeaveRoomModal), cuelga y deshabilita la llamada */
   desactivar?: boolean;
   /** Solo permite activar el micrófono durante fases de descanso */
   microfonoPermitido?: boolean;
@@ -184,11 +184,11 @@ function BarraVozActiva({
   );
 }
 
-export default function ControlesVoz({
+export default function VoiceControl({
   salaId,
   desactivar = false,
   microfonoPermitido = true,
-}: ControlesVozProps) {
+}: VoiceControlProps) {
   const [sesionVoz, setSesionVoz] = useState<SesionVoz | null>(null);
   const [cargando, setCargando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);

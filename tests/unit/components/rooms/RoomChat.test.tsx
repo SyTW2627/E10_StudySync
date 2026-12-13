@@ -30,8 +30,8 @@ vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({ channel: mockChannel, removeChannel: mockRemoveChannel }),
 }));
 
-import ChatSala from '@/components/salas/ChatSala';
-import { MAX_LONGITUD_MENSAJE } from '@/lib/salas/chat';
+import RoomChat from '@/components/rooms/RoomChat';
+import { MAX_LONGITUD_MENSAJE } from '@/lib/rooms/chat';
 
 const recibir = (payload: unknown) =>
   act(() => handlers.get('broadcast:mensaje')?.({ payload }));
@@ -45,7 +45,7 @@ const mensajeRemoto = {
 };
 
 const renderChat = () =>
-  render(<ChatSala salaId="sala-1" userId="yo" nombreUsuario="Pablo" />);
+  render(<RoomChat salaId="sala-1" userId="yo" nombreUsuario="Pablo" />);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -56,7 +56,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe('ChatSala', () => {
+describe('RoomChat', () => {
   it('se suscribe al canal de la sala y anuncia su presencia al conectarse', () => {
     renderChat();
     expect(mockChannel).toHaveBeenCalledWith('chat-sala-1', {
@@ -190,7 +190,7 @@ describe('ChatSala', () => {
     const u = userEvent.setup();
     const { rerender } = renderChat();
     // Cambiar de sala recrea el canal: el anterior se elimina y se crea otro
-    rerender(<ChatSala salaId="sala-2" userId="yo" nombreUsuario="Pablo" />);
+    rerender(<RoomChat salaId="sala-2" userId="yo" nombreUsuario="Pablo" />);
     expect(mockRemoveChannel).toHaveBeenCalledTimes(1);
     expect(mockChannel).toHaveBeenLastCalledWith('chat-sala-2', expect.anything());
     await u.type(screen.getByLabelText('Escribe un mensaje'), 'hola{Enter}');
@@ -199,7 +199,7 @@ describe('ChatSala', () => {
 
   it('muestra el chat normalmente sin concentration en localStorage', async () => {
     await act(async () => {
-      render(<ChatSala salaId="sala-1" userId="yo" nombreUsuario="Pablo" fasePomodoro="estudio" />);
+      render(<RoomChat salaId="sala-1" userId="yo" nombreUsuario="Pablo" fasePomodoro="estudio" />);
     });
     expect(screen.getByLabelText('Escribe un mensaje')).toBeTruthy();
     expect(screen.queryByText('Modo concentración activo')).toBeNull();
@@ -208,7 +208,7 @@ describe('ChatSala', () => {
   it('muestra el chat cuando concentración activa pero la fase no es estudio', async () => {
     localStorage.setItem('studysync_study_prefs', JSON.stringify({ concentration: true }));
     await act(async () => {
-      render(<ChatSala salaId="sala-1" userId="yo" nombreUsuario="Pablo" fasePomodoro="descanso_corto" />);
+      render(<RoomChat salaId="sala-1" userId="yo" nombreUsuario="Pablo" fasePomodoro="descanso_corto" />);
     });
     expect(screen.getByLabelText('Escribe un mensaje')).toBeTruthy();
     expect(screen.queryByText('Modo concentración activo')).toBeNull();
@@ -217,7 +217,7 @@ describe('ChatSala', () => {
   it('oculta el chat y muestra el overlay cuando concentration=true y fase=estudio', async () => {
     localStorage.setItem('studysync_study_prefs', JSON.stringify({ concentration: true }));
     await act(async () => {
-      render(<ChatSala salaId="sala-1" userId="yo" nombreUsuario="Pablo" fasePomodoro="estudio" />);
+      render(<RoomChat salaId="sala-1" userId="yo" nombreUsuario="Pablo" fasePomodoro="estudio" />);
     });
     expect(screen.getByText('Modo concentración activo')).toBeTruthy();
     expect(screen.getByText(/El chat se oculta durante los bloques de estudio/)).toBeTruthy();
@@ -227,7 +227,7 @@ describe('ChatSala', () => {
   it('el encabezado siempre es visible en modo concentración', async () => {
     localStorage.setItem('studysync_study_prefs', JSON.stringify({ concentration: true }));
     await act(async () => {
-      render(<ChatSala salaId="sala-1" userId="yo" nombreUsuario="Pablo" fasePomodoro="estudio" />);
+      render(<RoomChat salaId="sala-1" userId="yo" nombreUsuario="Pablo" fasePomodoro="estudio" />);
     });
     expect(screen.getByText('Chat de la sala')).toBeTruthy();
     expect(screen.getByTestId('chat-conectados')).toBeTruthy();

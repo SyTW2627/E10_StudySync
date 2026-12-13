@@ -4,8 +4,8 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { crearSolicitudProfesor } from '@/lib/auth/registro/solicitud-profesor';
-import { esCorreoUll, leer, mensajeDeError, type ResultadoAccion } from './compartidas';
+import { crearSolicitudProfesor } from '@/lib/auth/register/teacher-request';
+import { esCorreoUll, leer, mensajeDeError, type ResultadoAccion } from './shared';
 
 // verifyOtp comprueba el código y abre la sesión (JWT en cookies).
 // NO redirige: el componente pasa al paso 3.

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { limpiarFicherosSiSalaDesactivada } from '@/lib/ficheros/limpieza-servidor';
+import { limpiarFicherosSiSalaDesactivada } from '@/lib/files/server-cleanup';
 
 export type LogroDesbloqueado = {
   codigo: string;

@@ -6,7 +6,7 @@ vi.mock('next/cache', () => ({
 }));
 
 const limpiarFicherosSiSalaDesactivada = vi.fn();
-vi.mock('@/lib/ficheros/limpieza-servidor', () => ({
+vi.mock('@/lib/files/server-cleanup', () => ({
   limpiarFicherosSiSalaDesactivada: (...a: unknown[]) => limpiarFicherosSiSalaDesactivada(...a),
 }));
 
@@ -31,7 +31,7 @@ import {
   abandonarSala,
   finalizarSesionSala,
   iniciarSesionSala,
-} from '@/lib/salas/sesiones-actions';
+} from '@/lib/rooms/sessions-actions';
 
 beforeEach(() => {
   vi.resetAllMocks();

@@ -21,7 +21,7 @@ import {
   permisosVoz,
   sincronizarPermisosVozSala,
   urlApiLiveKit,
-} from '@/lib/voz/permisos-voz';
+} from '@/lib/voice/voice-permissions';
 
 beforeEach(() => {
   vi.clearAllMocks();

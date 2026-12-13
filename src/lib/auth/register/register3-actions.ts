@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { ResultadoAccion } from "./compartidas";
+import type { ResultadoAccion } from "./shared";
 
 export async function guardarGrado(formData: FormData): Promise<ResultadoAccion> {
   const gradoId = Number(formData.get('grado_id'));

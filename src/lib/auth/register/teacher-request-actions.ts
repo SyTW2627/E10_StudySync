@@ -7,8 +7,8 @@
 import { revalidatePath } from 'next/cache';
 
 import { createClient } from '@/lib/supabase/server';
-import { crearSolicitudProfesor } from './solicitud-profesor';
-import type { ResultadoAccion } from './compartidas';
+import { crearSolicitudProfesor } from './teacher-request';
+import type { ResultadoAccion } from './shared';
 
 export async function solicitarSerProfesor(): Promise<ResultadoAccion> {
   const supabase = await createClient();

@@ -8,7 +8,7 @@ afterEach(() => {
 
 describe('reproducirSonidoVoz', () => {
   it('no lanza error si el navegador no soporta AudioContext', async () => {
-    const { reproducirSonidoVoz } = await import('@/lib/salas/sonidos-voz');
+    const { reproducirSonidoVoz } = await import('@/lib/rooms/voice-sounds');
     expect(() => reproducirSonidoVoz('unirse')).not.toThrow();
   });
 
@@ -48,7 +48,7 @@ describe('reproducirSonidoVoz', () => {
     }
 
     vi.stubGlobal('AudioContext', AudioContextMock);
-    const { reproducirSonidoVoz } = await import('@/lib/salas/sonidos-voz');
+    const { reproducirSonidoVoz } = await import('@/lib/rooms/voice-sounds');
 
     reproducirSonidoVoz('unirse');
     reproducirSonidoVoz('micro_on');
@@ -73,7 +73,7 @@ describe('reproducirSonidoVoz', () => {
     }
 
     vi.stubGlobal('AudioContext', AudioContextRoto);
-    const { reproducirSonidoVoz } = await import('@/lib/salas/sonidos-voz');
+    const { reproducirSonidoVoz } = await import('@/lib/rooms/voice-sounds');
     expect(() => reproducirSonidoVoz('salir')).not.toThrow();
   });
 });

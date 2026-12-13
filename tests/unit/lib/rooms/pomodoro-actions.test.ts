@@ -11,7 +11,7 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 
 const sincronizarPermisosVozSala = vi.fn().mockResolvedValue(0);
-vi.mock('@/lib/voz/permisos-voz', () => ({
+vi.mock('@/lib/voice/voice-permissions', () => ({
   sincronizarPermisosVozSala: (...args: unknown[]) => sincronizarPermisosVozSala(...args),
 }));
 
@@ -20,7 +20,7 @@ import {
   pausarPomodoro,
   saltarFasePomodoro,
   type PomodoroEstado,
-} from '@/lib/salas/pomodoro-actions';
+} from '@/lib/rooms/pomodoro-actions';
 
 const estadoMock: PomodoroEstado = {
   sala_id: 'sala-1',

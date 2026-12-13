@@ -2,7 +2,7 @@ import * as dotenv from 'dotenv';
 dotenv.config({ path: '.env.test.local' });
 
 import { defineConfig, devices } from '@playwright/test';
-import { canal } from './e2e/canal';
+import { canal } from './e2e/channel';
 
 export default defineConfig({
   testDir: './e2e',
@@ -20,14 +20,14 @@ export default defineConfig({
     // Todo menos el cierre de sesión
     {
       name: 'chromium',
-      testIgnore: /cerrar-sesion\.spec\.ts/,
+      testIgnore: /logout\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], channel: canal },
     },
     // signOut() cierra TODAS las sesiones del usuario (alcance global de Supabase), lo que
     // invalidaría la sesión guardada que usan los demás specs. Por eso corre el último.
     {
-      name: 'cerrar-sesion',
-      testMatch: /cerrar-sesion\.spec\.ts/,
+      name: 'logout',
+      testMatch: /logout\.spec\.ts/,
       dependencies: ['chromium'],
       use: { ...devices['Desktop Chrome'], channel: canal },
     },

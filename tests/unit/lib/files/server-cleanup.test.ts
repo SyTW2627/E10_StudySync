@@ -27,7 +27,7 @@ vi.mock('@/lib/supabase/admin', () => ({
 import {
   limpiarFicherosSalaEliminada,
   limpiarFicherosSiSalaDesactivada,
-} from '@/lib/ficheros/limpieza-servidor';
+} from '@/lib/files/server-cleanup';
 
 const SALA = '123e4567-e89b-12d3-a456-426614174000';
 

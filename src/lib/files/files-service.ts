@@ -4,7 +4,7 @@ import {
   construirRutaStorage,
   sanitizarNombreFichero,
   validarFichero
-} from '@/lib/ficheros/validaciones';
+} from '@/lib/files/validations';
 import JSZip from 'jszip';
 
 export type FicheroSala = {

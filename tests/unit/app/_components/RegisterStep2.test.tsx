@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const verificarCodigo = vi.fn();
 const reenviarCodigo = vi.fn();
-vi.mock('@/lib/auth/registro/register2-actions', () => ({
+vi.mock('@/lib/auth/register/register2-actions', () => ({
   verificarCodigo: (...a: unknown[]) => verificarCodigo(...a),
   reenviarCodigo: (...a: unknown[]) => reenviarCodigo(...a),
 }));

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { RefrescoAutomatico } from '@/components/dashboard/RefrescoAutomatico';
+import { AutoRefresh } from '@/components/dashboard/AutoRefresh';
 
 const refresh = vi.fn();
 
@@ -13,7 +13,7 @@ function ponerVisibilidad(estado: DocumentVisibilityState) {
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => estado });
 }
 
-describe('RefrescoAutomatico', () => {
+describe('AutoRefresh', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     refresh.mockClear();
@@ -25,12 +25,12 @@ describe('RefrescoAutomatico', () => {
   });
 
   it('no pinta nada', () => {
-    const { container } = render(<RefrescoAutomatico />);
+    const { container } = render(<AutoRefresh />);
     expect(container.innerHTML).toBe('');
   });
 
   it('refresca cada intervalo mientras la pestaña está visible', () => {
-    render(<RefrescoAutomatico intervaloMs={1000} />);
+    render(<AutoRefresh intervaloMs={1000} />);
     expect(refresh).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1000);
     expect(refresh).toHaveBeenCalledTimes(1);
@@ -39,7 +39,7 @@ describe('RefrescoAutomatico', () => {
   });
 
   it('usa 20 segundos por defecto', () => {
-    render(<RefrescoAutomatico />);
+    render(<AutoRefresh />);
     vi.advanceTimersByTime(19_999);
     expect(refresh).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
@@ -48,14 +48,14 @@ describe('RefrescoAutomatico', () => {
 
   it('no refresca si la pestaña está oculta', () => {
     ponerVisibilidad('hidden');
-    render(<RefrescoAutomatico intervaloMs={1000} />);
+    render(<AutoRefresh intervaloMs={1000} />);
     vi.advanceTimersByTime(5000);
     document.dispatchEvent(new Event('visibilitychange'));
     expect(refresh).not.toHaveBeenCalled();
   });
 
   it('refresca al volver a la pestaña o a la ventana', () => {
-    render(<RefrescoAutomatico intervaloMs={60_000} />);
+    render(<AutoRefresh intervaloMs={60_000} />);
     document.dispatchEvent(new Event('visibilitychange'));
     expect(refresh).toHaveBeenCalledTimes(1);
     window.dispatchEvent(new Event('focus'));
@@ -63,7 +63,7 @@ describe('RefrescoAutomatico', () => {
   });
 
   it('deja de refrescar al desmontarse', () => {
-    const { unmount } = render(<RefrescoAutomatico intervaloMs={1000} />);
+    const { unmount } = render(<AutoRefresh intervaloMs={1000} />);
     unmount();
     vi.advanceTimersByTime(5000);
     document.dispatchEvent(new Event('visibilitychange'));

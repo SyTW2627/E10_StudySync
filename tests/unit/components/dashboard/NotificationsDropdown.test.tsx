@@ -93,7 +93,7 @@ vi.mock('@/lib/supabase/client', () => ({
   }),
 }));
 
-import NotificacionesDropdown from '@/components/dashboard/NotificacionesDropdown';
+import NotificationsDropdown from '@/components/dashboard/NotificationsDropdown';
 
 const ahora = Date.now();
 const NOTIFS_MOCK = [
@@ -164,13 +164,13 @@ beforeEach(() => {
 
 afterEach(() => cleanup());
 
-describe('NotificacionesDropdown', () => {
+describe('NotificationsDropdown', () => {
   it('renderiza la campanita con el contador de no leídas, autentica Realtime y dispara onToggle', async () => {
     const u = userEvent.setup();
     const onToggle = vi.fn();
 
     render(
-      <NotificacionesDropdown
+      <NotificationsDropdown
         abierto={false}
         onToggle={onToggle}
         onCerrar={vi.fn()}
@@ -196,7 +196,7 @@ describe('NotificacionesDropdown', () => {
     limitNotifMock.mockResolvedValueOnce({ data: muchas });
 
     render(
-      <NotificacionesDropdown
+      <NotificationsDropdown
         abierto={false}
         onToggle={vi.fn()}
         onCerrar={vi.fn()}
@@ -210,7 +210,7 @@ describe('NotificacionesDropdown', () => {
   it('filtra correctamente por Todas, Sin leer, Salas y Amigos, y formatea tiempos relativos', async () => {
     const u = userEvent.setup();
     render(
-      <NotificacionesDropdown
+      <NotificationsDropdown
         abierto={true}
         onToggle={vi.fn()}
         onCerrar={vi.fn()}
@@ -245,7 +245,7 @@ describe('NotificacionesDropdown', () => {
   it('acepta una solicitud de amistad y elimina la notificación; muestra error si falla', async () => {
     const u = userEvent.setup();
     render(
-      <NotificacionesDropdown
+      <NotificationsDropdown
         abierto={true}
         onToggle={vi.fn()}
         onCerrar={vi.fn()}
@@ -279,7 +279,7 @@ describe('NotificacionesDropdown', () => {
   it('rechaza una solicitud de amistad y elimina la notificación; muestra error si falla', async () => {
     const u = userEvent.setup();
     render(
-      <NotificacionesDropdown
+      <NotificationsDropdown
         abierto={true}
         onToggle={vi.fn()}
         onCerrar={vi.fn()}
@@ -313,7 +313,7 @@ describe('NotificacionesDropdown', () => {
     const u = userEvent.setup();
     const onCerrar = vi.fn();
     render(
-      <NotificacionesDropdown
+      <NotificationsDropdown
         abierto={true}
         onToggle={vi.fn()}
         onCerrar={onCerrar}
@@ -390,7 +390,7 @@ describe('NotificacionesDropdown', () => {
     });
 
     render(
-      <NotificacionesDropdown
+      <NotificationsDropdown
         abierto={true}
         onToggle={vi.fn()}
         onCerrar={vi.fn()}
@@ -411,7 +411,7 @@ describe('NotificacionesDropdown', () => {
     const u = userEvent.setup();
     const onCerrar = vi.fn();
     render(
-      <NotificacionesDropdown
+      <NotificationsDropdown
         abierto={true}
         onToggle={vi.fn()}
         onCerrar={onCerrar}
@@ -429,7 +429,7 @@ describe('NotificacionesDropdown', () => {
     const u = userEvent.setup();
     const onCerrar = vi.fn();
     const { container } = render(
-      <NotificacionesDropdown
+      <NotificationsDropdown
         abierto={true}
         onToggle={vi.fn()}
         onCerrar={onCerrar}
@@ -452,7 +452,7 @@ describe('NotificacionesDropdown', () => {
 
   it('sincroniza eventos INSERT, UPDATE y DELETE de Supabase Realtime y limpia el canal al desmontar', async () => {
     const { unmount } = render(
-      <NotificacionesDropdown
+      <NotificationsDropdown
         abierto={true}
         onToggle={vi.fn()}
         onCerrar={vi.fn()}
@@ -506,7 +506,7 @@ describe('NotificacionesDropdown', () => {
     );
 
     const { unmount } = render(
-      <NotificacionesDropdown
+      <NotificationsDropdown
         abierto={true}
         onToggle={vi.fn()}
         onCerrar={vi.fn()}
@@ -523,7 +523,7 @@ describe('NotificacionesDropdown', () => {
     getUserMock.mockResolvedValueOnce({ data: { user: null } });
 
     render(
-      <NotificacionesDropdown
+      <NotificationsDropdown
         abierto={true}
         onToggle={vi.fn()}
         onCerrar={vi.fn()}

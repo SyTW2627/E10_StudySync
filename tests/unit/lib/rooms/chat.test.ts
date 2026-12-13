@@ -8,7 +8,7 @@ import {
   formatearHora,
   validarContenido,
   type MensajeChat,
-} from '@/lib/salas/chat';
+} from '@/lib/rooms/chat';
 
 const mensaje = (over: Partial<MensajeChat> = {}): MensajeChat => ({
   id: 'm-1',

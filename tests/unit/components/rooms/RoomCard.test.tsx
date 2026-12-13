@@ -14,7 +14,7 @@ vi.mock('@/lib/supabase/client', () => ({
   }),
 }));
 
-import { RoomCard, getCount, getPom, type PomodoroData, type SalaExplorar } from '@/components/salas/RoomCard';
+import { RoomCard, getCount, getPom, type PomodoroData, type SalaExplorar } from '@/components/rooms/RoomCard';
 
 const pomEstudio: PomodoroData = {
   fase: 'estudio',

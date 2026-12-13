@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Star } from 'lucide-react';
-import { toggleFavoritoAsignatura } from '@/lib/salas/favorites-actions';
+import { toggleFavoritoAsignatura } from '@/lib/rooms/favorites-actions';
 
 interface FavoritoAsignaturaButtonProps {
   asignaturaId: number;

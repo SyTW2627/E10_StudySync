@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const abandonarSala = vi.fn();
-vi.mock('@/lib/salas/sesiones-actions', () => ({
+vi.mock('@/lib/rooms/sessions-actions', () => ({
   abandonarSala: (...args: unknown[]) => abandonarSala(...args),
 }));
 

@@ -6,7 +6,7 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 
 const sincronizarPermisosVozSala = vi.fn();
-vi.mock('@/lib/voz/permisos-voz', () => ({
+vi.mock('@/lib/voice/voice-permissions', () => ({
   sincronizarPermisosVozSala: (...args: unknown[]) => sincronizarPermisosVozSala(...args),
 }));
 

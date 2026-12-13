@@ -161,17 +161,17 @@ function TarjetaNotificacion({
   );
 }
 
-interface NotificacionesDropdownProps {
+interface NotificationsDropdownProps {
   abierto: boolean;
   onToggle: () => void;
   onCerrar: () => void;
 }
 
-export default function NotificacionesDropdown({
+export default function NotificationsDropdown({
   abierto,
   onToggle,
   onCerrar,
-}: NotificacionesDropdownProps) {
+}: NotificationsDropdownProps) {
   const router = useRouter();
   const [userId, setUserId] = useState<string | null>(null);
   const [notificaciones, setNotificaciones] = useState<Notificacion[]>([]);

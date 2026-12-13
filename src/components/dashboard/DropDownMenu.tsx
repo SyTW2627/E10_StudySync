@@ -4,9 +4,9 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
-import ModalInvitarAmigo, {
+import InviteFriendModal, {
   type SolicitudEnviadaInfo,
-} from '@/components/dashboard/ModalInvitarAmigo';
+} from '@/components/dashboard/InviteFriendModal';
 import {
   Settings,
   LogOut,
@@ -505,7 +505,7 @@ export default function MenuDesplegableUsuario({ onClose }: MenuProps) {
         </div>
       </div>
 
-      <ModalInvitarAmigo
+      <InviteFriendModal
         abierto={modalInvitarAbierto}
         onCerrar={() => setModalInvitarAbierto(false)}
         onSolicitudEnviada={registrarSolicitudEnviada}

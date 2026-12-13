@@ -8,7 +8,7 @@
 // Solo para el servidor: no importar desde componentes de cliente.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { BUCKET_FICHEROS } from '@/lib/ficheros/validaciones';
+import { BUCKET_FICHEROS } from '@/lib/files/validations';
 
 const TAMANO_PAGINA = 1000;
 

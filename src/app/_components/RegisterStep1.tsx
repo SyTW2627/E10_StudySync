@@ -5,9 +5,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Eye, EyeOff } from 'lucide-react';
-import { registrar } from '@/lib/auth/registro/register1-actions';
-import { erroresRegistro } from '@/lib/auth/registro/registro-validaciones';
-import type { ResultadoAccion } from '@/lib/auth/registro/compartidas';
+import { registrar } from '@/lib/auth/register/register1-actions';
+import { erroresRegistro } from '@/lib/auth/register/register-validations';
+import type { ResultadoAccion } from '@/lib/auth/register/shared';
 import type { Vista } from '../login/page';
 
 interface Props {

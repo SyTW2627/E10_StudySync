@@ -4,11 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockToggle = vi.fn();
 
-vi.mock('@/lib/salas/favorites-actions', () => ({
+vi.mock('@/lib/rooms/favorites-actions', () => ({
   toggleFavoritoAsignatura: (...args: unknown[]) => mockToggle(...args),
 }));
 
-import FavoritoAsignaturaButton from '@/components/salas/FavoriteButton';
+import FavoritoAsignaturaButton from '@/components/rooms/FavoriteButton';
 
 beforeEach(() => {
   mockToggle.mockReset();

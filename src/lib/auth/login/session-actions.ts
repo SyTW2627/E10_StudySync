@@ -11,7 +11,7 @@ import {
   leer,
   mensajeDeErrorLogin,
   type ResultadoAccion,
-} from '../registro/compartidas';
+} from '../register/shared';
 
 const RUTA_LOGIN = '/login';
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { unirseConCodigo } from '@/lib/salas/unirse-codigo-actions';
+import { unirseConCodigo } from '@/lib/rooms/join-code-actions';
 
 const { redirect } = vi.hoisted(() => ({ redirect: vi.fn() }));
 vi.mock('next/navigation', () => ({ redirect }));

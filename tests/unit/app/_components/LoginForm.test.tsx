@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const iniciarSesion = vi.fn();
-vi.mock('@/lib/auth/login/sesion-actions', () => ({ iniciarSesion: (...a: unknown[]) => iniciarSesion(...a) }));
+vi.mock('@/lib/auth/login/session-actions', () => ({ iniciarSesion: (...a: unknown[]) => iniciarSesion(...a) }));
 
 import LoginForm from '@/app/_components/LoginForm';
 

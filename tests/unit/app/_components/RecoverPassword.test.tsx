@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const solicitarRecuperacion = vi.fn();
 const verificarCodigoRecuperacion = vi.fn();
 const cambiarContrasena = vi.fn();
-vi.mock('@/lib/auth/login/recuperar-actions', () => ({
+vi.mock('@/lib/auth/login/recover-actions', () => ({
   solicitarRecuperacion: (...a: unknown[]) => solicitarRecuperacion(...a),
   verificarCodigoRecuperacion: (...a: unknown[]) => verificarCodigoRecuperacion(...a),
   cambiarContrasena: (...a: unknown[]) => cambiarContrasena(...a),

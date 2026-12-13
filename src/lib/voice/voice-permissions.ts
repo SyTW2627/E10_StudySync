@@ -8,7 +8,7 @@
 // Solo para el servidor: usa la clave secreta de LiveKit.
 import { RoomServiceClient, TrackSource } from 'livekit-server-sdk';
 
-import type { FasePomodoro } from '@/lib/salas/pomodoro-actions';
+import type { FasePomodoro } from '@/lib/rooms/pomodoro-actions';
 
 export function nombreSalaVoz(salaId: string): string {
   return `sala-${salaId}`;

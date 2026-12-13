@@ -2,13 +2,13 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import PanelIzquierdo from '@/app/_components/PanelIzquierdo';
+import LeftPanel from '@/app/_components/LeftPanel';
 
 afterEach(cleanup);
 
-describe('PanelIzquierdo', () => {
+describe('LeftPanel', () => {
   it('muestra el logo, el nombre de la marca y la ilustración con su texto alternativo', () => {
-    render(<PanelIzquierdo />);
+    render(<LeftPanel />);
     const logos = screen.getAllByAltText('Logo StudySync');
     expect(logos).toHaveLength(2);
     expect(logos[0].getAttribute('src')).toBe('/brand/logo.svg');
@@ -18,7 +18,7 @@ describe('PanelIzquierdo', () => {
   });
 
   it('muestra el lema y las tres insignias de funcionalidades', () => {
-    render(<PanelIzquierdo />);
+    render(<LeftPanel />);
     expect(screen.getByText('en compañía').tagName).toBe('STRONG');
     expect(screen.getByText('⏱ Pomodoro sincronizado')).toBeTruthy();
     expect(screen.getByText('💬 Chat, archivos y pizarra')).toBeTruthy();
@@ -26,7 +26,7 @@ describe('PanelIzquierdo', () => {
   });
 
   it('indica que es exclusivo para la Universidad de La Laguna', () => {
-    render(<PanelIzquierdo />);
+    render(<LeftPanel />);
     expect(screen.getByText(/Exclusivo para la comunidad de la Universidad de La Laguna/)).toBeTruthy();
   });
 });

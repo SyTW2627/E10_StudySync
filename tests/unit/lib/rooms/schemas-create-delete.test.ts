@@ -8,7 +8,7 @@ import {
   salaIdSchema,
   validarEdicionSala,
   validarFormularioSala,
-} from '@/lib/salas/schemas-create-delete';
+} from '@/lib/rooms/schemas-create-delete';
 
 const UUID = '123e4567-e89b-12d3-a456-426614174000';
 const buena = { asignaturaId: 3, nombre: 'Álgebra', tipo: 'publica', limiteUsuarios: 10 };

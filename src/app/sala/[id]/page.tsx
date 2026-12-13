@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import SalaEstudioClient from '../../../components/salas/SalaEstudioClient';
-import { listarFicherosSala } from '@/lib/ficheros/ficheros-service';
+import StudyRoomClient from '../../../components/rooms/StudyRoomClient';
+import { listarFicherosSala } from '@/lib/files/files-service';
 
 export default async function SalaPage({
   params,
@@ -137,7 +137,7 @@ export default async function SalaPage({
 
   return (
     <div className="min-h-screen bg-background">
-      <SalaEstudioClient
+      <StudyRoomClient
         sala={datosSala}
         nombreUsuario={miNombre}
         esAdmin={esAdminInicial}

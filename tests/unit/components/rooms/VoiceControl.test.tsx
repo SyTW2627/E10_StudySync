@@ -57,7 +57,7 @@ vi.mock('@livekit/components-react', () => ({
   }),
 }));
 
-import ControlesVoz from '@/components/salas/VoiceControl';
+import VoiceControl from '@/components/rooms/VoiceControl';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -77,7 +77,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('ControlesVoz', () => {
+describe('VoiceControl', () => {
   it('muestra estado conectando y contador en voz cuando nadie está hablando', async () => {
     const u = userEvent.setup();
     estadoConexionMock = 'connecting';
@@ -92,7 +92,7 @@ describe('ControlesVoz', () => {
       )
     );
 
-    const { rerender } = render(<ControlesVoz salaId="sala-1" />);
+    const { rerender } = render(<VoiceControl salaId="sala-1" />);
     await u.click(screen.getByRole('button', { name: 'Unirse a la llamada de voz' }));
     await screen.findByTestId('livekit-room');
 
@@ -102,7 +102,7 @@ describe('ControlesVoz', () => {
     ).toBe(true);
 
     estadoConexionMock = 'connected';
-    rerender(<ControlesVoz salaId="sala-1" />);
+    rerender(<VoiceControl salaId="sala-1" />);
     expect(screen.getByText('2 en voz')).toBeTruthy();
   });
 
@@ -117,7 +117,7 @@ describe('ControlesVoz', () => {
       )
     );
 
-    render(<ControlesVoz salaId="sala-1" />);
+    render(<VoiceControl salaId="sala-1" />);
     await u.click(screen.getByRole('button', { name: 'Unirse a la llamada de voz' }));
     await screen.findByTestId('livekit-room');
 
@@ -164,7 +164,7 @@ describe('ControlesVoz', () => {
       )
     );
 
-    render(<ControlesVoz salaId="sala-1" />);
+    render(<VoiceControl salaId="sala-1" />);
     await u.click(screen.getByRole('button', { name: 'Unirse a la llamada de voz' }));
     await screen.findByTestId('livekit-room');
 
@@ -187,7 +187,7 @@ describe('ControlesVoz', () => {
 
     // 1. Error de red
     vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('Failed to fetch'));
-    render(<ControlesVoz salaId="sala-1" />);
+    render(<VoiceControl salaId="sala-1" />);
     await u.click(screen.getByRole('button', { name: 'Unirse a la llamada de voz' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Error de red');
 
@@ -217,7 +217,7 @@ describe('ControlesVoz', () => {
       )
     );
 
-    render(<ControlesVoz salaId="sala-1" />);
+    render(<VoiceControl salaId="sala-1" />);
 
     await u.click(screen.getByRole('button', { name: 'Unirse a la llamada de voz' }));
 
@@ -245,7 +245,7 @@ describe('ControlesVoz', () => {
       )
     );
 
-    render(<ControlesVoz salaId="sala-1" />);
+    render(<VoiceControl salaId="sala-1" />);
     await u.click(screen.getByRole('button', { name: 'Unirse a la llamada de voz' }));
     await screen.findByTestId('livekit-room');
 
@@ -271,7 +271,7 @@ describe('ControlesVoz', () => {
       )
     );
 
-    render(<ControlesVoz salaId="sala-1" />);
+    render(<VoiceControl salaId="sala-1" />);
     await u.click(screen.getByRole('button', { name: 'Unirse a la llamada de voz' }));
     await screen.findByTestId('livekit-room');
 
@@ -297,7 +297,7 @@ describe('ControlesVoz', () => {
       })
     );
 
-    render(<ControlesVoz salaId="sala-1" />);
+    render(<VoiceControl salaId="sala-1" />);
     await u.click(screen.getByRole('button', { name: 'Unirse a la llamada de voz' }));
 
     const alerta = await screen.findByRole('alert');
@@ -317,11 +317,11 @@ describe('ControlesVoz', () => {
       )
     );
 
-    const { rerender } = render(<ControlesVoz salaId="sala-1" desactivar={false} />);
+    const { rerender } = render(<VoiceControl salaId="sala-1" desactivar={false} />);
     await u.click(screen.getByRole('button', { name: 'Unirse a la llamada de voz' }));
     await screen.findByTestId('livekit-room');
 
-    rerender(<ControlesVoz salaId="sala-1" desactivar={true} />);
+    rerender(<VoiceControl salaId="sala-1" desactivar={true} />);
 
     await waitFor(() => expect(screen.queryByTestId('livekit-room')).toBeNull());
     expect(
@@ -342,7 +342,7 @@ describe('ControlesVoz', () => {
     );
 
     const { rerender } = render(
-      <ControlesVoz salaId="sala-1" microfonoPermitido={false} />
+      <VoiceControl salaId="sala-1" microfonoPermitido={false} />
     );
 
     await u.click(screen.getByRole('button', { name: 'Unirse a la llamada de voz' }));
@@ -356,7 +356,7 @@ describe('ControlesVoz', () => {
     expect(screen.getByRole('alert').textContent).toContain('modo escucha hasta el descanso');
 
     // Al pasar a descanso se habilita el botón y desaparece el aviso de estudio
-    rerender(<ControlesVoz salaId="sala-1" microfonoPermitido={true} />);
+    rerender(<VoiceControl salaId="sala-1" microfonoPermitido={true} />);
     expect(screen.queryByRole('alert')).toBeNull();
     expect(
       (screen.getByRole('button', { name: 'Activar micrófono' }) as HTMLButtonElement).disabled
@@ -364,10 +364,10 @@ describe('ControlesVoz', () => {
 
     // Simulamos que el usuario enciende el micro durante el descanso
     micActivoMock = true;
-    rerender(<ControlesVoz salaId="sala-1" microfonoPermitido={true} />);
+    rerender(<VoiceControl salaId="sala-1" microfonoPermitido={true} />);
 
     // Al volver a estudio con el micro encendido, lo apaga automáticamente
-    rerender(<ControlesVoz salaId="sala-1" microfonoPermitido={false} />);
+    rerender(<VoiceControl salaId="sala-1" microfonoPermitido={false} />);
     await waitFor(() =>
       expect(setMicrophoneEnabledMock).toHaveBeenCalledWith(false)
     );

@@ -1,4 +1,4 @@
-// src/components/salas/EliminarSalaBoton.tsx
+// src/components/salas/DeleteRoomButton.tsx
 //
 // Botón de eliminar una sala (SCRUM-55), con confirmación en dos pasos: borrar es irreversible.
 // Solo debe mostrarse a quien creó la sala. Al eliminarla, vuelve a la página principal.
@@ -7,9 +7,9 @@
 import { startTransition, useActionState, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { eliminarSala, type ResultadoSala } from '@/lib/salas/edit-delete-room-actions';
+import { eliminarSala, type ResultadoSala } from '@/lib/rooms/edit-delete-room-actions';
 
-export default function EliminarSalaBoton({
+export default function DeleteRoomButton({
   salaId,
   nombre,
   ocupados,

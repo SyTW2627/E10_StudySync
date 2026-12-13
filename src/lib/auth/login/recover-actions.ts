@@ -10,14 +10,14 @@
 import { redirect } from 'next/navigation';
 
 import { createClient } from '@/lib/supabase/server';
-import { validarNuevaContrasena } from '@/lib/auth/registro/validaciones';
+import { validarNuevaContrasena } from '@/lib/auth/register/validations';
 import {
   RUTA_PRINCIPAL,
   esCorreoUll,
   leer,
   mensajeDeError,
   type ResultadoAccion,
-} from '../registro/compartidas';
+} from '../register/shared';
 
 // Paso 1. También sirve para reenviar el código. Campo del formulario: email.
 // Si el correo no tiene cuenta, Supabase responde igual de bien y no envía nada:

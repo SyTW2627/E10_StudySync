@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { sincronizarPermisosVozSala } from '@/lib/voz/permisos-voz';
+import { sincronizarPermisosVozSala } from '@/lib/voice/voice-permissions';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

@@ -7,7 +7,7 @@ const push = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 
 const crearSala = vi.fn();
-vi.mock('@/lib/salas/crear-sala-actions', () => ({ crearSala: (...a: unknown[]) => crearSala(...a) }));
+vi.mock('@/lib/rooms/create-room-actions', () => ({ crearSala: (...a: unknown[]) => crearSala(...a) }));
 
 // Supabase del navegador falso: dos grados y, para el grado 1, dos asignaturas
 vi.mock('@/lib/supabase/client', () => ({
@@ -24,7 +24,7 @@ vi.mock('@/lib/supabase/client', () => ({
   }),
 }));
 
-import CrearSalaForm from '@/components/salas/CrearSalaForm';
+import CreateRoomForm from '@/components/rooms/CreateRoomForm';
 
 const usuario = () => userEvent.setup();
 const enviar = () => screen.getByRole('button', { name: /crear sala/i });
@@ -39,10 +39,10 @@ async function rellenarValido(u: ReturnType<typeof usuario>) {
 beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
-describe('CrearSalaForm', () => {
+describe('CreateRoomForm', () => {
   it('carga los grados y, al elegir uno, activa las asignaturas de ese grado', async () => {
     const u = usuario();
-    render(<CrearSalaForm />);
+    render(<CreateRoomForm />);
     const asignatura = screen.getByLabelText('Asignatura') as HTMLSelectElement;
     expect(asignatura.disabled).toBe(true);
     await u.selectOptions(await screen.findByLabelText('Grado'), '1');
@@ -51,13 +51,13 @@ describe('CrearSalaForm', () => {
   });
 
   it('no muestra errores al abrirse: solo cuando se intenta enviar', () => {
-    render(<CrearSalaForm />);
+    render(<CreateRoomForm />);
     expect(screen.queryAllByRole('alert')).toHaveLength(0);
   });
 
   it('enviar vacío muestra un error bajo cada campo y NO llama al servidor', async () => {
     const u = usuario();
-    render(<CrearSalaForm />);
+    render(<CreateRoomForm />);
     await u.clear(screen.getByLabelText('Máximo de participantes'));
     await u.click(enviar());
     expect(await screen.findByText(/al menos 3 caracteres/)).toBeTruthy();
@@ -68,7 +68,7 @@ describe('CrearSalaForm', () => {
 
   it('al salir de un campo con un valor no válido, muestra su error sin esperar al envío', async () => {
     const u = usuario();
-    render(<CrearSalaForm />);
+    render(<CreateRoomForm />);
     await u.type(screen.getByLabelText('Nombre de la sala'), 'ab');
     expect(screen.queryByText(/al menos 3 caracteres/)).toBeNull(); // todavía escribiendo
     await u.tab();
@@ -78,7 +78,7 @@ describe('CrearSalaForm', () => {
 
   it('el error desaparece en cuanto el valor es correcto', async () => {
     const u = usuario();
-    render(<CrearSalaForm />);
+    render(<CreateRoomForm />);
     await u.type(screen.getByLabelText('Nombre de la sala'), 'ab');
     await u.tab();
     expect(await screen.findByText(/al menos 3 caracteres/)).toBeTruthy();
@@ -88,7 +88,7 @@ describe('CrearSalaForm', () => {
 
   it('el campo contraseña solo aparece en las salas privadas y se exige', async () => {
     const u = usuario();
-    render(<CrearSalaForm />);
+    render(<CreateRoomForm />);
     expect(screen.queryByLabelText(/Contraseña/)).toBeNull();
     await u.selectOptions(screen.getByLabelText('Privacidad'), 'privada');
     expect(screen.getByLabelText(/Contraseña/)).toBeTruthy();
@@ -101,7 +101,7 @@ describe('CrearSalaForm', () => {
     const u = usuario();
     crearSala.mockResolvedValue({ ok: true, id: 'abc-123' });
     const onCreada = vi.fn();
-    render(<CrearSalaForm onCreada={onCreada} />);
+    render(<CreateRoomForm onCreada={onCreada} />);
     await rellenarValido(u);
     await u.click(enviar());
 
@@ -121,7 +121,7 @@ describe('CrearSalaForm', () => {
   it('permite aplicar un preset del Pomodoro y envía los tiempos configurados', async () => {
     const u = usuario();
     crearSala.mockResolvedValue({ ok: true, id: 'pomo-1' });
-    render(<CrearSalaForm />);
+    render(<CreateRoomForm />);
     await rellenarValido(u);
     await u.click(screen.getByRole('button', { name: /Intenso \(50\/10\/20\)/i }));
 
@@ -139,7 +139,7 @@ describe('CrearSalaForm', () => {
 
   it('valida los tiempos del Pomodoro y no llama al servidor si están fuera de rango', async () => {
     const u = usuario();
-    render(<CrearSalaForm />);
+    render(<CreateRoomForm />);
     await rellenarValido(u);
     const estudio = screen.getByLabelText('Estudio');
     await u.clear(estudio);
@@ -154,7 +154,7 @@ describe('CrearSalaForm', () => {
   it('una sala privada envía su contraseña', async () => {
     const u = usuario();
     crearSala.mockResolvedValue({ ok: true, id: 'x1' });
-    render(<CrearSalaForm />);
+    render(<CreateRoomForm />);
     await rellenarValido(u);
     await u.selectOptions(screen.getByLabelText('Privacidad'), 'privada');
     await u.type(screen.getByLabelText(/Contraseña/), 'clave1234');
@@ -167,7 +167,7 @@ describe('CrearSalaForm', () => {
     const u = usuario();
     let terminar: (v: unknown) => void = () => {};
     crearSala.mockReturnValue(new Promise((r) => { terminar = r; }));
-    render(<CrearSalaForm />);
+    render(<CreateRoomForm />);
     await rellenarValido(u);
     await u.click(enviar());
     const boton = await screen.findByRole('button', { name: /creando sala/i });
@@ -179,7 +179,7 @@ describe('CrearSalaForm', () => {
     const u = usuario();
     crearSala.mockResolvedValue({ error: 'La asignatura elegida no existe.', campo: 'asignaturaId' });
     const onCreada = vi.fn();
-    render(<CrearSalaForm onCreada={onCreada} />);
+    render(<CreateRoomForm onCreada={onCreada} />);
     await rellenarValido(u);
     await u.click(enviar());
     expect(await screen.findByText('La asignatura elegida no existe.')).toBeTruthy();
@@ -190,7 +190,7 @@ describe('CrearSalaForm', () => {
   it('un error general del servidor sale encima del botón, y los campos conservan lo escrito', async () => {
     const u = usuario();
     crearSala.mockResolvedValue({ error: 'No se pudo crear la sala. Inténtalo de nuevo.' });
-    render(<CrearSalaForm />);
+    render(<CreateRoomForm />);
     await rellenarValido(u);
     await u.click(enviar());
     expect(await screen.findByText('No se pudo crear la sala. Inténtalo de nuevo.')).toBeTruthy();

@@ -46,7 +46,7 @@ vi.mock('tldraw', () => ({
 
 vi.mock('tldraw/tldraw.css', () => ({}));
 
-import Whiteboard, { colorDeUsuario } from '@/components/salas/Whiteboard';
+import Whiteboard, { colorDeUsuario } from '@/components/rooms/Whiteboard';
 
 const COLORES = ['#f97316', '#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#06b6d4'];
 

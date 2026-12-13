@@ -8,7 +8,7 @@ import { Menu } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { createClient } from '@/lib/supabase/client';
 import MenuDesplegableUsuario from '@/components/dashboard/DropDownMenu';
-import NotificacionesDropdown from '@/components/dashboard/NotificacionesDropdown';
+import NotificationsDropdown from '@/components/dashboard/NotificationsDropdown';
 
 type InfoHeader = {
   nombre: string;
@@ -135,7 +135,7 @@ export default function Header() {
         </div>
   
         <div className="flex items-center gap-4">
-          <NotificacionesDropdown
+          <NotificationsDropdown
             abierto={isNotificationsOpen}
             onToggle={() => {
               setIsNotificationsOpen((prev) => !prev);

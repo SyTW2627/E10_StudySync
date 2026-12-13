@@ -4,9 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const registrar = vi.fn();
-vi.mock('@/lib/auth/registro/register1-actions', () => ({ registrar: (...a: unknown[]) => registrar(...a) }));
+vi.mock('@/lib/auth/register/register1-actions', () => ({ registrar: (...a: unknown[]) => registrar(...a) }));
 const verificarCodigo = vi.fn();
-vi.mock('@/lib/auth/registro/register2-actions', () => ({
+vi.mock('@/lib/auth/register/register2-actions', () => ({
   verificarCodigo: (...a: unknown[]) => verificarCodigo(...a),
   reenviarCodigo: vi.fn(),
 }));

@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FicheroSala } from '@/lib/ficheros/ficheros-service';
+import type { FicheroSala } from '@/lib/files/files-service';
 
 vi.mock('next/link', () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
@@ -11,7 +11,7 @@ vi.mock('next/link', () => ({
 }));
 
 const descargarTodosLosFicheros = vi.fn();
-vi.mock('@/lib/ficheros/ficheros-service', () => ({
+vi.mock('@/lib/files/files-service', () => ({
   descargarTodosLosFicheros: (...a: unknown[]) => descargarTodosLosFicheros(...a),
 }));
 
@@ -20,8 +20,8 @@ vi.mock('@/lib/supabase/client', () => ({
   createClient: () => supabaseMock,
 }));
 
-import ModalSalidaSala from '@/components/salas/ModalSalidaSala';
-import type { ResumenSesion } from '@/lib/salas/sesiones-actions';
+import LeaveRoomModal from '@/components/rooms/LeaveRoomModal';
+import type { ResumenSesion } from '@/lib/rooms/sessions-actions';
 
 beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
@@ -63,10 +63,10 @@ const ficherosEjemplo: FicheroSala[] = [
   },
 ];
 
-describe('ModalSalidaSala', () => {
+describe('LeaveRoomModal', () => {
   it('muestra los datos reales de la sesión, barra de XP y enlaces', () => {
     render(
-      <ModalSalidaSala
+      <LeaveRoomModal
         nombreUsuario="Pablo"
         nombreSala="Álgebra I"
         resumen={resumenBase}
@@ -93,7 +93,7 @@ describe('ModalSalidaSala', () => {
 
   it('formatea correctamente horas exactas y horas con minutos', () => {
     const { rerender } = render(
-      <ModalSalidaSala
+      <LeaveRoomModal
         nombreUsuario="Pablo"
         nombreSala="Sala"
         resumen={{ ...resumenBase, minutos: 120 }}
@@ -102,7 +102,7 @@ describe('ModalSalidaSala', () => {
     expect(screen.getByText('2 h')).toBeTruthy();
 
     rerender(
-      <ModalSalidaSala
+      <LeaveRoomModal
         nombreUsuario="Pablo"
         nombreSala="Sala"
         resumen={{ ...resumenBase, minutos: 135 }}
@@ -113,7 +113,7 @@ describe('ModalSalidaSala', () => {
 
   it('muestra la insignia de subida de nivel y los logros desbloqueados (con icono conocido y fallback)', () => {
     const { container } = render(
-      <ModalSalidaSala
+      <LeaveRoomModal
         nombreUsuario="Pablo"
         nombreSala="Sala"
         resumen={{
@@ -154,7 +154,7 @@ describe('ModalSalidaSala', () => {
 
   it('usa valores a 0 cuando resumen es null y muestra el aviso de error si falló el guardado', () => {
     render(
-      <ModalSalidaSala
+      <LeaveRoomModal
         nombreUsuario="Pablo"
         nombreSala="Sala"
         resumen={null}
@@ -168,7 +168,7 @@ describe('ModalSalidaSala', () => {
   });
 });
 
-describe('ModalSalidaSala: descarga de ficheros y salida diferida', () => {
+describe('LeaveRoomModal: descarga de ficheros y salida diferida', () => {
   it('muestra singular con 1 archivo y plural con varios, y ejecuta la descarga masiva', async () => {
     let resolverDescarga: (v: unknown) => void = () => {};
     descargarTodosLosFicheros.mockReturnValueOnce(
@@ -178,7 +178,7 @@ describe('ModalSalidaSala: descarga de ficheros y salida diferida', () => {
     );
 
     const { rerender } = render(
-      <ModalSalidaSala
+      <LeaveRoomModal
         nombreUsuario="Pablo"
         nombreSala="Álgebra I"
         resumen={resumenBase}
@@ -190,7 +190,7 @@ describe('ModalSalidaSala: descarga de ficheros y salida diferida', () => {
     expect(screen.getByText('1 archivo · 1 MB')).toBeTruthy();
 
     rerender(
-      <ModalSalidaSala
+      <LeaveRoomModal
         nombreUsuario="Pablo"
         nombreSala="Álgebra I"
         resumen={resumenBase}
@@ -224,7 +224,7 @@ describe('ModalSalidaSala: descarga de ficheros y salida diferida', () => {
     });
 
     render(
-      <ModalSalidaSala
+      <LeaveRoomModal
         nombreUsuario="Pablo"
         nombreSala="Álgebra I"
         resumen={resumenBase}
@@ -250,7 +250,7 @@ describe('ModalSalidaSala: descarga de ficheros y salida diferida', () => {
     );
 
     render(
-      <ModalSalidaSala
+      <LeaveRoomModal
         nombreUsuario="Pablo"
         nombreSala="Álgebra I"
         resumen={resumenBase}

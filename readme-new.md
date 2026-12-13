@@ -93,7 +93,7 @@ Supabase Postgres: RLS en todas las tablas, funciones RPC para las operaciones c
 - **Sesión:** `src/proxy.ts`, el middleware de Next 16, comprueba el JWT con `getClaims()` y redirige a `/login` las rutas privadas. Las rutas `/api/` responden con su propio 401.
 - **Tiempo real:** el Pomodoro escucha los cambios de su tabla (`postgres_changes`). El chat y la pizarra usan canales Broadcast por sala, sin pasar por la base de datos.
 - **Sesiones de estudio:** se abren, mantienen (latido cada minuto) y cierran solo con funciones de Postgres; nadie puede escribir en `sesiones` directamente. Cada usuario tiene como mucho una sesión abierta. Al cerrar la pestaña la sesión se cierra con `/api/sesiones/[id]/finalizar`, y un trabajo de **pg_cron** (`limpiar-sesiones-inactivas`, cada minuto) saca de la sala a quien lleva 5 minutos sin latido.
-- **Llamada de voz:** el micrófono solo se puede usar en los descansos y lo aplica LiveKit, no solo el cliente: el token no deja publicar audio en la fase de estudio, y al cambiar de fase el servidor actualiza los permisos de toda la llamada (`src/lib/voz/permisos-voz.ts`).
+- **Llamada de voz:** el micrófono solo se puede usar en los descansos y lo aplica LiveKit, no solo el cliente: el token no deja publicar audio en la fase de estudio, y al cambiar de fase el servidor actualiza los permisos de toda la llamada (`src/lib/voice/voice-permissions.ts`).
 
 ## Puesta en marcha
 
@@ -268,13 +268,13 @@ src/
     sala/[id]/         Sala de estudio
     admin/ explore-rooms/ history/ logros/ profile/ settings/
   components/
-    salas/             Sala: Pomodoro, chat, pizarra, ficheros, música, formularios
+    rooms/             Sala: Pomodoro, chat, pizarra, ficheros, música, formularios
     dashboard/ history/ profile/ settings/ admin/
     ui/                Componentes de shadcn/ui
   lib/                 Lógica: Server Actions, esquemas Zod y clientes de Supabase
-    auth/ salas/ musica/ ficheros/ settings/ admin/ supabase/
-    voz/               Permisos de la llamada de voz según la fase del Pomodoro
-    fechas.ts          Fechas y rachas en hora de Madrid
+    auth/ rooms/ music/ files/ settings/ admin/ supabase/
+    voice/             Permisos de la llamada de voz según la fase del Pomodoro
+    dates.ts           Fechas y rachas en hora de Madrid
   types/               Tipos de la base de datos (generados) y del dominio
   proxy.ts             Middleware de sesión
 supabase/              Configuración de la CLI, migraciones y seed

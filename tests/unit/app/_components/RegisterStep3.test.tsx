@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const guardarGrado = vi.fn();
-vi.mock('@/lib/auth/registro/register3-actions', () => ({ guardarGrado: (...a: unknown[]) => guardarGrado(...a) }));
+vi.mock('@/lib/auth/register/register3-actions', () => ({ guardarGrado: (...a: unknown[]) => guardarGrado(...a) }));
 
 // Supabase del navegador falso: lo que devuelva `respuesta` al pedir los grados
 let respuesta: { data: unknown } = { data: [] };

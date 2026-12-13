@@ -15,7 +15,7 @@ vi.mock('@/lib/supabase/server', () => ({ createClient: async () => supabase }))
 const revalidatePath = vi.fn();
 vi.mock('next/cache', () => ({ revalidatePath: (...a: unknown[]) => revalidatePath(...a) }));
 
-import { solicitarSerProfesor } from '@/lib/auth/registro/solicitud-profesor-actions';
+import { solicitarSerProfesor } from '@/lib/auth/register/teacher-request-actions';
 
 const conSesion = () => getClaims.mockResolvedValue({ data: { claims: { sub: 'u1' } } });
 

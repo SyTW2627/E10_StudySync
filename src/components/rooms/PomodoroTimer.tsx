@@ -9,7 +9,7 @@ import {
   saltarFasePomodoro,
   type FasePomodoro,
   type PomodoroEstado,
-} from '@/lib/salas/pomodoro-actions';
+} from '@/lib/rooms/pomodoro-actions';
 
 type PomodoroTimerProps = {
   salaId: string;

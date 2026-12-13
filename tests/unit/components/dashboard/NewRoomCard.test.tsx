@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import NewRoomCard from '@/components/dashboard/NewRoomCard';
 
-vi.mock('@/components/salas/CrearSalaForm', () => ({
+vi.mock('@/components/rooms/CreateRoomForm', () => ({
   default: ({ onCreada }: { onCreada: () => void }) => (
     <button onClick={onCreada}>Mock Form</button>
   ),
